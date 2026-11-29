@@ -19,19 +19,19 @@ Webベースのクラウド型システムは、場所を問わず利用でき�
 ## 技術的設計方針
 
 - Windows App SDK（WinUI3）を使ったモダンUI。
-- MVVM (Model-View-ViewModel) アーキテクチャパターンを使い、XAMLのUIレイヤーとドメインロジックの分離・疎結合化。
+- MVVM (Model-View-ViewModel) アーキテクチャパターンを使い、XAMLのUIレイヤーとロジックの分離・疎結合化。
 - Generic Hostによるライフサイクル管理とDependency Injection（依存関係注入）。
 - Clean Architecture に基づく責務分離を意識したレイヤー構成。
 - DDD (Domain-Driven Design：ドメイン駆動設計) - ドメイン知識をベースにドメイン駆動設計。
 - RDBMSとしてはSQLiteを利用し、将来的にWebAPIを介してのクライアント・サーバー3層構成に移行する際はローカルキャシュとして扱う。
 - Native AOTによるコンパイルに対応し、起動速度の高速化とメモリフットプリントの最小化。
-- 単体実行形式に加え、MSIX等のストア公開可能なパッケージ形式にも対応。
+- 単体実行形式に加え、ストア公開可能なMSIXによるパッケージ形式にも対応。
 - 住所・所在地等はデジタル庁が提供する「アドレス・ベースレジストリ」のデータを活用し、ドリルダウン形式で選択して住所を登録することで原理的に表記揺れが起きないようにする。
-- MSTest と Microsoft.Testing.Platform　による自動テスト
+- MSTestとMicrosoft.Testing.Platformによる自動テスト。
 
 ### プロジェクト構成
 
-アプリケーションは現時点で単一プロジェクト構成。アーキテクチャ上は Clean Architecture と DDD を採用し、責務を次の領域に分離：
+アプリケーションは現時点で単一プロジェクト構成。アーキテクチャは Clean Architecture と DDD を採用し、責務を次の領域に分離：
 
 - `Application`：ユースケース、サービス、検索条件、処理結果
 - `Domain`：エンティティ、列挙型、値オブジェクト

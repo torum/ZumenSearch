@@ -1,10 +1,10 @@
-﻿using Microsoft.Data.Sqlite;
-using System.Data;
+﻿using System.Data;
 using System.Globalization;
+using Microsoft.Data.Sqlite;
 using ZumenSearch.Application.Contracts;
 using ZumenSearch.Domain.ValueObjects.Location;
-using ZumenSearch.Infrastructure.Configuration.Contracts;
 using ZumenSearch.Infrastructure.DataAccess.Contracts;
+
 namespace ZumenSearch.Infrastructure.DataAccess;
 
 // Repositories

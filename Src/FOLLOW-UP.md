@@ -93,4 +93,6 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 - [ ] Review accessible names and screen-reader behavior throughout the app, and add or correct labels where needed. Include the Residential listing commission fields and unit selectors, and the contract fee-unit selectors, using Commercial as a reference.
 
+### DTO (Data Transfer Object)
 
+- [ ] Consider creating shared DTOs for property and listing data (implement Clone()) to reduce shared mutable listing and property states. Review the current property and listing view models, including their media view models, and the data-access service.

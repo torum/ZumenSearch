@@ -1,11 +1,10 @@
-﻿using Microsoft.Data.Sqlite;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Data;
 using System.Globalization;
+using Microsoft.Data.Sqlite;
 using ZumenSearch.Domain.ValueObjects.Transportation;
-using ZumenSearch.Infrastructure.Configuration.Contracts;
 using ZumenSearch.Infrastructure.DataAccess.Contracts;
-using ZumenSearch.Presentation.Services.Contracts;
+
 namespace ZumenSearch.Infrastructure.DataAccess;
 
 // Repositories
@@ -13,8 +12,8 @@ namespace ZumenSearch.Infrastructure.DataAccess;
 public class DataAccessTransportationService : IDataAccessTransportationService
 {
     private readonly SqliteConnectionStringBuilder _connectionStringBuilder;// = new("Data Source=rail_lines.db");
-    private readonly string railLineDbPath;
-    private readonly string railStationDbPath;
+    private readonly string _railLineDbPath;
+    private readonly string _railStationDbPath;
 
 
     //private readonly ReaderWriterLockSlim _readerWriterLock = new();
@@ -26,9 +25,9 @@ public class DataAccessTransportationService : IDataAccessTransportationService
         //_connectionStringBuilder.DataSource = "rail_lines.db";
         //_connectionStringBuilder.DataSource = "rail_stations.db";
 
-        railLineDbPath = Path.Combine(AppContext.BaseDirectory, "Data", "rail_lines.db");
-        railStationDbPath = Path.Combine(AppContext.BaseDirectory, "Data", "rail_stations.db");
-        _connectionStringBuilder = new SqliteConnectionStringBuilder($"Data Source={railLineDbPath};");
+        _railLineDbPath = Path.Combine(AppContext.BaseDirectory, "Data", "rail_lines.db");
+        _railStationDbPath = Path.Combine(AppContext.BaseDirectory, "Data", "rail_stations.db");
+        _connectionStringBuilder = new SqliteConnectionStringBuilder($"Data Source={_railLineDbPath};");
     }
 
     public ObservableCollection<RailLine> GetRailLinesBy(string query)
@@ -44,7 +43,7 @@ public class DataAccessTransportationService : IDataAccessTransportationService
 
         query = query.Trim();
 
-        _connectionStringBuilder.DataSource = railLineDbPath;//"rail_lines.db";
+        _connectionStringBuilder.DataSource = _railLineDbPath;//"rail_lines.db";
 
         using var connection = new SqliteConnection(_connectionStringBuilder.ConnectionString);
 
@@ -87,7 +86,7 @@ public class DataAccessTransportationService : IDataAccessTransportationService
 
         query = query.Trim();
 
-        _connectionStringBuilder.DataSource = railStationDbPath;// = "rail_stations.db";
+        _connectionStringBuilder.DataSource = _railStationDbPath;// = "rail_stations.db";
 
         using var connection = new SqliteConnection(_connectionStringBuilder.ConnectionString);
         connection.Open();

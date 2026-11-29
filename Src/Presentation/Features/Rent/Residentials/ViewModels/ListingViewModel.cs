@@ -25,7 +25,8 @@ namespace ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels;
 
 /*
  * TODO: 
- * Use IsBusy to disable the editor commands and show progress ring when saving or loading data.
+ * Check if IsBusy is disabling the editor commands.
+ * Show progress ring when saving or loading data (while IsBusy is true).
  */
 
 public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<PropertyUpdatedMessage>, IRecipient<PropertyIsUnitOwnershipChangedMessage>, IRecipient<LessorUpdatedMessage>, IRecipient<BrokerUpdatedMessage>, IRecipient<LessorDeletedMessage>, IRecipient<BrokerDeletedMessage>, IDisposable

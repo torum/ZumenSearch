@@ -32,7 +32,8 @@ namespace ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels;
 
 /*
  * TODO: 
- * Use IsBusy to disable the editor commands and show progress ring when saving or loading data.
+ * Check if IsBusy is disabling the editor commands.
+ * Show progress ring when saving or loading data (while IsBusy is true).
  */
 
 public sealed partial class PropertyViewModel : ObservableRecipient, IRecipient<ListingUpdatedMessage>, IRecipient<WindowClosedMessage<Microsoft.UI.Xaml.Window>>, IRecipient<ListingDeletedMessage>, IRecipient<LessorUpdatedMessage>, IRecipient<BrokerUpdatedMessage>, IRecipient<LessorDeletedMessage>, IRecipient<BrokerDeletedMessage>, IDisposable
@@ -100,6 +101,8 @@ public sealed partial class PropertyViewModel : ObservableRecipient, IRecipient<
         // Create the data folder for this property. This is where the pictures and pdfs will be stored.
         _propertyDataDirectoryPath = System.IO.Path.Combine(App.PropertyBlobDataFolder, _id);
 
+        // TODO: There must be a better placeS to do this.
+        // Make this a separate method and call it whenever the attached files are needed to be saved.
         try
         {
             if (!Directory.Exists(_propertyDataDirectoryPath))
