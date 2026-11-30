@@ -55,7 +55,7 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 - [ ] Property and listing editors catch and report population failures but can leave partially populated editors available for later changes and saves. Review initialization failure handling and protection against saving incomplete values in both implementations. In particular, report invalid saved typed-label keys and prevent saving a partially initialized editor that could overwrite the saved value.
 - [x] Both property editors warn when location master data is unavailable or saved components or IDs do not match. Saving uses the displayed master selections and removes unmatched components; lookup errors do not interrupt population of other fields. Automated regressions cover matching, failures, parent changes, and database round trips; verify warnings and selection cascades interactively in both workflows.
-- [ ] Typed-label selections in Residential and Commercial property and listing editors compare keys and use their option-list instances; invalid assignments are reported. Automated regressions cover selection behavior; verify binding updates and navigation interactively.
+- [x] Typed-label selections in Residential and Commercial property and listing editors compare keys and use their option-list instances; invalid assignments are reported. Automated regressions cover selection behavior; verify binding updates and navigation interactively.
 
 ### Search boundaries and dates
 

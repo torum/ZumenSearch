@@ -15,7 +15,8 @@ public sealed partial class ListingPictureViewModel : ObservableObject
     {
         _model = model;
         ParentViewModel = parentViewModel;
-        _pictureType = ListingPictureTypes.First(item => item.Key == model.PictureType);
+        _pictureType = ListingPictureTypes.FirstOrDefault(item => item.Key == model.PictureType) ?? ListingPictureTypes[0];
+        if (model.PictureType != _pictureType.Key) model.PictureType = _pictureType.Key;
     }
 
     public ListingPicture Model => _model;

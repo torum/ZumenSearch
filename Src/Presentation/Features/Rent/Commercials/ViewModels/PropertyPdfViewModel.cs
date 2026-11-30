@@ -15,7 +15,8 @@ public sealed partial class PropertyPdfViewModel : ObservableObject
     {
         _model = model;
         ParentViewModel = parentViewModel;
-        _pdfType = CommercialPdfTypes.First(item => item.Key == model.PdfType);
+        _pdfType = CommercialPdfTypes.FirstOrDefault(item => item.Key == model.PdfType) ?? CommercialPdfTypes[0];
+        if (model.PdfType != _pdfType.Key) model.PdfType = _pdfType.Key;
     }
 
     public PropertyPdf Model => _model;

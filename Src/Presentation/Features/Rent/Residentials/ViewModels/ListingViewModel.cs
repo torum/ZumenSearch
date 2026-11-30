@@ -1150,16 +1150,16 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             // This toggles the visibility of certain fields based on the ownership level of the property.
             IsPropertyUnitLevelOwnership = _listing.IsPropertyUnitLevelOwnership;
 
-            SelectedFloorPlanType = FloorPlanTypes.First(item => item.Key == _listing.FloorPlan);
-            SelectedFloorPlanExtraType = FloorPlanExtraTypes.First(item => item.Key == _listing.FloorPlanExtra);
-            SelectedFloorGroundType = FloorGroundTypes.First(item => item.Key == _listing.FloorGround);
+            SelectedFloorPlanType = FloorPlanTypes.FirstOrDefault(item => item.Key == _listing.FloorPlan) ?? SelectedFloorPlanType;
+            SelectedFloorPlanExtraType = FloorPlanExtraTypes.FirstOrDefault(item => item.Key == _listing.FloorPlanExtra) ?? SelectedFloorPlanExtraType;
+            SelectedFloorGroundType = FloorGroundTypes.FirstOrDefault(item => item.Key == _listing.FloorGround) ?? SelectedFloorGroundType;
             FloorExclusiveAreaSqm = _listing.FloorExclusiveAreaSqm;
             FloorNumber = _listing.FloorNumber;
             IsCornerRoom = _listing.IsCornerRoom;
-            SelectedExposureDirectionType = ExposureDirectionTypes.First(item => item.Key == _listing.SelectedExposureDirectionType);
-            SelectedCurrentStatusType = CurrentStatusTypes.First(item => item.Key == _listing.SelectedCurrentStatusType);
-            SelectedAvailabilityMonthType = AvailabilityMonthTypes.First(item => item.Key == _listing.SelectedAvailabilityMonthType);
-            SelectedAvailabilityPeriodType = AvailabilityPeriodTypes.First(item => item.Key == _listing.SelectedAvailabilityPeriodType);
+            SelectedExposureDirectionType = ExposureDirectionTypes.FirstOrDefault(item => item.Key == _listing.SelectedExposureDirectionType) ?? SelectedExposureDirectionType;
+            SelectedCurrentStatusType = CurrentStatusTypes.FirstOrDefault(item => item.Key == _listing.SelectedCurrentStatusType) ?? SelectedCurrentStatusType;
+            SelectedAvailabilityMonthType = AvailabilityMonthTypes.FirstOrDefault(item => item.Key == _listing.SelectedAvailabilityMonthType) ?? SelectedAvailabilityMonthType;
+            SelectedAvailabilityPeriodType = AvailabilityPeriodTypes.FirstOrDefault(item => item.Key == _listing.SelectedAvailabilityPeriodType) ?? SelectedAvailabilityPeriodType;
             IsAvailableForImmediateMoveIn = _listing.IsAvailableForImmediateMoveIn;
             IsAvailableForRentNow = _listing.IsAvailableForRentNow;
             OccupancyStatusCheckedAt = _listing.OccupancyStatusCheckedAt;
@@ -1190,12 +1190,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             RenewalFee = _listing.RenewalFee;
             RecontractFee = _listing.RecontractFee;
             ContractPeriodYears = _listing.ContractPeriodYears;
-            SelectedManagementFeeUnit = FeeUnitTypes.First(x => x.Key == _listing.ManagementFeeUnit);
-            SelectedSecurityDepositUnit = FeeUnitTypes.First(x => x.Key == _listing.SecurityDepositUnit);
-            SelectedKeyMoneyUnit = FeeUnitTypes.First(x => x.Key == _listing.KeyMoneyUnit);
-            SelectedRenewalFeeUnit = FeeUnitTypes.First(x => x.Key == _listing.RenewalFeeUnit);
-            SelectedRecontractFeeUnit = FeeUnitTypes.First(x => x.Key == _listing.RecontractFeeUnit);
-            SelectedContractType = ContractTypes.First(x => x.Key == _listing.ContractType);
+            SelectedManagementFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.ManagementFeeUnit) ?? SelectedManagementFeeUnit;
+            SelectedSecurityDepositUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.SecurityDepositUnit) ?? SelectedSecurityDepositUnit;
+            SelectedKeyMoneyUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.KeyMoneyUnit) ?? SelectedKeyMoneyUnit;
+            SelectedRenewalFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.RenewalFeeUnit) ?? SelectedRenewalFeeUnit;
+            SelectedRecontractFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.RecontractFeeUnit) ?? SelectedRecontractFeeUnit;
+            SelectedContractType = ContractTypes.FirstOrDefault(x => x.Key == _listing.ContractType) ?? SelectedContractType;
             GuarantorCompany = _listing.GuarantorCompany;
             HousingInsurance = _listing.HousingInsurance;
             OtherFees = _listing.OtherFees;
@@ -1205,16 +1205,16 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             OfficeUseAllowed = _listing.OfficeUseAllowed;
             OtherConditions = _listing.OtherConditions;
             ContractRemarks = _listing.ContractRemarks;
-            SelectedHandlingType = HandlingTypes.First(x => x.Key == _listing.HandlingType);
-            SelectedTransactionType = TransactionTypes.First(x => x.Key == _listing.TransactionType);
+            SelectedHandlingType = HandlingTypes.FirstOrDefault(x => x.Key == _listing.HandlingType) ?? SelectedHandlingType;
+            SelectedTransactionType = TransactionTypes.FirstOrDefault(x => x.Key == _listing.TransactionType) ?? SelectedTransactionType;
             LessorCommission = _listing.LessorCommission;
             LesseeCommission = _listing.LesseeCommission;
             ListingBrokerCommission = _listing.ListingBrokerCommission;
             TenantBrokerCommission = _listing.TenantBrokerCommission;
-            SelectedLessorCommissionUnit = CommissionUnitTypes.First(x => x.Key == _listing.LessorCommissionUnit);
-            SelectedLesseeCommissionUnit = CommissionUnitTypes.First(x => x.Key == _listing.LesseeCommissionUnit);
-            SelectedListingBrokerCommissionUnit = CommissionUnitTypes.First(x => x.Key == _listing.ListingBrokerCommissionUnit);
-            SelectedTenantBrokerCommissionUnit = CommissionUnitTypes.First(x => x.Key == _listing.TenantBrokerCommissionUnit);
+            SelectedLessorCommissionUnit = CommissionUnitTypes.FirstOrDefault(x => x.Key == _listing.LessorCommissionUnit) ?? SelectedLessorCommissionUnit;
+            SelectedLesseeCommissionUnit = CommissionUnitTypes.FirstOrDefault(x => x.Key == _listing.LesseeCommissionUnit) ?? SelectedLesseeCommissionUnit;
+            SelectedListingBrokerCommissionUnit = CommissionUnitTypes.FirstOrDefault(x => x.Key == _listing.ListingBrokerCommissionUnit) ?? SelectedListingBrokerCommissionUnit;
+            SelectedTenantBrokerCommissionUnit = CommissionUnitTypes.FirstOrDefault(x => x.Key == _listing.TenantBrokerCommissionUnit) ?? SelectedTenantBrokerCommissionUnit;
             TransactionRemarks = _listing.TransactionRemarks;
 
             // Pictures (don't use directly)

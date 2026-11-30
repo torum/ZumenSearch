@@ -853,7 +853,7 @@ public sealed class RentCommercialWorkflowTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void PropertyEditor_PopulationFailureReportsErrorAndResetsModifiedState(bool isDuplicate)
+    public void PropertyEditor_InvalidPictureTypeUsesDefaultAndPopulatesRemainingValues(bool isDuplicate)
     {
         var property = NewProperty($"population-failure-{Guid.NewGuid():N}", "Commercial building");
         var directory = Path.Combine(ZumenSearch.App.PropertyBlobDataFolder, property.Id);
@@ -869,13 +869,10 @@ public sealed class RentCommercialWorkflowTests
             property.Pictures.Add(new PropertyPicture("invalid-picture", "invalid.jpg", EntityStatus.New) { BasePath = sourceDirectory, PictureType = (PropertyPictureType)int.MaxValue });
 
             using var editor = new PropertyViewModel(property, isDuplicate, new NavigationStub(), null!, null!, null!, null!, null!, null!, null!);
-            Assert.IsTrue(editor.IsInfoBarErrorOpen);
-            Assert.AreEqual(InfoBarSeverity.Error, editor.InfoBarSeverity);
-            Assert.AreEqual("建物のデータの取得中に予期しないエラーが発生しました。", editor.InfoBarErrorTitle);
-            StringAssert.Contains(editor.InfoBarErrorMessage, "このまま保存するとデータに欠損が生じる可能性があります。");
-            StringAssert.Contains(editor.InfoBarErrorMessage, "PopulateValues");
-            StringAssert.Contains(editor.InfoBarErrorMessage, "InvalidOperationException");
-            Assert.AreEqual(0, editor.Pictures.Count);
+            Assert.IsFalse(editor.IsInfoBarErrorOpen);
+            Assert.AreEqual(1, editor.Pictures.Count);
+            Assert.AreEqual(PropertyPictureType.Unspecified, editor.Pictures[0].PictureType.Key);
+            Assert.AreEqual(PropertyPictureType.Unspecified, editor.Pictures[0].Model.PictureType);
             Assert.AreEqual(isDuplicate, property.IsModified);
             Assert.AreEqual(isDuplicate, editor.IsDirty);
             Assert.AreEqual(isDuplicate ? "複製_Commercial building" : "Commercial building", editor.Name);
@@ -893,7 +890,7 @@ public sealed class RentCommercialWorkflowTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void ListingEditor_PopulationFailureReportsErrorAndResetsModifiedState(bool isDuplicate)
+    public void ListingEditor_InvalidPictureTypeUsesDefaultAndPopulatesRemainingValues(bool isDuplicate)
     {
         var property = NewProperty($"listing-population-failure-{Guid.NewGuid():N}", "Commercial building");
         var listing = NewListing(property, "listing", "Unit A");
@@ -911,13 +908,10 @@ public sealed class RentCommercialWorkflowTests
             listing.Pictures.Add(new ListingPicture("invalid-picture", "invalid.jpg", EntityStatus.New) { BasePath = sourceDirectory, PictureType = (ListingPictureType)int.MaxValue });
 
             using var editor = new ListingViewModel(listing, isDuplicate, new NavigationStub(), null!, null!, null!, null!);
-            Assert.IsTrue(editor.IsInfoBarErrorOpen);
-            Assert.AreEqual(InfoBarSeverity.Error, editor.InfoBarSeverity);
-            Assert.AreEqual("募集物件のデータの取得中に予期しないエラーが発生しました。", editor.InfoBarErrorTitle);
-            StringAssert.Contains(editor.InfoBarErrorMessage, "このまま保存するとデータに欠損が生じる可能性があります。");
-            StringAssert.Contains(editor.InfoBarErrorMessage, "PopulateValues");
-            StringAssert.Contains(editor.InfoBarErrorMessage, "InvalidOperationException");
-            Assert.AreEqual(0, editor.Pictures.Count);
+            Assert.IsFalse(editor.IsInfoBarErrorOpen);
+            Assert.AreEqual(1, editor.Pictures.Count);
+            Assert.AreEqual(ListingPictureType.Unspecified, editor.Pictures[0].PictureType.Key);
+            Assert.AreEqual(ListingPictureType.Unspecified, editor.Pictures[0].Model.PictureType);
             Assert.AreEqual(isDuplicate, listing.IsModified);
             Assert.AreEqual(isDuplicate, editor.IsDirty);
             Assert.AreEqual(isDuplicate ? "複製_Unit A" : "Unit A", editor.Name);

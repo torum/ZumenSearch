@@ -1972,12 +1972,12 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             HasElectricity = _property.HasElectricity;
             ElectricityDetails = _property.ElectricityDetails;
             HasGas = _property.HasGas;
-            SelectedGasType = GasTypeOptions.First(item => item.Key == _property.GasType);
+            SelectedGasType = GasTypeOptions.FirstOrDefault(item => item.Key == _property.GasType) ?? SelectedGasType;
             GasDetails = _property.GasDetails;
             HasWater = _property.HasWater;
-            SelectedWaterType = WaterTypeOptions.First(item => item.Key == _property.WaterType);
+            SelectedWaterType = WaterTypeOptions.FirstOrDefault(item => item.Key == _property.WaterType) ?? SelectedWaterType;
             WaterDetails = _property.WaterDetails;
-            SelectedSewerageType = SewerageTypeOptions.First(item => item.Key == _property.SewerageType);
+            SelectedSewerageType = SewerageTypeOptions.FirstOrDefault(item => item.Key == _property.SewerageType) ?? SelectedSewerageType;
             SewerageDetails = _property.SewerageDetails;
             HasInternet = _property.HasInternet;
             HasFiber = _property.HasFiber;
@@ -1985,17 +1985,17 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             HasFireSafety = _property.HasFireSafety;
             FireSafetyDetails = _property.FireSafetyDetails;
             HasParking = _property.HasParking;
-            SelectedParkingVacancy = ParkingVacancyOptions.First(item => item.Key == _property.ParkingVacancy);
+            SelectedParkingVacancy = ParkingVacancyOptions.FirstOrDefault(item => item.Key == _property.ParkingVacancy) ?? SelectedParkingVacancy;
             ParkingSpaces = _property.ParkingSpaces?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
             ParkingMonthlyFee = _property.ParkingMonthlyFee?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
-            SelectedParkingTax = ParkingTaxOptions.First(item => item.Key == _property.ParkingTax);
+            SelectedParkingTax = ParkingTaxOptions.FirstOrDefault(item => item.Key == _property.ParkingTax) ?? SelectedParkingTax;
             IsParkingFree = _property.IsParkingFree;
             ParkingDetails = _property.ParkingDetails;
 
             HasAutolock = _property.HasAutolock;
             HasSecurityCamera = _property.HasSecurityCamera;
 
-            SelectedKanriShutai = KanriShutais.First(item => item.Key == _property.KanriShutai);
+            SelectedKanriShutai = KanriShutais.FirstOrDefault(item => item.Key == _property.KanriShutai) ?? KanriShutais[0];
             KanriIsMaintenanceManagementIfIsKanriJisya = _property.KanriIsMaintenanceManagementIfIsKanriJisya;
             KanriIsTenantManagementIfIsKanriJisya = _property.KanriIsTenantManagementIfIsKanriJisya;
             KanriIsPaymentManagementIfIsKanriJisya = _property.KanriIsPaymentManagementIfIsKanriJisya;
