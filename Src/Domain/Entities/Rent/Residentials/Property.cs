@@ -108,7 +108,7 @@ public sealed partial class Property : PropertyBase
     }
 
     // 築年月
-    public DateTimeOffset BuiltYearAndMonth
+    public DateTimeOffset? BuiltYearAndMonth
     {
         get;
         private set
@@ -117,7 +117,7 @@ public sealed partial class Property : PropertyBase
             field = value;
             IsModified = true;
         }
-    } = new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    }
 
     // 不動産ID (13桁)
     public string FudousanId
@@ -497,14 +497,14 @@ public sealed partial class Property : PropertyBase
     
     public void SetBuiltYearAndMonth(DateTimeOffset? value)
     {
-        BuiltYearAndMonth = value ?? new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        BuiltYearAndMonth = value;
     }
 
     public void SetBuiltYearAndMonthFromString(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            BuiltYearAndMonth = new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            BuiltYearAndMonth = null;
             return;
         }
 

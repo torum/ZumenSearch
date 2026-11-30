@@ -1864,7 +1864,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             FloorCountAboveGround = _property.FloorCountAboveGround == 0 ? string.Empty : _property.FloorCountAboveGround.ToString(CultureInfo.InvariantCulture);
             FloorCountBasement = _property.FloorCountBasement == 0 ? string.Empty : _property.FloorCountBasement.ToString(CultureInfo.InvariantCulture);
             TotalFloorArea = _property.TotalFloorArea == 0 ? string.Empty : _property.TotalFloorArea.ToString(CultureInfo.CurrentCulture);
-            BuiltYearAndMonth = _property.BuiltYearAndMonth.Year == 1900 ? null : _property.BuiltYearAndMonth;
+            BuiltYearAndMonth = _property.BuiltYearAndMonth;
             FudousanId = _property.FudousanId;
             FudousanIdAdditionalCode = _property.FudousanIdAdditionalCode;
             Remarks = _property.Remarks;

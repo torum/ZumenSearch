@@ -198,7 +198,7 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@floorCountAboveGround", property.FloorCountAboveGround);// int
                 cmd.Parameters.AddWithValue("@floorCountBasement", property.FloorCountBasement);// int
                 cmd.Parameters.AddWithValue("@totalUnitCount", property.TotalUnitCount);// int
-                cmd.Parameters.AddWithValue("@builtYearMonth", property.BuiltYearAndMonth.ToString("s"));
+                cmd.Parameters.AddWithValue("@builtYearMonth", property.BuiltYearAndMonth?.ToString("s", CultureInfo.InvariantCulture) ?? string.Empty);
                 cmd.Parameters.AddWithValue("@remarks", property.Remarks);
                 cmd.Parameters.AddWithValue("@kanri_shutai", property.KanriShutai.ToString());
                 cmd.Parameters.AddWithValue("@kanri_is_maintenance_management", property.KanriIsMaintenanceManagementIfIsKanriJisya ? 1 : 0);

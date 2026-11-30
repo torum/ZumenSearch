@@ -105,7 +105,7 @@ public sealed partial class Property : PropertyBase
         }
     }
 
-    public DateTimeOffset BuiltYearAndMonth
+    public DateTimeOffset? BuiltYearAndMonth
     {
         get;
         private set
@@ -113,7 +113,7 @@ public sealed partial class Property : PropertyBase
             field = value;
             IsModified = true;
         }
-    } = new(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    }
 
     public string FudousanId
     {
@@ -438,7 +438,7 @@ public sealed partial class Property : PropertyBase
 
     public void SetTotalFloorArea(decimal value) => TotalFloorArea = value;
 
-    public void SetBuiltYearAndMonth(DateTimeOffset? value) => BuiltYearAndMonth = value ?? new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    public void SetBuiltYearAndMonth(DateTimeOffset? value) => BuiltYearAndMonth = value;
 
     public void SetFudousanId(string value)
     {

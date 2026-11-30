@@ -600,7 +600,7 @@ public sealed partial class DataAccessService
             // Property and listing types, building age, and floor area
             AddEnumFilter("r.commercial_kind", criteria.PropertyKinds.Select(value => value.ToString()), "propertyKind");
             AddEnumFilter("r.property_structure", criteria.PropertyStructures.Select(value => value.ToString()), "propertyStructure");
-            AddNumberFilter(DateTime.Now.Year - criteria.MaximumBuildingAgeYears, "CAST(substr(r.built_year_month, 1, 4) AS REAL)", "minimumBuiltYear", ">=");
+            AddBuildingAgeFilter(conditions, cmd, criteria.MaximumBuildingAgeYears);
             AddExactNumberFilter(criteria.MinimumFloorArea, "l.floor_area", "minimumFloorArea", ">=", ListingNumericValue.MaximumArea, 2, "専有面積下限");
             AddExactNumberFilter(criteria.MaximumFloorArea, "l.floor_area", "maximumFloorArea", "<=", ListingNumericValue.MaximumArea, 2, "専有面積上限");
 
@@ -707,17 +707,6 @@ public sealed partial class DataAccessService
 
                 conditions.Add(condition);
                 cmd.Parameters.AddWithValue("@" + parameterName, "%" + EscapeLikeValue(value) + "%");
-            }
-
-            void AddNumberFilter(double value, string expression, string parameterName, string comparison)
-            {
-                if (!double.IsFinite(value))
-                {
-                    return;
-                }
-
-                conditions.Add($"{expression} {comparison} @{parameterName}");
-                cmd.Parameters.AddWithValue("@" + parameterName, value);
             }
 
             void AddExactNumberFilter(decimal? value, string expression, string parameterName, string comparison, decimal maximum, int decimals, string label)

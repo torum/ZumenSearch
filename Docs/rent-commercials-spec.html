@@ -38,7 +38,7 @@
     <tr><td>地上階数（階）</td><td>Above-ground floors.</td><td><code>rent_commercials.floor_count_above_ground</code></td></tr>
     <tr><td>地下階数（階）</td><td>Basement floors.</td><td><code>rent_commercials.floor_count_basement</code></td></tr>
     <tr><td>延床面積（㎡）</td><td>Total floor area, stored as invariant decimal text to preserve precision.</td><td><code>rent_commercials.total_floor_area</code> (TEXT NOT NULL DEFAULT '0')</td></tr>
-    <tr><td>築年月</td><td>Year and month built.</td><td><code>rent_commercials.built_year_month</code></td></tr>
+    <tr><td>築年月</td><td>Year and month built; unknown is stored as empty text, distinct from an actual 1900 date. An age limit compares calendar months divided by 12, inclusively; unknown dates are excluded, and future months match nonnegative limits. A blank limit includes unknown dates. Existing databases require deletion; no migration is provided.</td><td><code>rent_commercials.built_year_month</code></td></tr>
     <tr><td>備考</td><td>Property remarks.</td><td><code>rent_commercials.remarks</code></td></tr>
   </tbody></table></div>
   <h3>Building management</h3>

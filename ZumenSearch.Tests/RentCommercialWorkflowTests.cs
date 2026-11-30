@@ -20,6 +20,31 @@ namespace ZumenSearch.Tests;
 [TestClass]
 public sealed class RentCommercialWorkflowTests
 {
+    private readonly HashSet<string> _propertyBlobDirectories = new(StringComparer.OrdinalIgnoreCase);
+
+    [TestCleanup]
+    public void CleanupPropertyBlobDirectories()
+    {
+        foreach (var directory in _propertyBlobDirectories)
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [TestMethod]
+    public void TestCleanup_RemovesOwnedPropertyDirectoryIncludingListingFiles()
+    {
+        var property = NewProperty($"cleanup-{Guid.NewGuid():N}", "Commercial building");
+        var directory = Path.Combine(ZumenSearch.App.PropertyBlobDataFolder, property.Id);
+        var listingDirectory = Path.Combine(directory, "listing");
+        Directory.CreateDirectory(listingDirectory);
+        File.WriteAllText(Path.Combine(listingDirectory, "picture.jpg"), "test media");
+
+        CleanupPropertyBlobDirectories();
+
+        Assert.IsFalse(Directory.Exists(directory));
+    }
+
     [TestMethod]
     public void PropertyAndListing_RoundTripCommercialFieldsAndLinks()
     {
@@ -2629,8 +2654,15 @@ public sealed class RentCommercialWorkflowTests
         }
     }
 
-    private static Property NewProperty(string id, string name)
+    private Property NewProperty(string id, string name)
     {
+        var directory = Path.Combine(ZumenSearch.App.PropertyBlobDataFolder, id);
+        if (!_propertyBlobDirectories.Contains(directory))
+        {
+            Assert.IsFalse(Directory.Exists(directory), $"Refusing to use a pre-existing blob directory: {directory}");
+            _propertyBlobDirectories.Add(directory);
+        }
+
         var property = new Property(id, EntityStatus.New);
         property.SetName(name);
         return property;

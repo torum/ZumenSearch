@@ -122,6 +122,7 @@
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
                             <NumberBox Header="築年数 上限（年）" Minimum="0" Width="180" HorizontalAlignment="Left" PlaceholderText="上限なし" Margin="0,8,0,0" Value="{x:Bind SearchCriteria.MaximumBuildingAgeYears, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="築年月を月単位で比較します。上限を指定すると築年月不明の物件は除外されます。" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Expander>
 

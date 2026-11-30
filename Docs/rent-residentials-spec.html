@@ -38,7 +38,7 @@
     <tr><td>地上（階建て）</td><td>Number of above-ground floors.</td><td><code>rent_residentials.floor_count_above_ground</code></td></tr>
     <tr><td>地下（階建て）</td><td>Number of basement floors.</td><td><code>rent_residentials.floor_count_basement</code></td></tr>
     <tr><td>総戸数（戸）</td><td>Total units in the building.</td><td><code>rent_residentials.total_unit_count</code></td></tr>
-    <tr><td>築年月（西暦）</td><td>Year and month built.</td><td><code>rent_residentials.built_year_month</code></td></tr>
+    <tr><td>築年月（西暦）</td><td>Year and month built; unknown is stored as empty text, distinct from an actual 1900 date. An age limit compares calendar months divided by 12, inclusively; unknown dates are excluded, and future months match nonnegative limits. A blank limit includes unknown dates. Existing databases require deletion; no migration is provided.</td><td><code>rent_residentials.built_year_month</code></td></tr>
     <tr><td>築年月（和暦プレビュー）</td><td>Read-only Japanese-era preview of the build date.</td><td>No separate column; derived from <code>rent_residentials.built_year_month</code>.</td></tr>
     <tr><td>備考</td><td>General property remarks.</td><td><code>rent_residentials.remarks</code></td></tr>
   </tbody></table></div>

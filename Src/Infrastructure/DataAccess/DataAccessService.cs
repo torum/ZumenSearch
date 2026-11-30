@@ -31,7 +31,7 @@ public sealed partial class DataAccessService : IDataAccessService, IPropertySea
         result.Error.Message = exception.Message;
         result.Error.FullDump = exception.ToString();
         result.Error.OccuredAt = DateTime.Now;
-        result.Error.Operation = "Validate commission search limits";
+        result.Error.Operation = "Validate search criteria";
         result.Error.MethodName = $"{nameof(DataAccessService)}.{method}";
     }
 
@@ -88,6 +88,24 @@ public sealed partial class DataAccessService : IDataAccessService, IPropertySea
     }
 
     #endregion
+
+    private static void AddBuildingAgeFilter(List<string> conditions, SqliteCommand command, double maximumAgeYears)
+    {
+        if (double.IsNaN(maximumAgeYears))
+        {
+            return;
+        }
+
+        if (!double.IsFinite(maximumAgeYears) || maximumAgeYears < 0)
+        {
+            throw new ArgumentException("築年数の上限は0以上の有限の数値を入力してください。");
+        }
+
+        var now = DateTime.Now;
+        conditions.Add("r.built_year_month <> '' AND (@currentMonth - (CAST(substr(r.built_year_month, 1, 4) AS INTEGER) * 12 + CAST(substr(r.built_year_month, 6, 2) AS INTEGER))) / 12.0 <= @maximumBuildingAge");
+        command.Parameters.AddWithValue("@currentMonth", now.Year * 12 + now.Month);
+        command.Parameters.AddWithValue("@maximumBuildingAge", maximumAgeYears);
+    }
 
     private static string EscapeLikeValue(string value)
     {

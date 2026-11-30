@@ -10,6 +10,7 @@ namespace ZumenSearch.Presentation.Features.Rent.Residentials.Views;
 public sealed partial class BasicPage : Page
 {
     public ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels.PropertyViewModel? ViewModel { get; private set; }
+    public DateTimeOffset MinimumBuiltYear { get; } = new(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private bool _initialized;
 
