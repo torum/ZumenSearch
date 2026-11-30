@@ -469,6 +469,8 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
     public bool HasAirConditioner { get; set => SetContractValue(ref field, value); }
     public bool HasWoodFlooring { get; set => SetContractValue(ref field, value); }
+    public bool HasBalcony { get; set => SetContractValue(ref field, value); }
+    public bool HasStorage { get; set => SetContractValue(ref field, value); }
     public bool HasVideoIntercom { get; set => SetContractValue(ref field, value); }
     public bool HasBathReheating { get; set => SetContractValue(ref field, value); }
     public bool HasGasStove { get; set => SetContractValue(ref field, value); }
@@ -1032,6 +1034,8 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             _listing.SetRemarks(Remarks);
             _listing.SetHasAirConditioner(HasAirConditioner);
             _listing.SetHasWoodFlooring(HasWoodFlooring);
+            _listing.SetHasBalcony(HasBalcony);
+            _listing.SetHasStorage(HasStorage);
             _listing.SetHasVideoIntercom(HasVideoIntercom);
             _listing.SetHasBathReheating(HasBathReheating);
             _listing.SetHasGasStove(HasGasStove);
@@ -1166,6 +1170,8 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
             HasAirConditioner = _listing.HasAirConditioner;
             HasWoodFlooring = _listing.HasWoodFlooring;
+            HasBalcony = _listing.HasBalcony;
+            HasStorage = _listing.HasStorage;
             HasVideoIntercom = _listing.HasVideoIntercom;
             HasBathReheating = _listing.HasBathReheating;
             HasGasStove = _listing.HasGasStove;

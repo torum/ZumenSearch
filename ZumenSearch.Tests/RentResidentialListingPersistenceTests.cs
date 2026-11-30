@@ -59,6 +59,8 @@ public sealed class RentResidentialListingPersistenceTests
             listing.SetLessorCommissionUnitTypeLabel(ListingCommissionUnitType.Percent);
             listing.SetPetFriendly(true);
             listing.SetHasAirConditioner(true);
+            listing.SetHasBalcony(true);
+            listing.SetHasStorage(true);
             listing.SetHasSeparateBathAndToilet(true);
             listing.SetApplianceRemarks("Appliance remarks");
 
@@ -100,6 +102,8 @@ public sealed class RentResidentialListingPersistenceTests
             Assert.AreEqual(ListingCommissionUnitType.Percent, loadedListing.LessorCommissionUnit);
             Assert.IsTrue(loadedListing.PetFriendly);
             Assert.IsTrue(loadedListing.HasAirConditioner);
+            Assert.IsTrue(loadedListing.HasBalcony);
+            Assert.IsTrue(loadedListing.HasStorage);
             Assert.IsTrue(loadedListing.HasSeparateBathAndToilet);
             Assert.AreEqual("Appliance remarks", loadedListing.ApplianceRemarks);
 
@@ -108,6 +112,8 @@ public sealed class RentResidentialListingPersistenceTests
             using var command = connection.CreateCommand();
             command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('rent_residential_listings') WHERE name IN ('availability_status', 'is_recruiting')";
             Assert.AreEqual(0L, (long)command.ExecuteScalar()!);
+            command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('rent_residential_listings') WHERE name IN ('has_balcony', 'has_storage')";
+            Assert.AreEqual(2L, (long)command.ExecuteScalar()!);
             command.CommandText = "SELECT is_available_for_rent FROM rent_residential_listings WHERE listing_id = @listing_id";
             command.Parameters.AddWithValue("@listing_id", listingId);
             Assert.AreEqual(1L, (long)command.ExecuteScalar()!);

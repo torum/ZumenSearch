@@ -310,6 +310,8 @@ public sealed partial class Listing : ListingBase
 
     public bool HasAirConditioner { get; private set { field = value; IsModified = true; } }
     public bool HasWoodFlooring { get; private set { field = value; IsModified = true; } }
+    public bool HasBalcony { get; private set { field = value; IsModified = true; } }
+    public bool HasStorage { get; private set { field = value; IsModified = true; } }
     public bool HasVideoIntercom { get; private set { field = value; IsModified = true; } }
     public bool HasBathReheating { get; private set { field = value; IsModified = true; } }
     public bool HasGasStove { get; private set { field = value; IsModified = true; } }
@@ -615,6 +617,8 @@ public sealed partial class Listing : ListingBase
 
     public void SetHasAirConditioner(bool value) { HasAirConditioner = value; }
     public void SetHasWoodFlooring(bool value) { HasWoodFlooring = value; }
+    public void SetHasBalcony(bool value) { HasBalcony = value; }
+    public void SetHasStorage(bool value) { HasStorage = value; }
     public void SetHasVideoIntercom(bool value) { HasVideoIntercom = value; }
     public void SetHasBathReheating(bool value) { HasBathReheating = value; }
     public void SetHasGasStove(bool value) { HasGasStove = value; }

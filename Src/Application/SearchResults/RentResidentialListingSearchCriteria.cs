@@ -50,6 +50,8 @@ public sealed class RentResidentialListingSearchCriteria
     public bool HasParcelLocker { get; set; }
     public bool HasFreeInternet { get; set; }
     public bool HasAirConditioner { get; set; }
+    public bool HasBalcony { get; set; }
+    public bool HasStorage { get; set; }
     public bool HasSeparateBathAndToilet { get; set; }
     public bool HasParking { get; set; }
 }

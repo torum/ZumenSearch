@@ -52,6 +52,8 @@ public sealed class ListingSearchCriteria
     public bool HasParcelLocker { get; set; }
     public bool HasFreeInternet { get; set; }
     public bool HasAirConditioner { get; set; }
+    public bool HasBalcony { get; set; }
+    public bool HasStorage { get; set; }
     public bool HasSeparateBathAndToilet { get; set; }
     public bool HasParking { get; set; }
 
@@ -107,6 +109,8 @@ public sealed class ListingSearchCriteria
         HasParcelLocker = HasParcelLocker,
         HasFreeInternet = HasFreeInternet,
         HasAirConditioner = HasAirConditioner,
+        HasBalcony = HasBalcony,
+        HasStorage = HasStorage,
         HasSeparateBathAndToilet = HasSeparateBathAndToilet,
         HasParking = HasParking
     };

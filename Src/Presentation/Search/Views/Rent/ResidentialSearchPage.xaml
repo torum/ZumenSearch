@@ -246,6 +246,8 @@
                                 <CheckBox Content="宅配ボックス" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasParcelLocker, Mode=TwoWay}"/>
                                 <CheckBox Content="インターネット無料" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasFreeInternet, Mode=TwoWay}"/>
                                 <CheckBox Content="エアコン" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasAirConditioner, Mode=TwoWay}"/>
+                                <CheckBox Content="バルコニー" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasBalcony, Mode=TwoWay}"/>
+                                <CheckBox Content="収納" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasStorage, Mode=TwoWay}"/>
                                 <CheckBox Content="バス・トイレ別" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasSeparateBathAndToilet, Mode=TwoWay}"/>
                                 <CheckBox Content="駐車場" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasParking, Mode=TwoWay}"/>
                             </VariableSizedWrapGrid>

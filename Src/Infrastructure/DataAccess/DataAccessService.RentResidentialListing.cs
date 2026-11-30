@@ -44,7 +44,7 @@ public sealed partial class DataAccessService
                 handling_type, transaction_type, lessor_commission, lessor_commission_unit,
                 lessee_commission, lessee_commission_unit, listing_broker_commission, listing_broker_commission_unit,
                 tenant_broker_commission, tenant_broker_commission_unit, transaction_remarks,
-                has_air_conditioner, has_wood_flooring, has_video_intercom, has_bath_reheating,
+                has_air_conditioner, has_wood_flooring, has_balcony, has_storage, has_video_intercom, has_bath_reheating,
                 has_gas_stove, has_induction_cooktop, has_multiple_burners, has_system_kitchen,
                 has_loft, has_indoor_washing_machine_space, has_bathroom_dryer, has_separate_bath_and_toilet,
                 has_separate_washbasin, has_warm_water_toilet_seat, appliance_remarks)
@@ -62,7 +62,7 @@ public sealed partial class DataAccessService
                 @handling_type, @transaction_type, @lessor_commission, @lessor_commission_unit,
                 @lessee_commission, @lessee_commission_unit, @listing_broker_commission, @listing_broker_commission_unit,
                 @tenant_broker_commission, @tenant_broker_commission_unit, @transaction_remarks,
-                @has_air_conditioner, @has_wood_flooring, @has_video_intercom, @has_bath_reheating,
+                @has_air_conditioner, @has_wood_flooring, @has_balcony, @has_storage, @has_video_intercom, @has_bath_reheating,
                 @has_gas_stove, @has_induction_cooktop, @has_multiple_burners, @has_system_kitchen,
                 @has_loft, @has_indoor_washing_machine_space, @has_bathroom_dryer, @has_separate_bath_and_toilet,
                 @has_separate_washbasin, @has_warm_water_toilet_seat, @appliance_remarks)
@@ -118,6 +118,8 @@ public sealed partial class DataAccessService
                 transaction_remarks = @transaction_remarks,
                 has_air_conditioner = @has_air_conditioner,
                 has_wood_flooring = @has_wood_flooring,
+                has_balcony = @has_balcony,
+                has_storage = @has_storage,
                 has_video_intercom = @has_video_intercom,
                 has_bath_reheating = @has_bath_reheating,
                 has_gas_stove = @has_gas_stove,
@@ -195,6 +197,8 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@transaction_remarks", listing.TransactionRemarks);
         cmd.Parameters.AddWithValue("@has_air_conditioner", listing.HasAirConditioner ? 1 : 0);
         cmd.Parameters.AddWithValue("@has_wood_flooring", listing.HasWoodFlooring ? 1 : 0);
+        cmd.Parameters.AddWithValue("@has_balcony", listing.HasBalcony ? 1 : 0);
+        cmd.Parameters.AddWithValue("@has_storage", listing.HasStorage ? 1 : 0);
         cmd.Parameters.AddWithValue("@has_video_intercom", listing.HasVideoIntercom ? 1 : 0);
         cmd.Parameters.AddWithValue("@has_bath_reheating", listing.HasBathReheating ? 1 : 0);
         cmd.Parameters.AddWithValue("@has_gas_stove", listing.HasGasStove ? 1 : 0);
@@ -617,6 +621,8 @@ public sealed partial class DataAccessService
             AddFlag(criteria.HasParcelLocker, "r.has_parcel_locker");
             AddFlag(criteria.HasFreeInternet, "r.internet_free");
             AddFlag(criteria.HasAirConditioner, "l.has_air_conditioner");
+            AddFlag(criteria.HasBalcony, "l.has_balcony");
+            AddFlag(criteria.HasStorage, "l.has_storage");
             AddFlag(criteria.HasSeparateBathAndToilet, "l.has_separate_bath_and_toilet");
             AddFlag(criteria.HasParking, "r.has_parking");
 
@@ -906,6 +912,8 @@ public sealed partial class DataAccessService
         room.SetTransactionRemarks(reader.GetString(reader.GetOrdinal("transaction_remarks")));
         room.SetHasAirConditioner(Convert.ToInt32(reader["has_air_conditioner"], CultureInfo.InvariantCulture) != 0);
         room.SetHasWoodFlooring(Convert.ToInt32(reader["has_wood_flooring"], CultureInfo.InvariantCulture) != 0);
+        room.SetHasBalcony(Convert.ToInt32(reader["has_balcony"], CultureInfo.InvariantCulture) != 0);
+        room.SetHasStorage(Convert.ToInt32(reader["has_storage"], CultureInfo.InvariantCulture) != 0);
         room.SetHasVideoIntercom(Convert.ToInt32(reader["has_video_intercom"], CultureInfo.InvariantCulture) != 0);
         room.SetHasBathReheating(Convert.ToInt32(reader["has_bath_reheating"], CultureInfo.InvariantCulture) != 0);
         room.SetHasGasStove(Convert.ToInt32(reader["has_gas_stove"], CultureInfo.InvariantCulture) != 0);

@@ -15,6 +15,8 @@
                     <controls:WrapPanel VerticalSpacing="12" HorizontalSpacing="6">
                         <CheckBox Width="160" Content="エアコン" IsChecked="{x:Bind ViewModel.HasAirConditioner, Mode=TwoWay}" />
                         <CheckBox Width="160" Content="フローリング" IsChecked="{x:Bind ViewModel.HasWoodFlooring, Mode=TwoWay}" />
+                        <CheckBox Width="160" Content="バルコニー" IsChecked="{x:Bind ViewModel.HasBalcony, Mode=TwoWay}" />
+                        <CheckBox Width="160" Content="収納" IsChecked="{x:Bind ViewModel.HasStorage, Mode=TwoWay}" />
                         <CheckBox Width="160" Content="モニター付きインターホン" IsChecked="{x:Bind ViewModel.HasVideoIntercom, Mode=TwoWay}" />
                         <CheckBox Width="160" Content="追い焚き" IsChecked="{x:Bind ViewModel.HasBathReheating, Mode=TwoWay}" />
                         <CheckBox Width="160" Content="ガスコンロ" IsChecked="{x:Bind ViewModel.HasGasStove, Mode=TwoWay}" />

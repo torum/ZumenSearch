@@ -270,6 +270,8 @@ public sealed partial class DataAccessService
 
                     "has_air_conditioner INTEGER NOT NULL DEFAULT 0," +
                     "has_wood_flooring INTEGER NOT NULL DEFAULT 0," +
+                    "has_balcony INTEGER NOT NULL DEFAULT 0," +
+                    "has_storage INTEGER NOT NULL DEFAULT 0," +
                     "has_video_intercom INTEGER NOT NULL DEFAULT 0," +
                     "has_bath_reheating INTEGER NOT NULL DEFAULT 0," +
                     "has_gas_stove INTEGER NOT NULL DEFAULT 0," +

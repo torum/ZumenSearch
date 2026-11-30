@@ -156,6 +156,32 @@ public sealed class RentResidentialWorkflowTests
     }
 
     [TestMethod]
+    public void Search_FiltersListingsByBalconyAndStorage()
+    {
+        using var db = new TestDatabase();
+        var property = NewProperty("property", "Building");
+        Assert.IsFalse(db.Access.UpsertRentResidential(property).IsError);
+
+        var matching = NewListing(property, "both", "101");
+        matching.SetHasBalcony(true);
+        matching.SetHasStorage(true);
+        Assert.IsFalse(db.Access.UpsertRentResidentialListing(property.Id, matching).IsError);
+
+        var balconyOnly = NewListing(property, "balcony", "102");
+        balconyOnly.SetHasBalcony(true);
+        Assert.IsFalse(db.Access.UpsertRentResidentialListing(property.Id, balconyOnly).IsError);
+
+        var storageOnly = NewListing(property, "storage", "103");
+        storageOnly.SetHasStorage(true);
+        Assert.IsFalse(db.Access.UpsertRentResidentialListing(property.Id, storageOnly).IsError);
+
+        var result = db.Access.SelectRentResidentialListings(new RentResidentialListingSearchCriteria { HasBalcony = true, HasStorage = true });
+        Assert.IsFalse(result.IsError);
+        Assert.AreEqual(1, result.ListingSearchResult.Count);
+        Assert.AreEqual(matching.Id, result.ListingSearchResult[0].Id);
+    }
+
+    [TestMethod]
     public void Search_UnspecifiedTypesAndCommissionAmountsControlFilters()
     {
         using var db = new TestDatabase();
