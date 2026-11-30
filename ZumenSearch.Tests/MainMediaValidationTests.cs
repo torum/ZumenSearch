@@ -143,10 +143,10 @@ public sealed class MainMediaValidationTests
         var propertyId = $"main-media-{Guid.NewGuid():N}";
         var propertyDirectory = Path.Combine(App.PropertyBlobDataFolder, propertyId);
         var directory = Path.Combine(propertyDirectory, "listing");
-        var listing = new Commercial.Listing.Listing("listing", EntityStatus.Saved, propertyId, EntityStatus.Saved, !hiddenDocuments, "Building", string.Empty);
+        var listing = new Commercial.Listing("listing", EntityStatus.Saved, propertyId, EntityStatus.Saved, !hiddenDocuments, "Building", string.Empty);
         listing.SetName("Original");
-        var pictures = new[] { new Commercial.Listing.ListingPicture("p1", "1.jpg", EntityStatus.Saved) { IsMain = true }, new Commercial.Listing.ListingPicture("p2", "2.jpg", EntityStatus.Saved) { IsMain = true } };
-        var pdfs = new[] { new Commercial.Listing.ListingPdf("d1", "1.pdf", "1.png", EntityStatus.Saved) { IsMain = true }, new Commercial.Listing.ListingPdf("d2", "2.pdf", "2.png", EntityStatus.Saved) { IsMain = true } };
+        var pictures = new[] { new Commercial.ListingPicture("p1", "1.jpg", EntityStatus.Saved) { IsMain = true }, new Commercial.ListingPicture("p2", "2.jpg", EntityStatus.Saved) { IsMain = true } };
+        var pdfs = new[] { new Commercial.ListingPdf("d1", "1.pdf", "1.png", EntityStatus.Saved) { IsMain = true }, new Commercial.ListingPdf("d2", "2.pdf", "2.png", EntityStatus.Saved) { IsMain = true } };
         if (existing)
         {
             listing.Pictures.AddRange(pictures);
@@ -257,7 +257,7 @@ public sealed class MainMediaValidationTests
     private sealed class CommercialListingRepository : IRentCommercialListingRepository
     {
         public int Calls { get; private set; }
-        public ResultWrapper Upsert(string propertyId, Commercial.Listing.Listing listing)
+        public ResultWrapper Upsert(string propertyId, Commercial.Listing listing)
         {
             Calls++;
             return new();

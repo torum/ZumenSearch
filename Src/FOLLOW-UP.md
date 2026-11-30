@@ -26,8 +26,8 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 **Files:** Rent Residential and Commercial listing view models, search criteria and search pages; `Infrastructure\DataAccess\DataAccessService.cs`.
 
-- [x] Both listing editors store floor area and commission values as invariant decimal text after Unicode normalization and culture-aware validation. Residential does the same for contract values; Commercial stores contract values as decimals. Editors display these values in the current culture. Numeric searches compare newly saved values correctly; legacy data is not migrated because the database was cleared.
-- [x] Both workflows store unspecified listing floor area and commissions as empty text. Numeric floor-area and commission bounds exclude unspecified values while explicit zero remains searchable; unfiltered searches still include unspecified listings.
+- [x] Both listing editors normalize Unicode and validate numeric input using the current culture. Contract values other than the searchable yen amounts retain their existing decimal representation. The fresh database stores searchable values as exact integers; no migration is provided.
+- [x] Both workflows store unspecified listing floor area and commissions as NULL. Numeric floor-area and commission bounds exclude unspecified values while explicit zero remains searchable; unfiltered searches still include unspecified listings.
 - [x] Management fees are yen-only in both workflows. Residential's invalid month/yen selector, unit model and fresh-schema column are removed; no migration is provided. Management-fee maxima exclude unspecified amounts and include explicit zero. All four commission maxima in both searches require a valid percent or yen unit, report missing/invalid units as input errors, and compare only the selected unit. A unit without a maximum does not filter results. Automated regressions cover mixed units, zero, unspecified amounts and boundaries; verify the fixed yen label and search feedback interactively.
 
 ## 2. Usability
@@ -61,7 +61,7 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 **Files:** Rent Residential and Commercial search criteria and pages; `Infrastructure\DataAccess\DataAccessService.cs`.
 
-- [ ] Searches use double-precision bounds and SQLite numeric conversions; high-precision decimals or very large whole-yen rents may compare differently at a boundary than entered. Define supported ranges and required precision.
+- [ ] Rent, management fee and yen commissions support whole yen from 0 to 1,000,000,000,000; floor area and percentage commissions support 0 to 1,000,000 with up to two decimal places. Both editors and searches reject out-of-range or over-precision values without rounding. Fresh-schema integer storage and inclusive integer comparisons give exact boundaries; no migration is provided. Verify the changed input controls and feedback interactively.
 - [ ] Building-age search compares years without construction month, so results can exceed the requested age. Unknown dates use a 1900 sentinel that sufficiently large limits can match and that is ambiguous with an actual 1900 date. Review boundary and unknown-date semantics.
 
 ### The most unlikely and so-what edge cases

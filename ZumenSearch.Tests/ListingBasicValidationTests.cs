@@ -3,7 +3,7 @@ using ZumenSearch;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Presentation.Navigation;
 using ZumenSearch.Presentation.Services.Contracts;
-using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing;
+using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 using CommercialListingViewModel = ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel;
 using ResidentialListing = ZumenSearch.Domain.Entities.Rent.Residentials.Listing;
 using ResidentialListingViewModel = ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels.ListingViewModel;
@@ -37,6 +37,7 @@ public sealed class ListingBasicValidationTests
 
             Assert.IsTrue(editor.IsInfoBarErrorOpen);
             Assert.AreEqual("入力項目に誤りがあります", editor.InfoBarErrorTitle);
+            if (area == "-1") expectedMessage = $"専有面積は0以上{1_000_000.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)}以下、小数点以下2桁以内で入力してください。";
             Assert.AreEqual(expectedMessage, editor.InfoBarErrorMessage);
             Assert.AreEqual(nameHasError, editor.IsNameHasError);
             Assert.IsTrue(editor.IsDirty);
@@ -79,6 +80,7 @@ public sealed class ListingBasicValidationTests
 
             Assert.IsTrue(editor.IsInfoBarErrorOpen);
             Assert.AreEqual("入力項目に誤りがあります", editor.InfoBarErrorTitle);
+            if (area == "-1") expectedMessage = $"専有面積は0以上{1_000_000.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)}以下、小数点以下2桁以内で入力してください。";
             Assert.AreEqual(expectedMessage, editor.InfoBarErrorMessage);
             Assert.AreEqual(nameHasError, editor.IsNameHasError);
             Assert.IsTrue(editor.IsDirty);

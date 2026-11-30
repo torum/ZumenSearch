@@ -1,4 +1,4 @@
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using ZumenSearch.Domain.Entities.Rent.Commercials;
 
 namespace ZumenSearch.Application.Results;
 

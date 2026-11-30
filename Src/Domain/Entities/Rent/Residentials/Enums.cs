@@ -47,3 +47,10 @@ public enum ListingHandlingType { Unspecified, OtherCompanyListing, OwnCompanyBr
 public enum ListingTransactionType { Unspecified, GeneralBrokerage, ExclusiveBrokerage, ExclusiveAgencyBrokerage, Agency, Lessor }
 
 public enum ListingCommissionUnitType { Percent, Yen }
+
+public enum FacilityGasType { Unspecified, CityGas, Propane }
+public enum FacilityTapWaterType { Unspecified, Public, Private, Other }
+public enum FacilitySewerageType { Unspecified, Public, SepticTank, Other }
+public enum FacilityParkingContractType { Optional, Required }
+public enum FacilityAvailabilityType { Unspecified, Available, Full, Nearby }
+public enum FacilityTaxType { Included, Excluded }

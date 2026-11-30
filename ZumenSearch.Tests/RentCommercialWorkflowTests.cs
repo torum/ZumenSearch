@@ -7,7 +7,6 @@ using ZumenSearch.Application.SearchResults;
 using ZumenSearch.Application.Services.Rent.Commercials;
 using ZumenSearch.Domain.Entities.Person;
 using ZumenSearch.Domain.Entities.Rent.Commercials;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Domain.Enums.Rent.Commercials;
 using ZumenSearch.Infrastructure.DataAccess;
@@ -287,7 +286,7 @@ public sealed class RentCommercialWorkflowTests
         Assert.IsFalse(unfiltered.IsError, unfiltered.Error.FullDump);
         Assert.AreEqual(2, unfiltered.ListingSearchResult.Count);
 
-        Action<ListingSearchCriteria, double>[] setAmount =
+        Action<ListingSearchCriteria, string>[] setAmount =
         [
             (c, value) => c.MaximumLessorCommission = value,
             (c, value) => c.MaximumLesseeCommission = value,
@@ -300,12 +299,12 @@ public sealed class RentCommercialWorkflowTests
         criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Percent);
         foreach (var set in setAmount)
         {
-            set(criteria, 10);
+            set(criteria, "10");
             var matchingPercent = db.Listings.Search(criteria.ToApplicationQuery());
             Assert.IsFalse(matchingPercent.IsError, matchingPercent.Error.FullDump);
             Assert.AreEqual(1, matchingPercent.ListingSearchResult.Count);
             Assert.AreEqual(percent.Id, matchingPercent.ListingSearchResult[0].Id);
-            set(criteria, double.NaN);
+            set(criteria, "");
         }
         criteria.LessorCommissionUnit = new(ListingCommissionUnitType.Yen);
         criteria.LesseeCommissionUnit = new(ListingCommissionUnitType.Yen);
@@ -313,16 +312,16 @@ public sealed class RentCommercialWorkflowTests
         criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Yen);
         foreach (var set in setAmount)
         {
-            set(criteria, 10);
+            set(criteria, "10");
             var matching = db.Listings.Search(criteria.ToApplicationQuery());
             Assert.IsFalse(matching.IsError, matching.Error.FullDump);
             Assert.AreEqual(1, matching.ListingSearchResult.Count);
             Assert.AreEqual(yen.Id, matching.ListingSearchResult[0].Id);
-            set(criteria, 9);
+            set(criteria, "9");
             var tooLow = db.Listings.Search(criteria.ToApplicationQuery());
             Assert.IsFalse(tooLow.IsError, tooLow.Error.FullDump);
             Assert.AreEqual(0, tooLow.ListingSearchResult.Count);
-            set(criteria, double.NaN);
+            set(criteria, "");
             var cleared = db.Listings.Search(criteria.ToApplicationQuery());
             Assert.IsFalse(cleared.IsError, cleared.Error.FullDump);
             Assert.AreEqual(2, cleared.ListingSearchResult.Count);
@@ -613,7 +612,7 @@ public sealed class RentCommercialWorkflowTests
             CurrentStatus = new ListingAvailabilityStatusTypeLabel(ListingAvailabilityStatusType.Vacant),
             NoGuaranteeDeposit = true,
             PermitsRetail = true,
-            MaximumRent = 100
+            MaximumRent = "100"
         };
         criteria.PropertyKinds.Add(PropertyKindType.Retail);
         criteria.PropertyStructures.Add(StructureType.RC);
@@ -627,7 +626,7 @@ public sealed class RentCommercialWorkflowTests
         Assert.AreEqual("retail", query.Keyword);
         Assert.AreEqual(ListingUseType.Retail, query.Use);
         Assert.AreEqual(ListingAvailabilityStatusType.Vacant, query.CurrentStatus);
-        Assert.AreEqual(100d, query.MaximumRent);
+        Assert.AreEqual(100m, query.MaximumRent);
         Assert.IsTrue(query.NoGuaranteeDeposit);
         Assert.IsTrue(query.PermitsRetail);
         CollectionAssert.AreEquivalent(new[] { PropertyKindType.Retail }, query.PropertyKinds.ToArray());
@@ -2437,6 +2436,9 @@ public sealed class RentCommercialWorkflowTests
 
             editor.ManagementFee = "2.5";
             await editor.Save();
+            StringAssert.Contains(editor.InfoBarErrorMessage, "共益費・管理費");
+            editor.ManagementFee = "2";
+            await editor.Save();
             StringAssert.Contains(editor.InfoBarErrorMessage, "賃料");
             Assert.IsTrue(editor.IsDirty);
             Assert.IsNull(db.Listings.SelectById(propertyId, listing.Id).Listing);
@@ -2449,7 +2451,7 @@ public sealed class RentCommercialWorkflowTests
             Assert.IsNull(db.Listings.SelectById(propertyId, listing.Id).Listing);
 
             editor.Chinryou = "１２";
-            editor.LessorCommission = "1.5";
+            editor.LessorCommission = "1";
             editor.SecurityDeposit = "1.25";
             editor.GuaranteeDeposit = "2.25";
             editor.KeyMoney = "3.25";
@@ -2493,7 +2495,7 @@ public sealed class RentCommercialWorkflowTests
             editor.SelectedHandlingType = editor.HandlingTypes.First(x => x.Key == ListingHandlingType.OwnCompanyManagement);
             editor.SelectedTransactionType = editor.TransactionTypes.First(x => x.Key == ListingTransactionType.Agency);
             editor.LesseeCommission = "2.5";
-            editor.ListingBrokerCommission = "3.5";
+            editor.ListingBrokerCommission = "3";
             editor.TenantBrokerCommission = "4.5";
             editor.SelectedLessorCommissionUnit = editor.CommissionUnitTypes.First(x => x.Key == ListingCommissionUnitType.Yen);
             editor.SelectedLesseeCommissionUnit = editor.CommissionUnitTypes.First(x => x.Key == ListingCommissionUnitType.Percent);
@@ -2505,7 +2507,7 @@ public sealed class RentCommercialWorkflowTests
             Assert.IsFalse(result.IsError, result.Error.FullDump);
             Assert.IsNotNull(result.Listing);
             Assert.AreEqual(12m, result.Listing.Chinryou);
-            Assert.AreEqual(2.5m, result.Listing.ManagementFee);
+            Assert.AreEqual(2m, result.Listing.ManagementFee);
             Assert.AreEqual(1.25m, result.Listing.SecurityDeposit);
             Assert.AreEqual(2.25m, result.Listing.GuaranteeDeposit);
             Assert.AreEqual(3.25m, result.Listing.KeyMoney);
@@ -2514,7 +2516,7 @@ public sealed class RentCommercialWorkflowTests
             Assert.AreEqual(6.25m, result.Listing.RenewalFee);
             Assert.AreEqual(7.25m, result.Listing.RecontractFee);
             Assert.AreEqual(1.5m, result.Listing.ContractPeriodYears);
-            Assert.AreEqual("1.5", result.Listing.LessorCommission);
+            Assert.AreEqual("1", result.Listing.LessorCommission);
             Assert.AreEqual(2, result.Listing.FloorNumber);
             Assert.AreEqual("45.5", result.Listing.FloorArea);
             Assert.AreEqual(ListingUseType.Retail, result.Listing.Use);
@@ -2548,7 +2550,7 @@ public sealed class RentCommercialWorkflowTests
             Assert.IsTrue(reopened.PermitsRetail);
             Assert.AreEqual("Facilities", reopened.FacilitiesRemarks);
             Assert.AreEqual("12", reopened.Chinryou);
-            Assert.AreEqual("2.5", reopened.ManagementFee);
+            Assert.AreEqual("2", reopened.ManagementFee);
             Assert.AreEqual("1.25", reopened.SecurityDeposit);
             Assert.AreEqual("2.25", reopened.GuaranteeDeposit);
             Assert.AreEqual("3.25", reopened.KeyMoney);
@@ -2574,9 +2576,9 @@ public sealed class RentCommercialWorkflowTests
             Assert.AreEqual(ListingContractType.FixedTerm, reopened.SelectedContractType.Key);
             Assert.AreEqual(ListingHandlingType.OwnCompanyManagement, reopened.SelectedHandlingType.Key);
             Assert.AreEqual(ListingTransactionType.Agency, reopened.SelectedTransactionType.Key);
-            Assert.AreEqual("1.5", reopened.LessorCommission);
+            Assert.AreEqual("1", reopened.LessorCommission);
             Assert.AreEqual("2.5", reopened.LesseeCommission);
-            Assert.AreEqual("3.5", reopened.ListingBrokerCommission);
+            Assert.AreEqual("3", reopened.ListingBrokerCommission);
             Assert.AreEqual("4.5", reopened.TenantBrokerCommission);
             Assert.AreEqual(ListingCommissionUnitType.Yen, reopened.SelectedLessorCommissionUnit.Key);
             Assert.AreEqual(ListingCommissionUnitType.Percent, reopened.SelectedLesseeCommissionUnit.Key);

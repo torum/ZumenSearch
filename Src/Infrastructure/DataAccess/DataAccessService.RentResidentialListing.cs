@@ -5,6 +5,8 @@ using ZumenSearch.Application.Contracts;
 using ZumenSearch.Application.Results;
 using ZumenSearch.Application.SearchResults;
 using ZumenSearch.Domain.Enums;
+using ZumenSearch.Domain.ValueObjects;
+using CommissionUnit = ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType;
 
 namespace ZumenSearch.Infrastructure.DataAccess;
 
@@ -143,7 +145,7 @@ public sealed partial class DataAccessService
 
         cmd.Parameters.AddWithValue("@floor_plan_type", listing.FloorPlan.ToString());
         cmd.Parameters.AddWithValue("@floor_plan_extra_type", listing.FloorPlanExtra.ToString());
-        cmd.Parameters.AddWithValue("@floor_area", listing.FloorExclusiveAreaSqm);
+        cmd.Parameters.AddWithValue("@floor_area", ListingNumericValue.ToDatabase(listing.FloorExclusiveAreaSqm, ListingNumericValue.MaximumArea, 2, "専有面積"));
         cmd.Parameters.AddWithValue("@floor_type", listing.FloorGround.ToString());
         cmd.Parameters.AddWithValue("@floor_number", listing.FloorNumber);
         cmd.Parameters.AddWithValue("@is_corner_room", listing.IsCornerRoom ? 1 : 0);
@@ -158,9 +160,9 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@fudousan_id_additional_code", listing.FudousanIdAdditionalCode ?? string.Empty);
         cmd.Parameters.AddWithValue("@remarks", listing.Remarks ?? string.Empty);
 
-        cmd.Parameters.AddWithValue("@chinryou", listing.Chinryou);
+        cmd.Parameters.AddWithValue("@chinryou", ListingNumericValue.Scale(listing.Chinryou, ListingNumericValue.MaximumYen, 0, "賃料"));
 
-        cmd.Parameters.AddWithValue("@management_fee", listing.ManagementFee);
+        cmd.Parameters.AddWithValue("@management_fee", ListingNumericValue.ToDatabase(listing.ManagementFee, ListingNumericValue.MaximumYen, 0, "管理費"));
         cmd.Parameters.AddWithValue("@security_deposit", listing.SecurityDeposit);
         cmd.Parameters.AddWithValue("@security_deposit_unit", listing.SecurityDepositUnit.ToString());
         cmd.Parameters.AddWithValue("@key_money", listing.KeyMoney);
@@ -182,13 +184,13 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@contract_remarks", listing.ContractRemarks);
         cmd.Parameters.AddWithValue("@handling_type", listing.HandlingType.ToString());
         cmd.Parameters.AddWithValue("@transaction_type", listing.TransactionType.ToString());
-        cmd.Parameters.AddWithValue("@lessor_commission", listing.LessorCommission);
+        cmd.Parameters.AddWithValue("@lessor_commission", ListingNumericValue.CommissionToDatabase(listing.LessorCommission, listing.LessorCommissionUnit == CommissionUnit.Percent, "貸主手数料"));
         cmd.Parameters.AddWithValue("@lessor_commission_unit", listing.LessorCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@lessee_commission", listing.LesseeCommission);
+        cmd.Parameters.AddWithValue("@lessee_commission", ListingNumericValue.CommissionToDatabase(listing.LesseeCommission, listing.LesseeCommissionUnit == CommissionUnit.Percent, "借主手数料"));
         cmd.Parameters.AddWithValue("@lessee_commission_unit", listing.LesseeCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@listing_broker_commission", listing.ListingBrokerCommission);
+        cmd.Parameters.AddWithValue("@listing_broker_commission", ListingNumericValue.CommissionToDatabase(listing.ListingBrokerCommission, listing.ListingBrokerCommissionUnit == CommissionUnit.Percent, "元付手数料"));
         cmd.Parameters.AddWithValue("@listing_broker_commission_unit", listing.ListingBrokerCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@tenant_broker_commission", listing.TenantBrokerCommission);
+        cmd.Parameters.AddWithValue("@tenant_broker_commission", ListingNumericValue.CommissionToDatabase(listing.TenantBrokerCommission, listing.TenantBrokerCommissionUnit == CommissionUnit.Percent, "客付け手数料"));
         cmd.Parameters.AddWithValue("@tenant_broker_commission_unit", listing.TenantBrokerCommissionUnit.ToString());
         cmd.Parameters.AddWithValue("@transaction_remarks", listing.TransactionRemarks);
         cmd.Parameters.AddWithValue("@has_air_conditioner", listing.HasAirConditioner ? 1 : 0);
@@ -511,9 +513,9 @@ public sealed partial class DataAccessService
             }
 
             // Rent and other numeric limits
-            AddNumberFilter(criteria.MinimumRent, "l.chinryou", "minimumRent", ">=");
-            AddNumberFilter(criteria.MaximumRent, "l.chinryou", "maximumRent", "<=");
-            AddNumberFilter(criteria.MaximumManagementFee, "CAST(NULLIF(REPLACE(l.management_fee, ',', ''), '') AS REAL)", "maximumManagementFee", "<=");
+            AddExactNumberFilter(criteria.MinimumRent, "l.chinryou", "minimumRent", ">=", ListingNumericValue.MaximumYen, 0, "賃料下限");
+            AddExactNumberFilter(criteria.MaximumRent, "l.chinryou", "maximumRent", "<=", ListingNumericValue.MaximumYen, 0, "賃料上限");
+            AddExactNumberFilter(criteria.MaximumManagementFee, "l.management_fee", "maximumManagementFee", "<=", ListingNumericValue.MaximumYen, 0, "管理費上限");
 
             if (criteria.NoSecurityDeposit)
             {
@@ -579,8 +581,8 @@ public sealed partial class DataAccessService
             AddEnumFilter("r.property_structure", criteria.PropertyStructures.Select(value => value.ToString()), "propertyStructure");
             AddNumberFilter(DateTime.Now.Year - criteria.MaximumBuildingAgeYears, "CAST(substr(r.built_year_month, 1, 4) AS REAL)", "minimumBuiltYear", ">=");
             AddEnumFilter("l.floor_plan_type", criteria.FloorPlans.Select(value => value.ToString()), "floorPlan");
-            AddNumberFilter(criteria.MinimumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "minimumFloorArea", ">=");
-            AddNumberFilter(criteria.MaximumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "maximumFloorArea", "<=");
+            AddExactNumberFilter(criteria.MinimumFloorArea, "l.floor_area", "minimumFloorArea", ">=", ListingNumericValue.MaximumArea, 2, "専有面積下限");
+            AddExactNumberFilter(criteria.MaximumFloorArea, "l.floor_area", "maximumFloorArea", "<=", ListingNumericValue.MaximumArea, 2, "専有面積上限");
 
             // Room features
             AddFlag(criteria.PetFriendly, "l.pet_friendly");
@@ -690,6 +692,15 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@" + parameterName, value);
             }
 
+            void AddExactNumberFilter(decimal? value, string expression, string parameterName, string comparison, decimal maximum, int decimals, string label)
+            {
+                if (value is { } number)
+                {
+                    conditions.Add($"{expression} {comparison} @{parameterName}");
+                    cmd.Parameters.AddWithValue("@" + parameterName, ListingNumericValue.Scale(number, maximum, decimals, label));
+                }
+            }
+
             void AddEnumFilter(string column, IEnumerable<string> values, string parameterName)
             {
                 var selectedValues = values.ToArray();
@@ -718,19 +729,21 @@ public sealed partial class DataAccessService
                 }
             }
 
-            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName, string label)
+            void AddCommissionFilter(decimal? maximum, CommissionUnit? unit, string amountColumn, string unitColumn, string parameterName, string label)
             {
-                if (double.IsFinite(maximum))
+                if (maximum is { } amount)
                 {
                     if (unit is not { } commissionUnit || !Enum.IsDefined(commissionUnit))
                     {
                         throw new ArgumentException($"{label}の上限を指定する場合は、単位（％・円）を選択してください。");
                     }
 
+                    var isPercent = commissionUnit == CommissionUnit.Percent;
+                    ListingNumericValue.Scale(amount, isPercent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, isPercent ? 2 : 0, label);
                     conditions.Add(unitColumn + " = @" + parameterName + "Unit");
                     cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
-                    conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
-                    cmd.Parameters.AddWithValue("@" + parameterName, maximum);
+                    conditions.Add(amountColumn + " <= @" + parameterName);
+                    cmd.Parameters.AddWithValue("@" + parameterName, ListingNumericValue.Scale(amount, isPercent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, 2, label));
                 }
             }
         }
@@ -856,7 +869,7 @@ public sealed partial class DataAccessService
         room.SetFloorPlanTypeLabelFromString(Convert.ToString(reader["floor_plan_type"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetFloorPlanExtraTypeLabelFromString(Convert.ToString(reader["floor_plan_extra_type"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetFloorGroundTypeLabelFromString(Convert.ToString(reader["floor_type"], CultureInfo.InvariantCulture) ?? string.Empty);
-        room.SetFloorExclusiveAreaSqm(Convert.ToString(reader["floor_area"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetFloorExclusiveAreaSqm(ListingNumericValue.FromDatabase(reader["floor_area"], 2));
         room.SetFloorNumber(Convert.ToString(reader["floor_number"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetIsCornerRoom(Convert.ToInt32(reader["is_corner_room"], CultureInfo.InvariantCulture) != 0);
         room.SetExposureDirectionTypeLabelFromString(Convert.ToString(reader["main_exposure_direction"], CultureInfo.InvariantCulture) ?? string.Empty);
@@ -871,7 +884,7 @@ public sealed partial class DataAccessService
         room.SetRemarks(Convert.ToString(reader["remarks"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetChinryouFromString(Convert.ToString(reader["chinryou"], CultureInfo.InvariantCulture) ?? string.Empty);
 
-        room.SetManagementFee(Convert.ToString(reader["management_fee"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetManagementFee(ListingNumericValue.FromDatabase(reader["management_fee"], 0));
         room.SetSecurityDeposit(Convert.ToString(reader["security_deposit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetSecurityDepositUnitTypeLabelFromString(Convert.ToString(reader["security_deposit_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetKeyMoney(Convert.ToString(reader["key_money"], CultureInfo.InvariantCulture) ?? string.Empty);
@@ -893,13 +906,13 @@ public sealed partial class DataAccessService
         room.SetContractRemarks(Convert.ToString(reader["contract_remarks"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetHandlingTypeLabelFromString(reader.GetString(reader.GetOrdinal("handling_type")));
         room.SetTransactionTypeLabelFromString(reader.GetString(reader.GetOrdinal("transaction_type")));
-        room.SetLessorCommission(reader.GetString(reader.GetOrdinal("lessor_commission")));
+        room.SetLessorCommission(ListingNumericValue.FromDatabase(reader["lessor_commission"], 2));
         room.SetLessorCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("lessor_commission_unit")));
-        room.SetLesseeCommission(reader.GetString(reader.GetOrdinal("lessee_commission")));
+        room.SetLesseeCommission(ListingNumericValue.FromDatabase(reader["lessee_commission"], 2));
         room.SetLesseeCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("lessee_commission_unit")));
-        room.SetListingBrokerCommission(reader.GetString(reader.GetOrdinal("listing_broker_commission")));
+        room.SetListingBrokerCommission(ListingNumericValue.FromDatabase(reader["listing_broker_commission"], 2));
         room.SetListingBrokerCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("listing_broker_commission_unit")));
-        room.SetTenantBrokerCommission(reader.GetString(reader.GetOrdinal("tenant_broker_commission")));
+        room.SetTenantBrokerCommission(ListingNumericValue.FromDatabase(reader["tenant_broker_commission"], 2));
         room.SetTenantBrokerCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("tenant_broker_commission_unit")));
         room.SetTransactionRemarks(reader.GetString(reader.GetOrdinal("transaction_remarks")));
         room.SetHasAirConditioner(Convert.ToInt32(reader["has_air_conditioner"], CultureInfo.InvariantCulture) != 0);

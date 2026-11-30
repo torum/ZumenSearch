@@ -223,7 +223,7 @@ public sealed partial class DataAccessService
 
                     "floor_plan_type TEXT NOT NULL DEFAULT ''," +
                     "floor_plan_extra_type TEXT NOT NULL DEFAULT ''," +
-                    "floor_area TEXT NOT NULL DEFAULT ''," +
+                    "floor_area INTEGER," +
                     "floor_type TEXT NOT NULL DEFAULT ''," +
                     "floor_number TEXT NOT NULL DEFAULT ''," +
                     "is_corner_room INTEGER NOT NULL DEFAULT 0," +
@@ -236,7 +236,7 @@ public sealed partial class DataAccessService
                     "current_status_checked_at TEXT NOT NULL DEFAULT ''," +
                     "remarks TEXT NOT NULL DEFAULT ''," +
 
-                    "management_fee TEXT NOT NULL DEFAULT ''," +
+                    "management_fee INTEGER," +
                     "security_deposit TEXT NOT NULL DEFAULT ''," +
                     "security_deposit_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
                     "key_money TEXT NOT NULL DEFAULT ''," +
@@ -258,13 +258,13 @@ public sealed partial class DataAccessService
                     "contract_remarks TEXT NOT NULL DEFAULT ''," +
                     "handling_type TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingHandlingType.Unspecified) + "'," +
                     "transaction_type TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingTransactionType.Unspecified) + "'," +
-                    "lessor_commission TEXT NOT NULL DEFAULT ''," +
+                    "lessor_commission INTEGER," +
                     "lessor_commission_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType.Percent) + "'," +
-                    "lessee_commission TEXT NOT NULL DEFAULT ''," +
+                    "lessee_commission INTEGER," +
                     "lessee_commission_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType.Percent) + "'," +
-                    "listing_broker_commission TEXT NOT NULL DEFAULT ''," +
+                    "listing_broker_commission INTEGER," +
                     "listing_broker_commission_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType.Percent) + "'," +
-                    "tenant_broker_commission TEXT NOT NULL DEFAULT ''," +
+                    "tenant_broker_commission INTEGER," +
                     "tenant_broker_commission_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType.Percent) + "'," +
                     "transaction_remarks TEXT NOT NULL DEFAULT ''," +
 
@@ -425,9 +425,9 @@ public sealed partial class DataAccessService
     
         fudousan_id_additional_code TEXT NOT NULL DEFAULT '',
 
-        chinryou NUMERIC,
+        chinryou INTEGER,
         rent_tax TEXT NOT NULL DEFAULT 'Unconfirmed',
-        kyoueki_fee TEXT,
+        kyoueki_fee INTEGER,
         management_fee_tax TEXT NOT NULL DEFAULT 'Unconfirmed',
         shikikin TEXT,
         shikikin_unit TEXT NOT NULL DEFAULT 'Months',
@@ -452,13 +452,13 @@ public sealed partial class DataAccessService
         contract_remarks TEXT NOT NULL DEFAULT '',
         handling_type TEXT NOT NULL DEFAULT 'Unspecified',
         transaction_type TEXT NOT NULL DEFAULT 'Unspecified',
-        lessor_commission TEXT NOT NULL DEFAULT '',
+        lessor_commission INTEGER,
         lessor_commission_unit TEXT NOT NULL DEFAULT 'Percent',
-        lessee_commission TEXT NOT NULL DEFAULT '',
+        lessee_commission INTEGER,
         lessee_commission_unit TEXT NOT NULL DEFAULT 'Percent',
-        listing_broker_commission TEXT NOT NULL DEFAULT '',
+        listing_broker_commission INTEGER,
         listing_broker_commission_unit TEXT NOT NULL DEFAULT 'Percent',
-        tenant_broker_commission TEXT NOT NULL DEFAULT '',
+        tenant_broker_commission INTEGER,
         tenant_broker_commission_unit TEXT NOT NULL DEFAULT 'Percent',
         transaction_remarks TEXT NOT NULL DEFAULT '',
         air_conditioning INTEGER NOT NULL DEFAULT 0,
@@ -480,7 +480,7 @@ public sealed partial class DataAccessService
         facilities_remarks TEXT NOT NULL DEFAULT '',
         floor_ground TEXT NOT NULL DEFAULT 'AboveGround',
         floor_number INTEGER,
-        floor_area TEXT NOT NULL DEFAULT '',
+        floor_area INTEGER,
         usage TEXT NOT NULL DEFAULT 'Unspecified',
         use_details TEXT NOT NULL DEFAULT '',
         availability_status TEXT NOT NULL DEFAULT 'Unspecified',

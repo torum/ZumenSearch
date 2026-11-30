@@ -52,7 +52,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
     private readonly List<string> _cleanupFailures = new();
     // While the property is new, this editor owns listings handed off by child editors and saves them with the property.
     // Once the property is saved, it relinquishes ownership and notifies the listing editors.
-    private readonly List<ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing> _unsavedListingList = [];
+    private readonly List<ZumenSearch.Domain.Entities.Rent.Commercials.Listing> _unsavedListingList = [];
     private bool _isBusy;
     private int _selectedTransportationIndex;
 
@@ -60,7 +60,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
 
     #region == Services ==
 
-    private readonly ZumenSearch.Presentation.Factories.AbstractFactory.IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> _shellFactory;
+    private readonly ZumenSearch.Presentation.Factories.AbstractFactory.IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> _shellFactory;
     private readonly RentCommercialPropertyService _rentCommercialPropertyService;
     private readonly RentCommercialListingService _rentCommercialListingService;
     private readonly PersonService _personService;
@@ -71,7 +71,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
 
     #endregion
 
-    public PropertyViewModel(ZumenSearch.Domain.Entities.Rent.Commercials.Property property, bool isDuplicate, INavigationGenericService navigationService, IDialogGenericService dialogService, ZumenSearch.Presentation.Factories.AbstractFactory.IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> shellFactory, IDispatcherService dispatcherService, RentCommercialPropertyService rentCommercialPropertyService, RentCommercialListingService rentCommercialListingService, PersonService personService, ILocationRepository locationRepository)
+    public PropertyViewModel(ZumenSearch.Domain.Entities.Rent.Commercials.Property property, bool isDuplicate, INavigationGenericService navigationService, IDialogGenericService dialogService, ZumenSearch.Presentation.Factories.AbstractFactory.IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> shellFactory, IDispatcherService dispatcherService, RentCommercialPropertyService rentCommercialPropertyService, RentCommercialListingService rentCommercialListingService, PersonService personService, ILocationRepository locationRepository)
     {
         _property = property;
         _navigationService = navigationService;
@@ -1598,7 +1598,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             return;
         }
 
-        if (updated is not ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing || !listing.PropertyId.Equals(_property.Id, StringComparison.Ordinal))
+        if (updated is not ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing || !listing.PropertyId.Equals(_property.Id, StringComparison.Ordinal))
         {
             return;
         }
@@ -1818,6 +1818,8 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
         _cts.Dispose();
 
         GC.SuppressFinalize(this);
+
+        Debug.WriteLine($"PropertyViewModel.Dispose() called. Id: {_property.Id}");
     }
 
     public void ShowSimpleErrorInfoBar(string title, string message, InfoBarSeverity severity = InfoBarSeverity.Warning)
@@ -3410,7 +3412,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
     private void AddNewListing()
     {
         var newId = Guid.CreateVersion7().ToString("N");
-        var editorShell = _shellFactory.Create(new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing(newId, EntityStatus.New, _property.Id, _property.Status, _property.IsUnitOwnership, Name, _property.FudousanId), false, false);
+        var editorShell = _shellFactory.Create(new ZumenSearch.Domain.Entities.Rent.Commercials.Listing(newId, EntityStatus.New, _property.Id, _property.Status, _property.IsUnitOwnership, Name, _property.FudousanId), false, false);
 
         // Apply the current unit ownership state because it may not be saved to the listing yet.
         //editorShell.ViewModel.SetIsPropertyUnitOwnership(this.IsUnitLevelOwnership);

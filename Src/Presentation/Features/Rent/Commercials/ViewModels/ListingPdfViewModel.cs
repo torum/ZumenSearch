@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using ZumenSearch.Domain.Entities.Rent.Commercials;
 using ZumenSearch.Domain.Enums.Rent.Commercials;
 using ZumenSearch.Presentation.Features.Rent.Commercials.Models;
 

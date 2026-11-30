@@ -82,9 +82,9 @@
                     <Expander Header="賃料等条件" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12" Padding="0,0,0,12">
                             <VariableSizedWrapGrid Orientation="Horizontal">
-                                <NumberBox Header="賃料 下限（円）" Minimum="0" Width="160" Margin="0,0,12,12" PlaceholderText="下限なし" Value="{x:Bind SearchCriteria.MinimumRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <NumberBox Header="賃料 上限（円）" Minimum="0" Width="160" Margin="0,0,12,12" PlaceholderText="上限なし" Value="{x:Bind SearchCriteria.MaximumRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <NumberBox Header="管理費 上限（円）" Minimum="0" Width="160" Margin="0,0,12,12" PlaceholderText="上限なし" Value="{x:Bind SearchCriteria.MaximumManagementFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Header="賃料 下限（円）" Width="160" Margin="0,0,12,12" PlaceholderText="下限なし" Text="{x:Bind SearchCriteria.MinimumRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Header="賃料 上限（円）" Width="160" Margin="0,0,12,12" PlaceholderText="上限なし" Text="{x:Bind SearchCriteria.MaximumRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Header="管理費 上限（円）" Width="160" Margin="0,0,12,12" PlaceholderText="上限なし" Text="{x:Bind SearchCriteria.MaximumManagementFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                             </VariableSizedWrapGrid>
                             <VariableSizedWrapGrid Orientation="Horizontal">
                                 <CheckBox Content="敷金なし" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.NoSecurityDeposit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -129,8 +129,8 @@
                     <Expander Header="専有面積" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12" Padding="0,0,0,12">
                             <VariableSizedWrapGrid Orientation="Horizontal" Margin="0,8,0,0">
-                                <NumberBox Header="専有面積 下限（㎡）" Minimum="0" Width="180" Margin="0,0,12,12" PlaceholderText="下限なし" Value="{x:Bind SearchCriteria.MinimumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <NumberBox Header="専有面積 上限（㎡）" Minimum="0" Width="180" Margin="0,0,12,12" PlaceholderText="上限なし" Value="{x:Bind SearchCriteria.MaximumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Header="専有面積 下限（㎡）" Width="180" Margin="0,0,12,12" PlaceholderText="下限なし" Text="{x:Bind SearchCriteria.MinimumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Header="専有面積 上限（㎡）" Width="180" Margin="0,0,12,12" PlaceholderText="上限なし" Text="{x:Bind SearchCriteria.MaximumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                             </VariableSizedWrapGrid>
                         </StackPanel>
                     </Expander>
@@ -158,7 +158,7 @@
                                 <StackPanel Margin="0,0,16,12">
                                     <TextBlock Text="貸主"/>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <NumberBox Width="110" Minimum="0" PlaceholderText="指定なし" AutomationProperties.Name="貸主手数料" Value="{x:Bind SearchCriteria.MaximumLessorCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox Width="110" PlaceholderText="指定なし" AutomationProperties.Name="貸主手数料" Text="{x:Bind SearchCriteria.MaximumLessorCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ComboBox Width="100" PlaceholderText="単位" AutomationProperties.Name="貸主手数料の単位" ItemsSource="{x:Bind CommissionUnits}" SelectedItem="{x:Bind SearchCriteria.LessorCommissionUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate x:DataType="commercialmodels:ListingCommissionUnitTypeLabel">
@@ -171,7 +171,7 @@
                                 <StackPanel Margin="0,0,16,12">
                                     <TextBlock Text="借主"/>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <NumberBox Width="110" Minimum="0" PlaceholderText="指定なし" AutomationProperties.Name="借主手数料" Value="{x:Bind SearchCriteria.MaximumLesseeCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox Width="110" PlaceholderText="指定なし" AutomationProperties.Name="借主手数料" Text="{x:Bind SearchCriteria.MaximumLesseeCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ComboBox Width="100" PlaceholderText="単位" AutomationProperties.Name="借主手数料の単位" ItemsSource="{x:Bind CommissionUnits}" SelectedItem="{x:Bind SearchCriteria.LesseeCommissionUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate x:DataType="commercialmodels:ListingCommissionUnitTypeLabel">
@@ -184,7 +184,7 @@
                                 <StackPanel Margin="0,0,16,12">
                                     <TextBlock Text="元付"/>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <NumberBox Width="110" Minimum="0" PlaceholderText="指定なし" AutomationProperties.Name="元付手数料" Value="{x:Bind SearchCriteria.MaximumListingBrokerCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox Width="110" PlaceholderText="指定なし" AutomationProperties.Name="元付手数料" Text="{x:Bind SearchCriteria.MaximumListingBrokerCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ComboBox Width="100" PlaceholderText="単位" AutomationProperties.Name="元付手数料の単位" ItemsSource="{x:Bind CommissionUnits}" SelectedItem="{x:Bind SearchCriteria.ListingBrokerCommissionUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate x:DataType="commercialmodels:ListingCommissionUnitTypeLabel">
@@ -197,7 +197,7 @@
                                 <StackPanel Margin="0,0,16,12">
                                     <TextBlock Text="客付け"/>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <NumberBox Width="110" Minimum="0" PlaceholderText="指定なし" AutomationProperties.Name="客付け手数料" Value="{x:Bind SearchCriteria.MaximumTenantBrokerCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox Width="110" PlaceholderText="指定なし" AutomationProperties.Name="客付け手数料" Text="{x:Bind SearchCriteria.MaximumTenantBrokerCommission, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ComboBox Width="100" PlaceholderText="単位" AutomationProperties.Name="客付け手数料の単位" ItemsSource="{x:Bind CommissionUnits}" SelectedItem="{x:Bind SearchCriteria.TenantBrokerCommissionUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate x:DataType="commercialmodels:ListingCommissionUnitTypeLabel">

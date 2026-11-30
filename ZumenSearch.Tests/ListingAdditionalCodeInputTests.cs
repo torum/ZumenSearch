@@ -7,7 +7,7 @@ using ZumenSearch.Application.Services.Rent.Residentials;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Presentation.Navigation;
 using ZumenSearch.Presentation.Services.Contracts;
-using Commercial = ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using Commercial = ZumenSearch.Domain.Entities.Rent.Commercials;
 using Residential = ZumenSearch.Domain.Entities.Rent.Residentials;
 
 namespace ZumenSearch.Tests;

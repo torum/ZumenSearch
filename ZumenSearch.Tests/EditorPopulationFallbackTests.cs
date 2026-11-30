@@ -3,7 +3,7 @@ using ZumenSearch;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Presentation.Services.Contracts;
 using RD = ZumenSearch.Domain.Entities.Rent.Residentials;
-using CD = ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using CD = ZumenSearch.Domain.Entities.Rent.Commercials;
 using RE = ZumenSearch.Domain.Enums.Rent.Residentials;
 using CE = ZumenSearch.Domain.Enums.Rent.Commercials;
 using RV = ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels;

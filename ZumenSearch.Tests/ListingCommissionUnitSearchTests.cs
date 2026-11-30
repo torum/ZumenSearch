@@ -25,7 +25,7 @@ public sealed class ListingCommissionUnitSearchTests
             var allIds = new List<string>();
             foreach (var unit in Enum.GetValues<Residential.ListingCommissionUnitType>())
             {
-                foreach (var (name, value) in new[] { ("unknown", ""), ("zero", "0"), ("boundary", "5"), ("above", "5.01") })
+                foreach (var (name, value) in new[] { ("unknown", ""), ("zero", "0"), ("boundary", "5"), ("above", unit == Residential.ListingCommissionUnitType.Yen ? "6" : "5.01") })
                 {
                     var id = $"{unit}-{name}";
                     allIds.Add(id);
@@ -44,7 +44,7 @@ public sealed class ListingCommissionUnitSearchTests
                 }
             }
 
-            (Action<RentResidentialListingSearchCriteria, double> SetMaximum, Action<RentResidentialListingSearchCriteria, Residential.ListingCommissionUnitType?> SetUnit, string Label)[] fields =
+            (Action<RentResidentialListingSearchCriteria, decimal?> SetMaximum, Action<RentResidentialListingSearchCriteria, Residential.ListingCommissionUnitType?> SetUnit, string Label)[] fields =
             [
                 ((c, v) => c.MaximumLessorCommission = v, (c, v) => c.LessorCommissionUnit = v, "貸主手数料"),
                 ((c, v) => c.MaximumLesseeCommission = v, (c, v) => c.LesseeCommissionUnit = v, "借主手数料"),
@@ -57,7 +57,7 @@ public sealed class ListingCommissionUnitSearchTests
                 foreach (var unit in Enum.GetValues<Residential.ListingCommissionUnitType>())
                 {
                     setUnit(criteria, unit);
-                    setMaximum(criteria, double.NaN);
+                    setMaximum(criteria, null);
                     var unbounded = db.SelectRentResidentialListings(criteria);
                     Assert.IsFalse(unbounded.IsError, unbounded.Error.FullDump);
                     CollectionAssert.AreEquivalent(allIds, unbounded.ListingSearchResult.Select(item => item.Id).ToList());
@@ -73,7 +73,7 @@ public sealed class ListingCommissionUnitSearchTests
                 foreach (var invalidUnit in new Residential.ListingCommissionUnitType?[] { null, (Residential.ListingCommissionUnitType)999 })
                 {
                     setUnit(criteria, invalidUnit);
-                    foreach (var maximum in new[] { 0d, 5d })
+                    foreach (var maximum in new[] { 0m, 5m })
                     {
                         setMaximum(criteria, maximum);
                         var invalid = db.SelectRentResidentialListings(criteria);
@@ -107,13 +107,13 @@ public sealed class ListingCommissionUnitSearchTests
             property.SetName("Building");
             Assert.IsFalse(db.UpsertRentCommercial(property).IsError);
             var allIds = new List<string>();
-            foreach (var unit in Enum.GetValues<Commercial.Listing.ListingCommissionUnitType>())
+            foreach (var unit in Enum.GetValues<Commercial.ListingCommissionUnitType>())
             {
-                foreach (var (name, value) in new[] { ("unknown", ""), ("zero", "0"), ("boundary", "5"), ("above", "5.01") })
+                foreach (var (name, value) in new[] { ("unknown", ""), ("zero", "0"), ("boundary", "5"), ("above", unit == Commercial.ListingCommissionUnitType.Yen ? "6" : "5.01") })
                 {
                     var id = $"{unit}-{name}";
                     allIds.Add(id);
-                    var listing = new Commercial.Listing.Listing(id, EntityStatus.New, property.Id, EntityStatus.Saved, false, property.Name, string.Empty);
+                    var listing = new Commercial.Listing(id, EntityStatus.New, property.Id, EntityStatus.Saved, false, property.Name, string.Empty);
                     listing.SetName(id);
                     listing.SetLessorCommission(value);
                     listing.SetLesseeCommission(value);
@@ -128,7 +128,7 @@ public sealed class ListingCommissionUnitSearchTests
                 }
             }
 
-            (Action<RentCommercialListingSearchCriteria, double> SetMaximum, Action<RentCommercialListingSearchCriteria, Commercial.Listing.ListingCommissionUnitType?> SetUnit, string Label)[] fields =
+            (Action<RentCommercialListingSearchCriteria, decimal?> SetMaximum, Action<RentCommercialListingSearchCriteria, Commercial.ListingCommissionUnitType?> SetUnit, string Label)[] fields =
             [
                 ((c, v) => c.MaximumLessorCommission = v, (c, v) => c.LessorCommissionUnit = v, "貸主手数料"),
                 ((c, v) => c.MaximumLesseeCommission = v, (c, v) => c.LesseeCommissionUnit = v, "借主手数料"),
@@ -138,10 +138,10 @@ public sealed class ListingCommissionUnitSearchTests
             foreach (var (setMaximum, setUnit, label) in fields)
             {
                 var criteria = new RentCommercialListingSearchCriteria();
-                foreach (var unit in Enum.GetValues<Commercial.Listing.ListingCommissionUnitType>())
+                foreach (var unit in Enum.GetValues<Commercial.ListingCommissionUnitType>())
                 {
                     setUnit(criteria, unit);
-                    setMaximum(criteria, double.NaN);
+                    setMaximum(criteria, null);
                     var unbounded = db.SelectRentCommercialListings(criteria);
                     Assert.IsFalse(unbounded.IsError, unbounded.Error.FullDump);
                     CollectionAssert.AreEquivalent(allIds, unbounded.ListingSearchResult.Select(item => item.Id).ToList());
@@ -154,10 +154,10 @@ public sealed class ListingCommissionUnitSearchTests
                     Assert.IsFalse(boundary.IsError, boundary.Error.FullDump);
                     CollectionAssert.AreEquivalent(new[] { $"{unit}-zero", $"{unit}-boundary" }, boundary.ListingSearchResult.Select(item => item.Id).ToArray());
                 }
-                foreach (var invalidUnit in new Commercial.Listing.ListingCommissionUnitType?[] { null, (Commercial.Listing.ListingCommissionUnitType)999 })
+                foreach (var invalidUnit in new Commercial.ListingCommissionUnitType?[] { null, (Commercial.ListingCommissionUnitType)999 })
                 {
                     setUnit(criteria, invalidUnit);
-                    foreach (var maximum in new[] { 0d, 5d })
+                    foreach (var maximum in new[] { 0m, 5m })
                     {
                         setMaximum(criteria, maximum);
                         var invalid = db.SelectRentCommercialListings(criteria);

@@ -39,8 +39,9 @@ public sealed class ListingNumericNormalizationTests
             var listing = new Residential.Listing("listing", EntityStatus.New, propertyId, EntityStatus.Saved, false, property.Name, string.Empty);
             using var editor = new ResidentialEditor(listing, false, new NavigationStub(), null!, null!, new RentResidentialListingService(db), null!);
             editor.Name = "Unit";
+            editor.Chinryou = culture == "de-DE" ? "１．０００，００" : "１，０００．００";
             editor.FloorExclusiveAreaSqm = input;
-            editor.ManagementFee = input;
+            editor.ManagementFee = "1235";
             editor.SecurityDeposit = input;
             editor.KeyMoney = input;
             editor.RenewalFee = input;
@@ -57,17 +58,20 @@ public sealed class ListingNumericNormalizationTests
             Assert.IsFalse(result.IsError, result.Error.FullDump);
             Assert.IsNotNull(result.Listing);
             var saved = result.Listing;
-            foreach (var value in new[] { saved.FloorExclusiveAreaSqm, saved.ManagementFee, saved.SecurityDeposit, saved.KeyMoney, saved.RenewalFee, saved.RecontractFee, saved.ContractPeriodYears, saved.LessorCommission, saved.LesseeCommission, saved.ListingBrokerCommission, saved.TenantBrokerCommission })
+            Assert.AreEqual(1000m, saved.Chinryou);
+            Assert.AreEqual("1235", saved.ManagementFee);
+            foreach (var value in new[] { saved.FloorExclusiveAreaSqm, saved.SecurityDeposit, saved.KeyMoney, saved.RenewalFee, saved.RecontractFee, saved.ContractPeriodYears, saved.LessorCommission, saved.LesseeCommission, saved.ListingBrokerCommission, saved.TenantBrokerCommission })
                 Assert.AreEqual("1234.5", value);
 
             RentResidentialListingSearchCriteria[] matching =
             [
-                new() { MinimumFloorArea = 1234.5, MaximumFloorArea = 1234.5 },
-                new() { MaximumManagementFee = 1234.5 },
-                new() { MaximumLessorCommission = 1234.5, LessorCommissionUnit = Residential.ListingCommissionUnitType.Percent },
-                new() { MaximumLesseeCommission = 1234.5, LesseeCommissionUnit = Residential.ListingCommissionUnitType.Percent },
-                new() { MaximumListingBrokerCommission = 1234.5, ListingBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent },
-                new() { MaximumTenantBrokerCommission = 1234.5, TenantBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent }
+                new() { MinimumRent = 1000, MaximumRent = 1000 },
+                new() { MinimumFloorArea = 1234.5m, MaximumFloorArea = 1234.5m },
+                new() { MaximumManagementFee = 1235 },
+                new() { MaximumLessorCommission = 1234.5m, LessorCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumLesseeCommission = 1234.5m, LesseeCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234.5m, ListingBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumTenantBrokerCommission = 1234.5m, TenantBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent }
             ];
             RentResidentialListingSearchCriteria[] nonmatching =
             [
@@ -91,7 +95,8 @@ public sealed class ListingNumericNormalizationTests
 
             using var reopened = new ResidentialEditor(saved, false, new NavigationStub(), null!, null!, new RentResidentialListingService(db), null!);
             Assert.IsFalse(reopened.IsInfoBarErrorOpen, reopened.InfoBarErrorMessage);
-            foreach (var value in new[] { reopened.FloorExclusiveAreaSqm, reopened.ManagementFee, reopened.SecurityDeposit, reopened.KeyMoney, reopened.RenewalFee, reopened.RecontractFee, reopened.ContractPeriodYears, reopened.LessorCommission, reopened.LesseeCommission, reopened.ListingBrokerCommission, reopened.TenantBrokerCommission })
+            Assert.AreEqual("1235", reopened.ManagementFee);
+            foreach (var value in new[] { reopened.FloorExclusiveAreaSqm, reopened.SecurityDeposit, reopened.KeyMoney, reopened.RenewalFee, reopened.RecontractFee, reopened.ContractPeriodYears, reopened.LessorCommission, reopened.LesseeCommission, reopened.ListingBrokerCommission, reopened.TenantBrokerCommission })
                 Assert.AreEqual(displayed, value);
             reopened.Name = "Updated";
             await reopened.Save();
@@ -106,7 +111,7 @@ public sealed class ListingNumericNormalizationTests
             {
                 var expected = culture == "en-US" ? "1234,5" : "1234.5";
                 Assert.AreEqual(expected, otherCulture.FloorExclusiveAreaSqm);
-                Assert.AreEqual(expected, otherCulture.ManagementFee);
+                Assert.AreEqual("1235", otherCulture.ManagementFee);
                 Assert.AreEqual(expected, otherCulture.LessorCommission);
                 otherCulture.Name = "Other culture";
                 await otherCulture.Save();
@@ -166,11 +171,12 @@ public sealed class ListingNumericNormalizationTests
             var property = new Commercial.Property(propertyId, EntityStatus.New);
             property.SetName("Building");
             Assert.IsFalse(db.UpsertRentCommercial(property).IsError);
-            var listing = new Commercial.Listing.Listing("listing", EntityStatus.New, propertyId, EntityStatus.Saved, false, property.Name, string.Empty);
+            var listing = new Commercial.Listing("listing", EntityStatus.New, propertyId, EntityStatus.Saved, false, property.Name, string.Empty);
             using var editor = new CommercialEditor(listing, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db), null!);
             editor.Name = "Unit";
+            editor.Chinryou = culture == "de-DE" ? "１．０００，００" : "１，０００．００";
             editor.FloorArea = input;
-            editor.ManagementFee = input;
+            editor.ManagementFee = "1235";
             editor.SecurityDeposit = input;
             editor.KeyMoney = input;
             editor.LessorCommission = input;
@@ -183,22 +189,24 @@ public sealed class ListingNumericNormalizationTests
             Assert.IsFalse(result.IsError, result.Error.FullDump);
             Assert.IsNotNull(result.Listing);
             var saved = result.Listing;
+            Assert.AreEqual(1000m, saved.Chinryou);
             Assert.AreEqual("1234.5", saved.FloorArea);
-            Assert.AreEqual(1234.5m, saved.ManagementFee);
+            Assert.AreEqual(1235m, saved.ManagementFee);
             foreach (var value in new[] { saved.LessorCommission, saved.LesseeCommission, saved.ListingBrokerCommission, saved.TenantBrokerCommission })
                 Assert.AreEqual("1234.5", value);
 
             RentCommercialListingSearchCriteria[] matching =
             [
-                new() { MinimumFloorArea = 1234.5, MaximumFloorArea = 1234.5 }, new() { MaximumManagementFee = 1234.5 },
-                new() { MaximumLessorCommission = 1234.5, LessorCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234.5, LesseeCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent },
-                new() { MaximumListingBrokerCommission = 1234.5, ListingBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234.5, TenantBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }
+                new() { MinimumRent = 1000, MaximumRent = 1000 },
+                new() { MinimumFloorArea = 1234.5m, MaximumFloorArea = 1234.5m }, new() { MaximumManagementFee = 1235 },
+                new() { MaximumLessorCommission = 1234.5m, LessorCommissionUnit = Commercial.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234.5m, LesseeCommissionUnit = Commercial.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234.5m, ListingBrokerCommissionUnit = Commercial.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234.5m, TenantBrokerCommissionUnit = Commercial.ListingCommissionUnitType.Percent }
             ];
             RentCommercialListingSearchCriteria[] nonmatching =
             [
                 new() { MaximumManagementFee = 1234 }, new() { NoSecurityDeposit = true }, new() { NoKeyMoney = true },
-                new() { MaximumLessorCommission = 1234, LessorCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234, LesseeCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent },
-                new() { MaximumListingBrokerCommission = 1234, ListingBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234, TenantBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }
+                new() { MaximumLessorCommission = 1234, LessorCommissionUnit = Commercial.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234, LesseeCommissionUnit = Commercial.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234, ListingBrokerCommissionUnit = Commercial.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234, TenantBrokerCommissionUnit = Commercial.ListingCommissionUnitType.Percent }
             ];
             foreach (var criteria in matching)
             {

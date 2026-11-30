@@ -153,7 +153,7 @@ public sealed class PropertyListingDuplicationTests
         {
             using var editor = new ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.PropertyViewModel(property, false, new NavigationStub(), null!, null!, null!, new RentCommercialPropertyService(new CommercialPropertyRepository()), new RentCommercialListingService(repository), null!, null!);
             editor.Name = "Building";
-            var listing = new Commercial.Listing.Listing("listing", EntityStatus.New, propertyId, EntityStatus.New, false, "Building", string.Empty);
+            var listing = new Commercial.Listing("listing", EntityStatus.New, propertyId, EntityStatus.New, false, "Building", string.Empty);
             listing.SetName("Original");
             var notifications = 0;
             editor.DuplicateSelectedListingCommand.CanExecuteChanged += (_, _) => notifications++;
@@ -302,10 +302,10 @@ public sealed class PropertyListingDuplicationTests
         try
         {
             foreach (var filename in MediaFilenames) File.WriteAllText(Path.Combine(sourceDirectory, filename), filename);
-            var listing = new Commercial.Listing.Listing("duplicate", EntityStatus.New, propertyId, EntityStatus.Saved, false, "Building", string.Empty);
+            var listing = new Commercial.Listing("duplicate", EntityStatus.New, propertyId, EntityStatus.Saved, false, "Building", string.Empty);
             listing.SetName("Original");
-            listing.Pictures.Add(new Commercial.Listing.ListingPicture("picture", "picture.jpg", EntityStatus.Saved) { BasePath = sourceDirectory });
-            listing.Pdfs.Add(new Commercial.Listing.ListingPdf("pdf", "document.pdf", "thumbnail.png", EntityStatus.Saved) { BasePath = sourceDirectory });
+            listing.Pictures.Add(new Commercial.ListingPicture("picture", "picture.jpg", EntityStatus.Saved) { BasePath = sourceDirectory });
+            listing.Pdfs.Add(new Commercial.ListingPdf("pdf", "document.pdf", "thumbnail.png", EntityStatus.Saved) { BasePath = sourceDirectory });
             using var editor = new ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel(listing, true, new NavigationStub(), null!, null!, null!, null!);
             Assert.IsFalse(editor.IsInfoBarErrorOpen, editor.InfoBarErrorMessage);
             Assert.AreEqual("複製_Original", editor.Name);
@@ -384,7 +384,7 @@ public sealed class PropertyListingDuplicationTests
             Duplicate = duplicate;
             return new();
         }
-        public ResultWrapper Upsert(string propertyId, Commercial.Listing.Listing listing) => throw new NotSupportedException();
+        public ResultWrapper Upsert(string propertyId, Commercial.Listing listing) => throw new NotSupportedException();
         public ListingSearchResultWrapper Search(RentCommercialListingSearchCriteria criteria) => throw new NotSupportedException();
         public ResultWrapper Delete(string listingId) => throw new NotSupportedException();
     }

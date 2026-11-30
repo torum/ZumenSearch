@@ -205,7 +205,7 @@ public sealed class RentResidentialWorkflowTests
         Assert.IsFalse(unfiltered.IsError, unfiltered.Error.FullDump);
         Assert.AreEqual(2, unfiltered.ListingSearchResult.Count);
 
-        Action<ZumenSearch.Presentation.Features.Rent.Residentials.Models.ListingSearchCriteria, double>[] setAmount =
+        Action<ZumenSearch.Presentation.Features.Rent.Residentials.Models.ListingSearchCriteria, string>[] setAmount =
         [
             (c, value) => c.MaximumLessorCommission = value,
             (c, value) => c.MaximumLesseeCommission = value,
@@ -218,12 +218,12 @@ public sealed class RentResidentialWorkflowTests
         criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Percent);
         foreach (var set in setAmount)
         {
-            set(criteria, 10);
+            set(criteria, "10");
             var matchingPercent = db.Access.SelectRentResidentialListings(criteria.ToApplicationQuery());
             Assert.IsFalse(matchingPercent.IsError, matchingPercent.Error.FullDump);
             Assert.AreEqual(1, matchingPercent.ListingSearchResult.Count);
             Assert.AreEqual(percent.Id, matchingPercent.ListingSearchResult[0].Id);
-            set(criteria, double.NaN);
+            set(criteria, "");
         }
         criteria.LessorCommissionUnit = new(ListingCommissionUnitType.Yen);
         criteria.LesseeCommissionUnit = new(ListingCommissionUnitType.Yen);
@@ -231,16 +231,16 @@ public sealed class RentResidentialWorkflowTests
         criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Yen);
         foreach (var set in setAmount)
         {
-            set(criteria, 10);
+            set(criteria, "10");
             var matching = db.Access.SelectRentResidentialListings(criteria.ToApplicationQuery());
             Assert.IsFalse(matching.IsError, matching.Error.FullDump);
             Assert.AreEqual(1, matching.ListingSearchResult.Count);
             Assert.AreEqual(yen.Id, matching.ListingSearchResult[0].Id);
-            set(criteria, 9);
+            set(criteria, "9");
             var tooLow = db.Access.SelectRentResidentialListings(criteria.ToApplicationQuery());
             Assert.IsFalse(tooLow.IsError, tooLow.Error.FullDump);
             Assert.AreEqual(0, tooLow.ListingSearchResult.Count);
-            set(criteria, double.NaN);
+            set(criteria, "");
             var cleared = db.Access.SelectRentResidentialListings(criteria.ToApplicationQuery());
             Assert.IsFalse(cleared.IsError, cleared.Error.FullDump);
             Assert.AreEqual(2, cleared.ListingSearchResult.Count);

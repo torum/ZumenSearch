@@ -12,9 +12,9 @@ public sealed class RentResidentialListingSearchCriteria
     public string LessorName { get; set; } = string.Empty;
     public string FudousanId { get; set; } = string.Empty;
 
-    public double MinimumRent { get; set; } = double.NaN;
-    public double MaximumRent { get; set; } = double.NaN;
-    public double MaximumManagementFee { get; set; } = double.NaN;
+    public decimal? MinimumRent { get; set; }
+    public decimal? MaximumRent { get; set; }
+    public decimal? MaximumManagementFee { get; set; }
     public bool NoSecurityDeposit { get; set; }
     public bool NoKeyMoney { get; set; }
     public double MaximumStationWalkMinutes { get; set; } = double.NaN;
@@ -23,8 +23,8 @@ public sealed class RentResidentialListingSearchCriteria
     public HashSet<StructureType> PropertyStructures { get; set; } = [];
     public double MaximumBuildingAgeYears { get; set; } = double.NaN;
     public HashSet<FloorPlanType> FloorPlans { get; set; } = [];
-    public double MinimumFloorArea { get; set; } = double.NaN;
-    public double MaximumFloorArea { get; set; } = double.NaN;
+    public decimal? MinimumFloorArea { get; set; }
+    public decimal? MaximumFloorArea { get; set; }
 
     public bool PetFriendly { get; set; }
     public bool TwoPersonOccupancy { get; set; }
@@ -33,13 +33,13 @@ public sealed class RentResidentialListingSearchCriteria
 
     public ListingHandlingType? HandlingType { get; set; }
     public ListingTransactionType? TransactionType { get; set; }
-    public double MaximumLessorCommission { get; set; } = double.NaN;
+    public decimal? MaximumLessorCommission { get; set; }
     public ListingCommissionUnitType? LessorCommissionUnit { get; set; }
-    public double MaximumLesseeCommission { get; set; } = double.NaN;
+    public decimal? MaximumLesseeCommission { get; set; }
     public ListingCommissionUnitType? LesseeCommissionUnit { get; set; }
-    public double MaximumListingBrokerCommission { get; set; } = double.NaN;
+    public decimal? MaximumListingBrokerCommission { get; set; }
     public ListingCommissionUnitType? ListingBrokerCommissionUnit { get; set; }
-    public double MaximumTenantBrokerCommission { get; set; } = double.NaN;
+    public decimal? MaximumTenantBrokerCommission { get; set; }
     public ListingCommissionUnitType? TenantBrokerCommissionUnit { get; set; }
 
     public bool IsRecruiting { get; set; }

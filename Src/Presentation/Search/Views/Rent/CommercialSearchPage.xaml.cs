@@ -1,10 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ZumenSearch.Domain.Entities.Rent.Commercials;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 using ZumenSearch.Presentation.Features.Rent.Commercials.Models;
-using ZumenSearch.Infrastructure.Configuration.Contracts;
-using ZumenSearch.Infrastructure.DataAccess.Contracts;
 using ZumenSearch.Presentation.Services.Contracts;
 using ZumenSearch.Presentation.Shell.ViewModels;
 

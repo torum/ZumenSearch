@@ -26,7 +26,7 @@ public interface IDataAccessService
     ZumenSearch.Application.Results.ResultWrapper UpsertRentCommercial(ZumenSearch.Domain.Entities.Rent.Commercials.Property property);
     RentCommercialPropertyResultWrapper SelectRentCommercialById(string propertyId, bool duplicate = false);
     ZumenSearch.Application.Results.ResultWrapper DeleteRentCommercial(string propertyId);
-    ZumenSearch.Application.Results.ResultWrapper UpsertRentCommercialListing(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing);
+    ZumenSearch.Application.Results.ResultWrapper UpsertRentCommercialListing(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing);
     ZumenSearch.Application.Results.ListingSearchResultWrapper SelectRentCommercialListings(RentCommercialListingSearchCriteria criteria);
     RentCommercialListingResultWrapper SelectRentCommercialListingById(string propertyId, string listingId, bool duplicate = false);
     ZumenSearch.Application.Results.ResultWrapper DeleteRentCommercialListing(string listingId);

@@ -4,7 +4,7 @@
 using ZumenSearch.Domain.Entities.Base;
 using ZumenSearch.Domain.Enums;
 
-namespace ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+namespace ZumenSearch.Domain.Entities.Rent.Commercials;
 
 // Aggregate Root entity.
 // 賃貸事業用：募集物件を表すエンティティ

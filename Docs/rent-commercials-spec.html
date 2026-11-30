@@ -99,7 +99,7 @@
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>区画名</td><td>Unit name.</td><td><code>rent_commercial_units.name</code></td></tr>
     <tr><td>所在階 / 階数</td><td>Floor direction and number.</td><td><code>rent_commercial_units.floor_ground</code>, <code>rent_commercial_units.floor_number</code></td></tr>
-    <tr><td>専有面積（平米）</td><td>Exclusive floor area, stored as invariant decimal text; empty text means unspecified and does not match numeric bounds.</td><td><code>rent_commercial_units.floor_area</code></td></tr>
+    <tr><td>専有面積（平米）</td><td>Exclusive floor area from 0 to 1,000,000 m², with at most two decimal places. Stored as hundredths of a square metre; NULL means unspecified and does not match numeric bounds.</td><td><code>rent_commercial_units.floor_area</code></td></tr>
     <tr><td>用途</td><td>Unit use.</td><td><code>rent_commercial_units.usage</code></td></tr>
     <tr><td>用途の詳細</td><td>Use details.</td><td><code>rent_commercial_units.use_details</code></td></tr>
     <tr><td>現況</td><td>Availability status.</td><td><code>rent_commercial_units.availability_status</code></td></tr>
@@ -113,8 +113,8 @@
   </tbody></table></div>
   <h3>Rent and contract</h3>
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
-    <tr><td>賃料（月額・円） / 賃料の消費税</td><td>Rent and tax treatment.</td><td><code>rent_commercial_units.chinryou</code>, <code>rent_commercial_units.rent_tax</code></td></tr>
-    <tr><td>共益費・管理費（月額・円） / 消費税</td><td>Management fee and tax treatment.</td><td><code>rent_commercial_units.kyoueki_fee</code>, <code>rent_commercial_units.management_fee_tax</code></td></tr>
+    <tr><td>賃料（月額・円） / 賃料の消費税</td><td>Rent in whole yen from 0 to 1,000,000,000,000, and tax treatment. NULL means unspecified.</td><td><code>rent_commercial_units.chinryou</code>, <code>rent_commercial_units.rent_tax</code></td></tr>
+    <tr><td>共益費・管理費（月額・円） / 消費税</td><td>Management fee in whole yen from 0 to 1,000,000,000,000, and tax treatment. NULL means unspecified.</td><td><code>rent_commercial_units.kyoueki_fee</code>, <code>rent_commercial_units.management_fee_tax</code></td></tr>
     <tr><td>敷金</td><td>Security deposit and unit.</td><td><code>rent_commercial_units.shikikin</code>, <code>rent_commercial_units.shikikin_unit</code></td></tr>
     <tr><td>保証金</td><td>Guarantee deposit and unit.</td><td><code>rent_commercial_units.guarantee_deposit</code>, <code>rent_commercial_units.guarantee_deposit_unit</code></td></tr>
     <tr><td>礼金</td><td>Key money and unit.</td><td><code>rent_commercial_units.reikin</code>, <code>rent_commercial_units.reikin_unit</code></td></tr>
@@ -131,7 +131,7 @@
     <tr><td>契約備考</td><td>Contract remarks.</td><td><code>rent_commercial_units.contract_remarks</code></td></tr>
   </tbody></table></div>
   <h3>Transaction</h3>
-  <p>Each commission search maximum requires a percent or yen unit and only compares listings stored in that unit. Missing or invalid units produce an input error, including for a zero maximum. A unit without a maximum does not filter results; unspecified amounts do not match a numeric maximum.</p>
+  <p>Yen commissions are whole yen from 0 to 1,000,000,000,000; percentage commissions are 0 to 1,000,000 with at most two decimal places. Both are stored as amounts multiplied by 100. Search boundaries are inclusive and exact; invalid ranges or precision are rejected without rounding. Each commission maximum requires a percent or yen unit and only compares listings stored in that unit. Missing or invalid units produce an input error, including for a zero maximum. A unit without a maximum does not filter results; unspecified amounts do not match a numeric maximum.</p>
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>物件の取扱区分</td><td>Handling type.</td><td><code>rent_commercial_units.handling_type</code></td></tr>
     <tr><td>取引態様</td><td>Transaction type.</td><td><code>rent_commercial_units.transaction_type</code></td></tr>

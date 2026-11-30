@@ -1,5 +1,6 @@
+using System.Globalization;
 using ZumenSearch.Domain.Entities.Rent.Commercials;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using ZumenSearch.Domain.ValueObjects;
 
 namespace ZumenSearch.Presentation.Features.Rent.Commercials.Models;
 
@@ -19,22 +20,22 @@ public sealed class ListingSearchCriteria
     public HashSet<StructureType> PropertyStructures { get; private set; } = [];
     public double MaximumBuildingAgeYears { get; set; } = double.NaN;
 
-    public double MinimumRent { get; set; } = double.NaN;
-    public double MaximumRent { get; set; } = double.NaN;
-    public double MaximumManagementFee { get; set; } = double.NaN;
-    public double MinimumFloorArea { get; set; } = double.NaN;
-    public double MaximumFloorArea { get; set; } = double.NaN;
+    public string MinimumRent { get; set; } = string.Empty;
+    public string MaximumRent { get; set; } = string.Empty;
+    public string MaximumManagementFee { get; set; } = string.Empty;
+    public string MinimumFloorArea { get; set; } = string.Empty;
+    public string MaximumFloorArea { get; set; } = string.Empty;
     public double MaximumStationWalkMinutes { get; set; } = double.NaN;
 
     public ListingHandlingTypeLabel? HandlingType { get; set; }
     public ListingTransactionTypeLabel? TransactionType { get; set; }
-    public double MaximumLessorCommission { get; set; } = double.NaN;
+    public string MaximumLessorCommission { get; set; } = string.Empty;
     public ListingCommissionUnitTypeLabel? LessorCommissionUnit { get; set; }
-    public double MaximumLesseeCommission { get; set; } = double.NaN;
+    public string MaximumLesseeCommission { get; set; } = string.Empty;
     public ListingCommissionUnitTypeLabel? LesseeCommissionUnit { get; set; }
-    public double MaximumListingBrokerCommission { get; set; } = double.NaN;
+    public string MaximumListingBrokerCommission { get; set; } = string.Empty;
     public ListingCommissionUnitTypeLabel? ListingBrokerCommissionUnit { get; set; }
-    public double MaximumTenantBrokerCommission { get; set; } = double.NaN;
+    public string MaximumTenantBrokerCommission { get; set; } = string.Empty;
     public ListingCommissionUnitTypeLabel? TenantBrokerCommissionUnit { get; set; }
 
     public bool NoSecurityDeposit { get; set; }
@@ -75,21 +76,21 @@ public sealed class ListingSearchCriteria
         MaximumBuildingAgeYears = MaximumBuildingAgeYears,
         Use = Use?.Key is { } use && use != ListingUseType.Unspecified ? use : null,
         CurrentStatus = CurrentStatus?.Key is { } currentStatus && currentStatus != ListingAvailabilityStatusType.Unspecified ? currentStatus : null,
-        MinimumRent = MinimumRent,
-        MaximumRent = MaximumRent,
-        MaximumManagementFee = MaximumManagementFee,
-        MinimumFloorArea = MinimumFloorArea,
-        MaximumFloorArea = MaximumFloorArea,
+        MinimumRent = ListingNumericValue.ParseOptional(MinimumRent, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, "賃料下限"),
+        MaximumRent = ListingNumericValue.ParseOptional(MaximumRent, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, "賃料上限"),
+        MaximumManagementFee = ListingNumericValue.ParseOptional(MaximumManagementFee, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, "管理費上限"),
+        MinimumFloorArea = ListingNumericValue.ParseOptional(MinimumFloorArea, ListingNumericValue.MaximumArea, 2, CultureInfo.CurrentCulture, "専有面積下限"),
+        MaximumFloorArea = ListingNumericValue.ParseOptional(MaximumFloorArea, ListingNumericValue.MaximumArea, 2, CultureInfo.CurrentCulture, "専有面積上限"),
         MaximumStationWalkMinutes = MaximumStationWalkMinutes,
         HandlingType = HandlingType?.Key is { } handlingType && handlingType != ListingHandlingType.Unspecified ? handlingType : null,
         TransactionType = TransactionType?.Key is { } transactionType && transactionType != ListingTransactionType.Unspecified ? transactionType : null,
-        MaximumLessorCommission = MaximumLessorCommission,
+        MaximumLessorCommission = ParseCommission(MaximumLessorCommission, LessorCommissionUnit, "貸主手数料上限"),
         LessorCommissionUnit = LessorCommissionUnit?.Key,
-        MaximumLesseeCommission = MaximumLesseeCommission,
+        MaximumLesseeCommission = ParseCommission(MaximumLesseeCommission, LesseeCommissionUnit, "借主手数料上限"),
         LesseeCommissionUnit = LesseeCommissionUnit?.Key,
-        MaximumListingBrokerCommission = MaximumListingBrokerCommission,
+        MaximumListingBrokerCommission = ParseCommission(MaximumListingBrokerCommission, ListingBrokerCommissionUnit, "元付手数料上限"),
         ListingBrokerCommissionUnit = ListingBrokerCommissionUnit?.Key,
-        MaximumTenantBrokerCommission = MaximumTenantBrokerCommission,
+        MaximumTenantBrokerCommission = ParseCommission(MaximumTenantBrokerCommission, TenantBrokerCommissionUnit, "客付け手数料上限"),
         TenantBrokerCommissionUnit = TenantBrokerCommissionUnit?.Key,
         NoSecurityDeposit = NoSecurityDeposit,
         NoGuaranteeDeposit = NoGuaranteeDeposit,
@@ -107,4 +108,12 @@ public sealed class ListingSearchCriteria
         PermitsOffice = PermitsOffice,
         PermitsOther = PermitsOther
     };
+
+    private static decimal? ParseCommission(string text, ListingCommissionUnitTypeLabel? unit, string label)
+    {
+        var isYen = unit?.Key == ListingCommissionUnitType.Yen;
+        var maximum = isYen || unit is null ? ListingNumericValue.MaximumYen : ListingNumericValue.MaximumPercent;
+        var decimals = isYen ? 0 : 2;
+        return ListingNumericValue.ParseOptional(text, maximum, decimals, CultureInfo.CurrentCulture, label);
+    }
 }

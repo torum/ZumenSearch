@@ -1,5 +1,4 @@
 using ZumenSearch.Domain.Entities.Rent.Commercials;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 
 namespace ZumenSearch.Presentation.Features.Rent.Commercials.Models;
 

@@ -14,7 +14,8 @@ using Windows.Storage.Streams;
 using ZumenSearch.Application.Services.Persons;
 using ZumenSearch.Application.Services.Rent.Commercials;
 using ZumenSearch.Domain.Enums;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using ZumenSearch.Domain.Entities.Rent.Commercials;
+using ZumenSearch.Domain.ValueObjects;
 using ZumenSearch.Presentation.Features.Rent.Commercials.Models;
 using ZumenSearch.Presentation.Helpers;
 using ZumenSearch.Presentation.Messaging;
@@ -34,7 +35,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
     // This object is the actual entity being edited and sent to DataAccessService and other window.
     // Populate values on Loading and apply changes to this object in Save().
-    private readonly ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing _listing;
+    private readonly ZumenSearch.Domain.Entities.Rent.Commercials.Listing _listing;
 
     private readonly string _listingDataDirectoryPath = string.Empty;
 
@@ -67,7 +68,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
     #endregion
 
-    public ListingViewModel(ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing, bool isDuplicate, INavigationGenericService navigationService, IDialogGenericService dialogService, IDispatcherService dispatcherService, RentCommercialListingService rentCommercialListingService, PersonService personService, bool isHandedOffToParentEditor = false)
+    public ListingViewModel(ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing, bool isDuplicate, INavigationGenericService navigationService, IDialogGenericService dialogService, IDispatcherService dispatcherService, RentCommercialListingService rentCommercialListingService, PersonService personService, bool isHandedOffToParentEditor = false)
     {
         _listing = listing;
         _id = listing.Id;
@@ -865,6 +866,20 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         return true;
     }
 
+    private bool ValidateBoundedNumericValue(string text, string label, decimal maximum, int decimals, CultureInfo culture)
+    {
+        try
+        {
+            ListingNumericValue.ParseOptional(text, maximum, decimals, culture, label);
+            return true;
+        }
+        catch (ArgumentException ex)
+        {
+            ShowSimpleErrorInfoBar("入力項目に誤りがあります", ex.Message);
+            return false;
+        }
+    }
+
     private bool ValidateInput()
     {
         var basicValid = true;
@@ -877,10 +892,8 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         else
         {
             IsNameHasError = false;
-            var areaText = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(FloorArea.Trim());
-            if (!string.IsNullOrEmpty(areaText) && (!decimal.TryParse(areaText, NumberStyles.Number, CultureInfo.CurrentCulture, out var floorArea) || floorArea < 0))
+            if (!ValidateBoundedNumericValue(FloorArea, "専有面積", ListingNumericValue.MaximumArea, 2, CultureInfo.CurrentCulture))
             {
-                ShowSimpleErrorInfoBar("入力項目に誤りがあります","専有面積は0以上の数値で入力してください。");
                 basicValid = false;
             }
             else
@@ -922,28 +935,9 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             ("契約期間", ContractPeriodYears)
         ];
 
-        var contractValid = ValidateNonNegativeNumericValues(contractValues);
-        if (contractValid)
-        {
-            var text = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(Chinryou.Trim());
-            if (!string.IsNullOrEmpty(text))
-            {
-                if (text.Contains(',', StringComparison.Ordinal))
-                {
-                    contractValid = long.TryParse(text, NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var parsedWithSeparators) &&
-                        string.Equals(parsedWithSeparators.ToString("N0", CultureInfo.InvariantCulture), text, StringComparison.Ordinal);
-                }
-                else
-                {
-                    contractValid = long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _);
-                }
-
-                if (!contractValid)
-                {
-                    ShowSimpleErrorInfoBar("入力項目に誤りがあります","賃料は0以上の整数で入力してください。");
-                }
-            }
-        }
+        var contractValid = ValidateNonNegativeNumericValues(contractValues) &&
+            ValidateBoundedNumericValue(ManagementFee, "共益費・管理費", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(Chinryou, "賃料", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture);
 
         if (!contractValid)
         {
@@ -965,7 +959,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             ("客付け手数料", TenantBrokerCommission)
         ];
 
-        if (!ValidateNonNegativeNumericValues(transactionValues))
+        var transactionValid = ValidateNonNegativeNumericValues(transactionValues) &&
+            ValidateBoundedNumericValue(LessorCommission, "貸主手数料", SelectedLessorCommissionUnit.Key == ListingCommissionUnitType.Percent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, SelectedLessorCommissionUnit.Key == ListingCommissionUnitType.Percent ? 2 : 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(LesseeCommission, "借主手数料", SelectedLesseeCommissionUnit.Key == ListingCommissionUnitType.Percent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, SelectedLesseeCommissionUnit.Key == ListingCommissionUnitType.Percent ? 2 : 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(ListingBrokerCommission, "元付手数料", SelectedListingBrokerCommissionUnit.Key == ListingCommissionUnitType.Percent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, SelectedListingBrokerCommissionUnit.Key == ListingCommissionUnitType.Percent ? 2 : 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(TenantBrokerCommission, "客付け手数料", SelectedTenantBrokerCommissionUnit.Key == ListingCommissionUnitType.Percent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, SelectedTenantBrokerCommissionUnit.Key == ListingCommissionUnitType.Percent ? 2 : 0, CultureInfo.CurrentCulture);
+        if (!transactionValid)
         {
             IsInfoBarErrorOpen = true;
             const string transactionPageName = NavigationKeys.RentCommercialListingTransaction;
@@ -1019,17 +1018,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
                 if (!int.TryParse(floorText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedFloor)) return false;
                 floorNumber = parsedFloor;
             }
-            var rentText = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(Chinryou.Trim());
-            decimal? rent = null;
-            if (rentText.Length > 0)
-            {
-                if (!long.TryParse(rentText, NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var parsedRent) || parsedRent < 0)
-                {
-                    ShowSimpleErrorInfoBar("入力項目に誤りがあります","賃料は0以上の整数で入力してください。");
-                    return false;
-                }
-                rent = parsedRent;
-            }
+            var rent = ListingNumericValue.ParseOptional(Chinryou, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, "賃料");
             if (!TryParseRent(ManagementFee, out var managementFee) || !TryParseRent(SecurityDeposit, out var securityDeposit) || !TryParseRent(GuaranteeDeposit, out var guaranteeDeposit) || !TryParseRent(KeyMoney, out var keyMoney) || !TryParseRent(RightsMoney, out var rightsMoney) || !TryParseRent(DepositDeduction, out var depositDeduction) || !TryParseRent(RenewalFee, out var renewalFee) || !TryParseRent(RecontractFee, out var recontractFee) || !TryParseRent(ContractPeriodYears, out var contractPeriodYears))
             {
                 ShowSimpleErrorInfoBar("入力項目に誤りがあります", "契約条件は0以上の数値で入力してください。");
@@ -1940,7 +1929,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
                     continue;
                 }
 
-                var pic = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingPicture(newId, newFilename, EntityStatus.New)
+                var pic = new ZumenSearch.Domain.Entities.Rent.Commercials.ListingPicture(newId, newFilename, EntityStatus.New)
                 {
                     BasePath = _listingDataDirectoryPath
                 };
@@ -2161,7 +2150,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
                     continue;
                 }
 
-                var pdf = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingPdf(newId, newFilename, newThumbnailFilename, EntityStatus.New)
+                var pdf = new ZumenSearch.Domain.Entities.Rent.Commercials.ListingPdf(newId, newFilename, newThumbnailFilename, EntityStatus.New)
                 {
                     BasePath = _listingDataDirectoryPath
                 };

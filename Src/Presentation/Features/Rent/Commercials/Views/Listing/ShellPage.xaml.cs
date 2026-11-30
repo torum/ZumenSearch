@@ -42,7 +42,7 @@ public sealed partial class ShellPage : Page
     private readonly IDispatcherService _dispatcherService;
     private readonly IDialogGenericService _dialogService;
 
-    public ShellPage(ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing, bool isDuplicate, bool isHandedOffToParentEditor, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing, bool, bool, INavigationGenericService, IDialogGenericService, ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel> vmFactory, INavigationGenericService navigationlService, IDispatcherService dispatcherService, IDialogGenericService dialogService)
+    public ShellPage(ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing, bool isDuplicate, bool isHandedOffToParentEditor, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, INavigationGenericService, IDialogGenericService, ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel> vmFactory, INavigationGenericService navigationlService, IDispatcherService dispatcherService, IDialogGenericService dialogService)
     {
         //Debug.WriteLine($"ShellPage {entry.Id}");
 

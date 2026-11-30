@@ -8,7 +8,7 @@ using ZumenSearch.Infrastructure.DataAccess;
 using ZumenSearch.Presentation.Features.Brokers.ViewModels;
 using ZumenSearch.Presentation.Services.Contracts;
 using CommercialProperty = ZumenSearch.Domain.Entities.Rent.Commercials.Property;
-using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing;
+using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 
 namespace ZumenSearch.Tests;
 

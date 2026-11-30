@@ -5,6 +5,8 @@ using ZumenSearch.Application.Contracts;
 using ZumenSearch.Application.Results;
 using ZumenSearch.Application.SearchResults;
 using ZumenSearch.Domain.Enums;
+using ZumenSearch.Domain.ValueObjects;
+using CommissionUnit = ZumenSearch.Domain.Entities.Rent.Commercials.ListingCommissionUnitType;
 
 namespace ZumenSearch.Infrastructure.DataAccess;
 
@@ -12,7 +14,7 @@ public sealed partial class DataAccessService
 {
     #region == Rent Commercial Listing ==
 
-    ResultWrapper IRentCommercialListingRepository.Upsert(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing) => UpsertRentCommercialListing(propertyId, listing);
+    ResultWrapper IRentCommercialListingRepository.Upsert(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing) => UpsertRentCommercialListing(propertyId, listing);
 
     ListingSearchResultWrapper IRentCommercialListingRepository.Search(RentCommercialListingSearchCriteria criteria) => SelectRentCommercialListings(criteria);
 
@@ -20,7 +22,7 @@ public sealed partial class DataAccessService
 
     ResultWrapper IRentCommercialListingRepository.Delete(string listingId) => DeleteRentCommercialListing(listingId);
 
-    private static int DoUpsertRentCommercialListing(SqliteCommand cmd, string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing)
+    private static int DoUpsertRentCommercialListing(SqliteCommand cmd, string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing)
     {
         if (string.IsNullOrWhiteSpace(propertyId) || string.IsNullOrWhiteSpace(listing.Id) || !string.Equals(listing.PropertyId, propertyId, StringComparison.Ordinal))
         {
@@ -144,7 +146,7 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@name", listing.Name);
 
         cmd.Parameters.AddWithValue("@floorGround", listing.FloorGround.ToString());
-        cmd.Parameters.AddWithValue("@floorArea", listing.FloorArea);
+        cmd.Parameters.AddWithValue("@floorArea", ListingNumericValue.ToDatabase(listing.FloorArea, ListingNumericValue.MaximumArea, 2, "専有面積"));
         cmd.Parameters.AddWithValue("@floorNumber", (object?)listing.FloorNumber ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@usage", listing.Use.ToString());
         cmd.Parameters.AddWithValue("@useDetails", listing.UseDetails);
@@ -158,10 +160,10 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@fudousanIdAdditionalCode", listing.FudousanIdAdditionalCode);
         cmd.Parameters.AddWithValue("@remarks", listing.Remarks);
 
-        cmd.Parameters.AddWithValue("@chinryou", (object?)listing.Chinryou ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@chinryou", listing.Chinryou is { } rent ? ListingNumericValue.Scale(rent, ListingNumericValue.MaximumYen, 0, "賃料") : DBNull.Value);
 
         cmd.Parameters.AddWithValue("@rentTax", listing.RentTax.ToString());
-        cmd.Parameters.AddWithValue("@managementFee", (object?)listing.ManagementFee?.ToString(CultureInfo.InvariantCulture) ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@managementFee", listing.ManagementFee is { } fee ? ListingNumericValue.Scale(fee, ListingNumericValue.MaximumYen, 0, "管理費") : DBNull.Value);
         cmd.Parameters.AddWithValue("@managementFeeTax", listing.ManagementFeeTax.ToString());
         cmd.Parameters.AddWithValue("@securityDeposit", (object?)listing.SecurityDeposit?.ToString(CultureInfo.InvariantCulture) ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@securityDepositUnit", listing.SecurityDepositUnit.ToString());
@@ -186,13 +188,13 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@contractRemarks", listing.ContractRemarks);
         cmd.Parameters.AddWithValue("@handlingType", listing.HandlingType.ToString());
         cmd.Parameters.AddWithValue("@transactionType", listing.TransactionType.ToString());
-        cmd.Parameters.AddWithValue("@lessorCommission", listing.LessorCommission);
+        cmd.Parameters.AddWithValue("@lessorCommission", ListingNumericValue.CommissionToDatabase(listing.LessorCommission, listing.LessorCommissionUnit == CommissionUnit.Percent, "貸主手数料"));
         cmd.Parameters.AddWithValue("@lessorCommissionUnit", listing.LessorCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@lesseeCommission", listing.LesseeCommission);
+        cmd.Parameters.AddWithValue("@lesseeCommission", ListingNumericValue.CommissionToDatabase(listing.LesseeCommission, listing.LesseeCommissionUnit == CommissionUnit.Percent, "借主手数料"));
         cmd.Parameters.AddWithValue("@lesseeCommissionUnit", listing.LesseeCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@listingBrokerCommission", listing.ListingBrokerCommission);
+        cmd.Parameters.AddWithValue("@listingBrokerCommission", ListingNumericValue.CommissionToDatabase(listing.ListingBrokerCommission, listing.ListingBrokerCommissionUnit == CommissionUnit.Percent, "元付手数料"));
         cmd.Parameters.AddWithValue("@listingBrokerCommissionUnit", listing.ListingBrokerCommissionUnit.ToString());
-        cmd.Parameters.AddWithValue("@tenantBrokerCommission", listing.TenantBrokerCommission);
+        cmd.Parameters.AddWithValue("@tenantBrokerCommission", ListingNumericValue.CommissionToDatabase(listing.TenantBrokerCommission, listing.TenantBrokerCommissionUnit == CommissionUnit.Percent, "客付け手数料"));
         cmd.Parameters.AddWithValue("@tenantBrokerCommissionUnit", listing.TenantBrokerCommissionUnit.ToString());
         cmd.Parameters.AddWithValue("@transactionRemarks", listing.TransactionRemarks);
         cmd.Parameters.AddWithValue("@airConditioning", listing.HasAirConditioning ? 1 : 0);
@@ -415,7 +417,7 @@ public sealed partial class DataAccessService
         return result;
     }
 
-    private static void MarkRentCommercialListingSaved(ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing)
+    private static void MarkRentCommercialListingSaved(ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing)
     {
         listing.SetIsModified(false);
         listing.SetStatus(EntityStatus.Saved);
@@ -432,7 +434,7 @@ public sealed partial class DataAccessService
         }
     }
 
-    public ZumenSearch.Application.Results.ResultWrapper UpsertRentCommercialListing(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing)
+    public ZumenSearch.Application.Results.ResultWrapper UpsertRentCommercialListing(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing)
     {
         var res = new ResultWrapper();
 
@@ -527,9 +529,9 @@ public sealed partial class DataAccessService
             }
 
             // Rent and other numeric limits
-            AddNumberFilter(criteria.MinimumRent, "l.chinryou", "minimumRent", ">=");
-            AddNumberFilter(criteria.MaximumRent, "l.chinryou", "maximumRent", "<=");
-            AddNumberFilter(criteria.MaximumManagementFee, "CAST(l.kyoueki_fee AS NUMERIC)", "maximumManagementFee", "<=");
+            AddExactNumberFilter(criteria.MinimumRent, "l.chinryou", "minimumRent", ">=", ListingNumericValue.MaximumYen, 0, "賃料下限");
+            AddExactNumberFilter(criteria.MaximumRent, "l.chinryou", "maximumRent", "<=", ListingNumericValue.MaximumYen, 0, "賃料上限");
+            AddExactNumberFilter(criteria.MaximumManagementFee, "l.kyoueki_fee", "maximumManagementFee", "<=", ListingNumericValue.MaximumYen, 0, "管理費上限");
 
             if (criteria.NoSecurityDeposit)
             {
@@ -599,8 +601,8 @@ public sealed partial class DataAccessService
             AddEnumFilter("r.commercial_kind", criteria.PropertyKinds.Select(value => value.ToString()), "propertyKind");
             AddEnumFilter("r.property_structure", criteria.PropertyStructures.Select(value => value.ToString()), "propertyStructure");
             AddNumberFilter(DateTime.Now.Year - criteria.MaximumBuildingAgeYears, "CAST(substr(r.built_year_month, 1, 4) AS REAL)", "minimumBuiltYear", ">=");
-            AddNumberFilter(criteria.MinimumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "minimumFloorArea", ">=");
-            AddNumberFilter(criteria.MaximumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "maximumFloorArea", "<=");
+            AddExactNumberFilter(criteria.MinimumFloorArea, "l.floor_area", "minimumFloorArea", ">=", ListingNumericValue.MaximumArea, 2, "専有面積下限");
+            AddExactNumberFilter(criteria.MaximumFloorArea, "l.floor_area", "maximumFloorArea", "<=", ListingNumericValue.MaximumArea, 2, "専有面積上限");
 
             if (criteria.Use is { } use)
             {
@@ -718,6 +720,15 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@" + parameterName, value);
             }
 
+            void AddExactNumberFilter(decimal? value, string expression, string parameterName, string comparison, decimal maximum, int decimals, string label)
+            {
+                if (value is { } number)
+                {
+                    conditions.Add($"{expression} {comparison} @{parameterName}");
+                    cmd.Parameters.AddWithValue("@" + parameterName, ListingNumericValue.Scale(number, maximum, decimals, label));
+                }
+            }
+
             void AddEnumFilter(string column, IEnumerable<string> values, string parameterName)
             {
                 var selectedValues = values.ToArray();
@@ -746,19 +757,21 @@ public sealed partial class DataAccessService
                 }
             }
 
-            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName, string label)
+            void AddCommissionFilter(decimal? maximum, CommissionUnit? unit, string amountColumn, string unitColumn, string parameterName, string label)
             {
-                if (double.IsFinite(maximum))
+                if (maximum is { } amount)
                 {
                     if (unit is not { } commissionUnit || !Enum.IsDefined(commissionUnit))
                     {
                         throw new ArgumentException($"{label}の上限を指定する場合は、単位（％・円）を選択してください。");
                     }
 
+                    var isPercent = commissionUnit == CommissionUnit.Percent;
+                    ListingNumericValue.Scale(amount, isPercent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, isPercent ? 2 : 0, label);
                     conditions.Add(unitColumn + " = @" + parameterName + "Unit");
                     cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
-                    conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
-                    cmd.Parameters.AddWithValue("@" + parameterName, maximum);
+                    conditions.Add(amountColumn + " <= @" + parameterName);
+                    cmd.Parameters.AddWithValue("@" + parameterName, ListingNumericValue.Scale(amount, isPercent ? ListingNumericValue.MaximumPercent : ListingNumericValue.MaximumYen, 2, label));
                 }
             }
         }
@@ -855,7 +868,7 @@ public sealed partial class DataAccessService
         return res;
     }
 
-    private static ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing? GetRentCommercialListing(SqliteDataReader reader, string propertyId, string propertyName, bool isUnitOwnership, string fudousanId, bool duplicate)
+    private static ZumenSearch.Domain.Entities.Rent.Commercials.Listing? GetRentCommercialListing(SqliteDataReader reader, string propertyId, string propertyName, bool isUnitOwnership, string fudousanId, bool duplicate)
     {
         var listingId = reader.GetString(reader.GetOrdinal("listing_id")) ?? string.Empty;
         if (string.IsNullOrEmpty(listingId))
@@ -877,12 +890,12 @@ public sealed partial class DataAccessService
         EntityStatus status = duplicate ? EntityStatus.New : EntityStatus.Saved;
 
         // Create listing.
-        var listing = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing(id, status, propertyId, EntityStatus.Saved, isUnitOwnership, propertyName, fudousanId);
+        var listing = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing(id, status, propertyId, EntityStatus.Saved, isUnitOwnership, propertyName, fudousanId);
 
         // try?
         listing.SetName(reader.GetString(reader.GetOrdinal("name")) ?? string.Empty);
         listing.SetFloorGroundTypeLabelFromString(Convert.ToString(reader["floor_ground"], CultureInfo.InvariantCulture) ?? string.Empty);
-        listing.SetFloorArea(Convert.ToString(reader["floor_area"], CultureInfo.InvariantCulture) ?? string.Empty);
+        listing.SetFloorArea(ListingNumericValue.FromDatabase(reader["floor_area"], 2));
         listing.SetFloorNumber(reader["floor_number"] is DBNull ? null : Convert.ToInt32(reader["floor_number"], CultureInfo.InvariantCulture));
         listing.SetUseTypeLabelFromString(Convert.ToString(reader["usage"], CultureInfo.InvariantCulture) ?? string.Empty);
         listing.SetUseDetails(Convert.ToString(reader["use_details"], CultureInfo.InvariantCulture) ?? string.Empty);
@@ -925,13 +938,13 @@ public sealed partial class DataAccessService
 
         listing.SetHandlingTypeLabelFromString(reader.GetString(reader.GetOrdinal("handling_type")));
         listing.SetTransactionTypeLabelFromString(reader.GetString(reader.GetOrdinal("transaction_type")));
-        listing.SetLessorCommission(reader.GetString(reader.GetOrdinal("lessor_commission")));
+        listing.SetLessorCommission(ListingNumericValue.FromDatabase(reader["lessor_commission"], 2));
         listing.SetLessorCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("lessor_commission_unit")));
-        listing.SetLesseeCommission(reader.GetString(reader.GetOrdinal("lessee_commission")));
+        listing.SetLesseeCommission(ListingNumericValue.FromDatabase(reader["lessee_commission"], 2));
         listing.SetLesseeCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("lessee_commission_unit")));
-        listing.SetListingBrokerCommission(reader.GetString(reader.GetOrdinal("listing_broker_commission")));
+        listing.SetListingBrokerCommission(ListingNumericValue.FromDatabase(reader["listing_broker_commission"], 2));
         listing.SetListingBrokerCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("listing_broker_commission_unit")));
-        listing.SetTenantBrokerCommission(reader.GetString(reader.GetOrdinal("tenant_broker_commission")));
+        listing.SetTenantBrokerCommission(ListingNumericValue.FromDatabase(reader["tenant_broker_commission"], 2));
         listing.SetTenantBrokerCommissionUnitTypeLabelFromString(reader.GetString(reader.GetOrdinal("tenant_broker_commission_unit")));
         listing.SetTransactionRemarks(reader.GetString(reader.GetOrdinal("transaction_remarks")));
 
@@ -961,7 +974,7 @@ public sealed partial class DataAccessService
         return listing;
     }
 
-    private static void SetRentCommercialListingChildValues(SqliteCommand cmd, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing, string listingId, bool duplicate)
+    private static void SetRentCommercialListingChildValues(SqliteCommand cmd, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing, string listingId, bool duplicate)
     {
         // Use listingId, not listing.Id, because listing.Id may be a new ID if duplicate is true.
 
@@ -981,7 +994,7 @@ public sealed partial class DataAccessService
                 var picpath = Convert.ToString(reader["filename"], CultureInfo.InvariantCulture) ?? string.Empty;
                 if (!string.IsNullOrEmpty(picid) && !string.IsNullOrEmpty(picpath))
                 {
-                    var rlpic = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingPicture(picid, picpath, EntityStatus.Saved)
+                    var rlpic = new ZumenSearch.Domain.Entities.Rent.Commercials.ListingPicture(picid, picpath, EntityStatus.Saved)
                     {
                         Description = Convert.ToString(reader["description"], CultureInfo.InvariantCulture) ?? string.Empty
                     };
@@ -1022,7 +1035,7 @@ public sealed partial class DataAccessService
                 var thumbpath = Convert.ToString(reader["thumbnail_filename"], CultureInfo.InvariantCulture) ?? string.Empty;
                 if (!string.IsNullOrWhiteSpace(pdfid) && !string.IsNullOrWhiteSpace(pdfpath) && !string.IsNullOrWhiteSpace(thumbpath))
                 {
-                    var rlpdf = new ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingPdf(pdfid, pdfpath, thumbpath, EntityStatus.Saved)
+                    var rlpdf = new ZumenSearch.Domain.Entities.Rent.Commercials.ListingPdf(pdfid, pdfpath, thumbpath, EntityStatus.Saved)
                     {
                         Description = Convert.ToString(reader["description"], CultureInfo.InvariantCulture) ?? string.Empty
                     };

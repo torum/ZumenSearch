@@ -1,7 +1,7 @@
 using ZumenSearch.Application.Contracts;
 using ZumenSearch.Application.Results;
 using ZumenSearch.Application.SearchResults;
-using ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+using ZumenSearch.Domain.Entities.Rent.Commercials;
 
 namespace ZumenSearch.Application.Services.Rent.Commercials;
 

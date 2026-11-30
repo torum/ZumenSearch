@@ -2,7 +2,7 @@ using ZumenSearch.Domain.Entities.Base;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Domain.Enums.Rent.Commercials;
 
-namespace ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
+namespace ZumenSearch.Domain.Entities.Rent.Commercials;
 
 public sealed class ListingPdf : EntityBase
 {

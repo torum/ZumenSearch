@@ -308,7 +308,7 @@ public sealed partial class Property : PropertyBase
     #region == 物件に属するリスト ==
 
     // 物件に属する未保存の募集物件リスト
-    public List<Listing.Listing> ListingsToBeSaved { get; set; } = [];
+    public List<Listing> ListingsToBeSaved { get; set; } = [];
 
     // 物件に属する募集物件のサマリーリスト（一覧表示用）
     public List<ListingSummary> ListingSummaries { get; } = [];

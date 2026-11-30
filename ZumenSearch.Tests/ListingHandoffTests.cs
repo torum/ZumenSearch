@@ -5,7 +5,7 @@ using ZumenSearch.Domain.Enums;
 using ZumenSearch.Presentation.Factories.AbstractFactory;
 using ZumenSearch.Presentation.Messaging;
 using ZumenSearch.Presentation.Services.Contracts;
-using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing;
+using CommercialListing = ZumenSearch.Domain.Entities.Rent.Commercials.Listing;
 using CommercialListingViewModel = ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel;
 using CommercialProperty = ZumenSearch.Domain.Entities.Rent.Commercials.Property;
 using ResidentialListing = ZumenSearch.Domain.Entities.Rent.Residentials.Listing;

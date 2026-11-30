@@ -223,7 +223,7 @@ public sealed class ListingSearchResultSynchronizationTests
         public ResultWrapper Upsert(ZumenSearch.Domain.Entities.Rent.Residentials.Property residentialProperty) => throw new NotSupportedException();
         public ResultWrapper Upsert(ZumenSearch.Domain.Entities.Rent.Commercials.Property commercialProperty) => throw new NotSupportedException();
         public ResultWrapper Upsert(string propertyId, ZumenSearch.Domain.Entities.Rent.Residentials.Listing listing) => throw new NotSupportedException();
-        public ResultWrapper Upsert(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.Listing listing) => throw new NotSupportedException();
+        public ResultWrapper Upsert(string propertyId, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing) => throw new NotSupportedException();
         RentResidentialPropertyResultWrapper IRentResidentialPropertyRepository.SelectById(string propertyId, bool duplicate) => throw new NotSupportedException();
         RentCommercialPropertyResultWrapper IRentCommercialPropertyRepository.SelectById(string propertyId, bool duplicate) => throw new NotSupportedException();
         public ListingSearchResultWrapper Search(RentResidentialListingSearchCriteria criteria) => throw new NotSupportedException();
