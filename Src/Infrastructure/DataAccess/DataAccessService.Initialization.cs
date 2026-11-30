@@ -481,7 +481,7 @@ public sealed partial class DataAccessService
         facilities_remarks TEXT NOT NULL DEFAULT '',
         floor_ground TEXT NOT NULL DEFAULT 'AboveGround',
         floor_number INTEGER,
-        floor_area TEXT,
+        floor_area TEXT NOT NULL DEFAULT '',
         usage TEXT NOT NULL DEFAULT 'Unspecified',
         use_details TEXT NOT NULL DEFAULT '',
         availability_status TEXT NOT NULL DEFAULT 'Unspecified',

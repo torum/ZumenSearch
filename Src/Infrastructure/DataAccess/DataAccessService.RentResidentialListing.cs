@@ -581,8 +581,8 @@ public sealed partial class DataAccessService
             AddEnumFilter("r.property_structure", criteria.PropertyStructures.Select(value => value.ToString()), "propertyStructure");
             AddNumberFilter(DateTime.Now.Year - criteria.MaximumBuildingAgeYears, "CAST(substr(r.built_year_month, 1, 4) AS REAL)", "minimumBuiltYear", ">=");
             AddEnumFilter("l.floor_plan_type", criteria.FloorPlans.Select(value => value.ToString()), "floorPlan");
-            AddNumberFilter(criteria.MinimumFloorArea, "CAST(REPLACE(l.floor_area, ',', '') AS REAL)", "minimumFloorArea", ">=");
-            AddNumberFilter(criteria.MaximumFloorArea, "CAST(REPLACE(l.floor_area, ',', '') AS REAL)", "maximumFloorArea", "<=");
+            AddNumberFilter(criteria.MinimumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "minimumFloorArea", ">=");
+            AddNumberFilter(criteria.MaximumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "maximumFloorArea", "<=");
 
             // Room features
             AddFlag(criteria.PetFriendly, "l.pet_friendly");
@@ -730,7 +730,7 @@ public sealed partial class DataAccessService
                         cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
                     }
 
-                    conditions.Add("CAST(REPLACE(" + amountColumn + ", ',', '') AS REAL) <= @" + parameterName);
+                    conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
                     cmd.Parameters.AddWithValue("@" + parameterName, maximum);
                 }
             }

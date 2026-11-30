@@ -58,7 +58,7 @@ public sealed partial class Listing : ListingBase
 
     public ListingFloorGroundType FloorGround { get; private set; } = ListingFloorGroundType.AboveGround;
     public int? FloorNumber { get; private set; }
-    public decimal? FloorArea { get; private set; }
+    public string FloorArea { get; private set; } = string.Empty;
     public ListingUseType Use { get; private set; } = ListingUseType.Unspecified;
     public string UseDetails { get; private set; } = string.Empty;
     public ListingAvailabilityStatusType CurrentStatus { get; private set; } = ListingAvailabilityStatusType.Unspecified;
@@ -219,9 +219,8 @@ public sealed partial class Listing : ListingBase
         IsModified = true;
     }
 
-    public void SetFloorArea(decimal? value)
+    public void SetFloorArea(string value)
     {
-        if (value is < 0) throw new ArgumentOutOfRangeException(nameof(value));
         FloorArea = value;
         IsModified = true;
     }

@@ -99,7 +99,7 @@
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>区画名</td><td>Unit name.</td><td><code>rent_commercial_units.name</code></td></tr>
     <tr><td>所在階 / 階数</td><td>Floor direction and number.</td><td><code>rent_commercial_units.floor_ground</code>, <code>rent_commercial_units.floor_number</code></td></tr>
-    <tr><td>専有面積（平米）</td><td>Exclusive floor area.</td><td><code>rent_commercial_units.floor_area</code></td></tr>
+    <tr><td>専有面積（平米）</td><td>Exclusive floor area, stored as invariant decimal text; empty text means unspecified and does not match numeric bounds.</td><td><code>rent_commercial_units.floor_area</code></td></tr>
     <tr><td>用途</td><td>Unit use.</td><td><code>rent_commercial_units.usage</code></td></tr>
     <tr><td>用途の詳細</td><td>Use details.</td><td><code>rent_commercial_units.use_details</code></td></tr>
     <tr><td>現況</td><td>Availability status.</td><td><code>rent_commercial_units.availability_status</code></td></tr>

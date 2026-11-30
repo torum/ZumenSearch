@@ -110,7 +110,7 @@
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>部屋番号</td><td>Unit or listing name; marked required in the editor.</td><td><code>rent_residential_listings.name</code></td></tr>
     <tr><td>間取り</td><td>Floor plan and additional floor-plan type.</td><td><code>rent_residential_listings.floor_plan_type</code>, <code>rent_residential_listings.floor_plan_extra_type</code></td></tr>
-    <tr><td>専有面積（平米）</td><td>Exclusive floor area in square metres.</td><td><code>rent_residential_listings.floor_area</code></td></tr>
+    <tr><td>専有面積（平米）</td><td>Exclusive floor area in square metres, stored as invariant decimal text; empty text means unspecified and does not match numeric bounds.</td><td><code>rent_residential_listings.floor_area</code></td></tr>
     <tr><td>所在階</td><td>Above/below-ground type and floor number.</td><td><code>rent_residential_listings.floor_type</code>, <code>rent_residential_listings.floor_number</code></td></tr>
     <tr><td>主要採光面</td><td>Main exposure direction.</td><td><code>rent_residential_listings.main_exposure_direction</code></td></tr>
     <tr><td>角部屋</td><td>Whether the unit is a corner room.</td><td><code>rent_residential_listings.is_corner_room</code></td></tr>

@@ -124,6 +124,7 @@ public sealed class ListingNumericNormalizationTests
             Assert.AreEqual("1234.5", db.SelectRentResidentialListingById(propertyId, listing.Id).Listing!.LessorCommission);
             reopened.SecurityDeposit = "０";
             reopened.KeyMoney = "０";
+            reopened.FloorExclusiveAreaSqm = " ";
             reopened.LessorCommission = " ";
             await reopened.Save();
             Assert.IsFalse(reopened.IsDirty, reopened.InfoBarErrorMessage);
@@ -132,7 +133,10 @@ public sealed class ListingNumericNormalizationTests
             Assert.AreEqual(listing.Id, zeros.ListingSearchResult.Single().Id);
             var cleared = db.SelectRentResidentialListingById(propertyId, listing.Id);
             Assert.IsNotNull(cleared.Listing);
+            Assert.AreEqual("", cleared.Listing.FloorExclusiveAreaSqm);
             Assert.AreEqual("", cleared.Listing.LessorCommission);
+            using var clearedEditor = new ResidentialEditor(cleared.Listing, false, new NavigationStub(), null!, null!, new RentResidentialListingService(db), null!);
+            Assert.AreEqual("", clearedEditor.FloorExclusiveAreaSqm);
         }
         finally
         {
@@ -179,7 +183,7 @@ public sealed class ListingNumericNormalizationTests
             Assert.IsFalse(result.IsError, result.Error.FullDump);
             Assert.IsNotNull(result.Listing);
             var saved = result.Listing;
-            Assert.AreEqual(1234.5m, saved.FloorArea);
+            Assert.AreEqual("1234.5", saved.FloorArea);
             Assert.AreEqual(1234.5m, saved.ManagementFee);
             foreach (var value in new[] { saved.LessorCommission, saved.LesseeCommission, saved.ListingBrokerCommission, saved.TenantBrokerCommission })
                 Assert.AreEqual("1234.5", value);
@@ -211,6 +215,7 @@ public sealed class ListingNumericNormalizationTests
 
             using var reopened = new CommercialEditor(saved, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db), null!);
             Assert.IsFalse(reopened.IsInfoBarErrorOpen, reopened.InfoBarErrorMessage);
+            Assert.AreEqual(displayed, reopened.FloorArea);
             foreach (var value in new[] { reopened.LessorCommission, reopened.LesseeCommission, reopened.ListingBrokerCommission, reopened.TenantBrokerCommission })
                 Assert.AreEqual(displayed, value);
             reopened.Name = "Updated";
@@ -224,12 +229,14 @@ public sealed class ListingNumericNormalizationTests
             using (var otherCulture = new CommercialEditor(resaved.Listing, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db), null!))
             {
                 var expected = culture == "en-US" ? "1234,5" : "1234.5";
+                Assert.AreEqual(expected, otherCulture.FloorArea);
                 Assert.AreEqual(expected, otherCulture.LessorCommission);
                 otherCulture.Name = "Other culture";
                 await otherCulture.Save();
                 Assert.IsFalse(otherCulture.IsDirty, otherCulture.InfoBarErrorMessage);
                 var cultureSaved = db.SelectRentCommercialListingById(propertyId, listing.Id);
                 Assert.IsNotNull(cultureSaved.Listing);
+                Assert.AreEqual("1234.5", cultureSaved.Listing.FloorArea);
                 Assert.AreEqual("1234.5", cultureSaved.Listing.LessorCommission);
             }
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
@@ -238,12 +245,16 @@ public sealed class ListingNumericNormalizationTests
             Assert.IsTrue(reopened.IsDirty);
             Assert.IsTrue(reopened.IsInfoBarErrorOpen);
             Assert.AreEqual("1234.5", db.SelectRentCommercialListingById(propertyId, listing.Id).Listing!.LessorCommission);
+            reopened.FloorArea = " ";
             reopened.LessorCommission = " ";
             await reopened.Save();
             Assert.IsFalse(reopened.IsDirty, reopened.InfoBarErrorMessage);
             var cleared = db.SelectRentCommercialListingById(propertyId, listing.Id);
             Assert.IsNotNull(cleared.Listing);
+            Assert.AreEqual("", cleared.Listing.FloorArea);
             Assert.AreEqual("", cleared.Listing.LessorCommission);
+            using var clearedEditor = new CommercialEditor(cleared.Listing, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db), null!);
+            Assert.AreEqual("", clearedEditor.FloorArea);
         }
         finally
         {

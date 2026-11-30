@@ -26,8 +26,8 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 **Files:** Rent Residential and Commercial listing view models, search criteria and search pages; `Infrastructure\DataAccess\DataAccessService.cs`.
 
-- [x] Both listing editors store commission values as invariant decimal text after Unicode normalization and culture-aware validation. Residential does the same for floor area and contract values; Commercial already stores those as decimals. Editors display these values in the current culture. Numeric searches compare newly saved values correctly; legacy data is not migrated because the database was cleared.
-- [ ] Residential stores unspecified listing floor area as empty text, which numeric search casts to zero; Commercial uses NULL, which does not match numeric bounds. Both commission upper-bound searches cast unspecified empty values to zero. Decide consistent unspecified-value semantics.
+- [x] Both listing editors store floor area and commission values as invariant decimal text after Unicode normalization and culture-aware validation. Residential does the same for contract values; Commercial stores contract values as decimals. Editors display these values in the current culture. Numeric searches compare newly saved values correctly; legacy data is not migrated because the database was cleared.
+- [x] Both workflows store unspecified listing floor area and commissions as empty text. Numeric floor-area and commission bounds exclude unspecified values while explicit zero remains searchable; unfiltered searches still include unspecified listings.
 - [ ] Residential management-fee search labels its maximum in yen but compares amounts without checking whether the unit is yen or months. Both searches accept a commission maximum without a unit and compare percentage and yen values against the same numeric bound. Review unit-aware filtering and intended unitless limits together, including Commercial behavior.
 
 ## 2. Usability

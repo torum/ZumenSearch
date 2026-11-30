@@ -39,7 +39,7 @@ public sealed class RentCommercialWorkflowTests
         property.Pdfs.Add(new PropertyPdf("property-pdf", "property.pdf", "property.png", EntityStatus.New) { PdfType = PropertyPdfType.Architectural, IsMain = true });
         Assert.IsFalse(db.Properties.Upsert(property).IsError);
         var listing = NewListing(property, "listing", "Unit A");
-        listing.SetFloorArea(52.5m);
+        listing.SetFloorArea("52.5");
         listing.SetUseDetails("Retail space");
         listing.SetFudousanIdAdditionalCode("A123");
         listing.SetChinryou(120000m);
@@ -64,7 +64,7 @@ public sealed class RentCommercialWorkflowTests
         Assert.IsFalse(listingResult.IsError);
         Assert.IsNotNull(listingResult.Listing);
         Assert.AreEqual("Unit A", listingResult.Listing.Name);
-        Assert.AreEqual(52.5m, listingResult.Listing.FloorArea);
+        Assert.AreEqual("52.5", listingResult.Listing.FloorArea);
         Assert.AreEqual("Retail space", listingResult.Listing.UseDetails);
         Assert.AreEqual("A123", listingResult.Listing.FudousanIdAdditionalCode);
         Assert.AreEqual("1234567890123", listingResult.Listing.FudousanId);
@@ -533,7 +533,7 @@ public sealed class RentCommercialWorkflowTests
             listing.SetUseTypeLabel(property == matching ? ListingUseType.Retail : ListingUseType.Office);
             listing.SetCurrentStatusTypeLabel(property == matching ? ListingAvailabilityStatusType.Vacant : ListingAvailabilityStatusType.ScheduledVacating);
             listing.SetPermitsHeavyFoodService(property == matching);
-            listing.SetFloorArea(property == matching ? 50m : 100m);
+            listing.SetFloorArea(property == matching ? "50" : "100");
             var listingSave = db.Listings.Upsert(property.Id, listing);
             Assert.IsFalse(listingSave.IsError, listingSave.Error.FullDump);
         }
@@ -2516,7 +2516,7 @@ public sealed class RentCommercialWorkflowTests
             Assert.AreEqual(1.5m, result.Listing.ContractPeriodYears);
             Assert.AreEqual("1.5", result.Listing.LessorCommission);
             Assert.AreEqual(2, result.Listing.FloorNumber);
-            Assert.AreEqual(45.5m, result.Listing.FloorArea);
+            Assert.AreEqual("45.5", result.Listing.FloorArea);
             Assert.AreEqual(ListingUseType.Retail, result.Listing.Use);
             Assert.IsTrue(result.Listing.HasAirConditioning);
             Assert.AreEqual(ListingUnitConditionType.FittedOut, result.Listing.UnitCondition);

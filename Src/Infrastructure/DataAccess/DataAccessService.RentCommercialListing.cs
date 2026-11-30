@@ -144,7 +144,7 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@name", listing.Name);
 
         cmd.Parameters.AddWithValue("@floorGround", listing.FloorGround.ToString());
-        cmd.Parameters.AddWithValue("@floorArea", (object?)listing.FloorArea?.ToString(CultureInfo.InvariantCulture) ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@floorArea", listing.FloorArea);
         cmd.Parameters.AddWithValue("@floorNumber", (object?)listing.FloorNumber ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@usage", listing.Use.ToString());
         cmd.Parameters.AddWithValue("@useDetails", listing.UseDetails);
@@ -599,8 +599,8 @@ public sealed partial class DataAccessService
             AddEnumFilter("r.commercial_kind", criteria.PropertyKinds.Select(value => value.ToString()), "propertyKind");
             AddEnumFilter("r.property_structure", criteria.PropertyStructures.Select(value => value.ToString()), "propertyStructure");
             AddNumberFilter(DateTime.Now.Year - criteria.MaximumBuildingAgeYears, "CAST(substr(r.built_year_month, 1, 4) AS REAL)", "minimumBuiltYear", ">=");
-            AddNumberFilter(criteria.MinimumFloorArea, "CAST(l.floor_area AS NUMERIC)", "minimumFloorArea", ">=");
-            AddNumberFilter(criteria.MaximumFloorArea, "CAST(l.floor_area AS NUMERIC)", "maximumFloorArea", "<=");
+            AddNumberFilter(criteria.MinimumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "minimumFloorArea", ">=");
+            AddNumberFilter(criteria.MaximumFloorArea, "CAST(NULLIF(REPLACE(l.floor_area, ',', ''), '') AS REAL)", "maximumFloorArea", "<=");
 
             if (criteria.Use is { } use)
             {
@@ -756,7 +756,7 @@ public sealed partial class DataAccessService
                         cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
                     }
 
-                    conditions.Add("CAST(REPLACE(" + amountColumn + ", ',', '') AS REAL) <= @" + parameterName);
+                    conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
                     cmd.Parameters.AddWithValue("@" + parameterName, maximum);
                 }
             }
@@ -877,7 +877,7 @@ public sealed partial class DataAccessService
         // try?
         listing.SetName(reader.GetString(reader.GetOrdinal("name")) ?? string.Empty);
         listing.SetFloorGroundTypeLabelFromString(Convert.ToString(reader["floor_ground"], CultureInfo.InvariantCulture) ?? string.Empty);
-        listing.SetFloorArea(reader["floor_area"] is DBNull ? null : Convert.ToDecimal(reader["floor_area"], CultureInfo.InvariantCulture));
+        listing.SetFloorArea(Convert.ToString(reader["floor_area"], CultureInfo.InvariantCulture) ?? string.Empty);
         listing.SetFloorNumber(reader["floor_number"] is DBNull ? null : Convert.ToInt32(reader["floor_number"], CultureInfo.InvariantCulture));
         listing.SetUseTypeLabelFromString(Convert.ToString(reader["usage"], CultureInfo.InvariantCulture) ?? string.Empty);
         listing.SetUseDetails(Convert.ToString(reader["use_details"], CultureInfo.InvariantCulture) ?? string.Empty);

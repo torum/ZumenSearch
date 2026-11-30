@@ -1013,18 +1013,11 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         try
         {
             var floorText = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(FloorNumber.Trim());
-            var areaText = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(FloorArea.Trim());
             int? floorNumber = null;
-            decimal? floorArea = null;
             if (floorText.Length > 0)
             {
                 if (!int.TryParse(floorText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedFloor)) return false;
                 floorNumber = parsedFloor;
-            }
-            if (areaText.Length > 0)
-            {
-                if (!decimal.TryParse(areaText, NumberStyles.Number, CultureInfo.CurrentCulture, out var parsedArea)) return false;
-                floorArea = parsedArea;
             }
             var rentText = ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(Chinryou.Trim());
             decimal? rent = null;
@@ -1046,7 +1039,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             _listing.SetName(Name);
             _listing.SetIsPropertyUnitOwnership(IsPropertyUnitLevelOwnership);
             _listing.SetFloorGroundTypeLabel(SelectedFloorGroundType.Key);
-            _listing.SetFloorArea(floorArea);
+            _listing.SetFloorArea(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(FloorArea));
             _listing.SetFloorNumber(floorNumber);
             _listing.SetUseTypeLabel(SelectedUseType.Key);
             _listing.SetUseDetails(UseDetails);
@@ -1180,7 +1173,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             IsPropertyUnitLevelOwnership = _listing.IsPropertyUnitOwnership;
 
             SelectedFloorGroundType = FloorGroundTypes.FirstOrDefault(option => option.Key == _listing.FloorGround) ?? SelectedFloorGroundType;
-            FloorArea = _listing.FloorArea?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+            FloorArea = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.FloorArea);
             FloorNumber = _listing.FloorNumber?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
             SelectedUseType = UseTypes.FirstOrDefault(option => option.Key == _listing.Use) ?? SelectedUseType;
             UseDetails = _listing.UseDetails;
