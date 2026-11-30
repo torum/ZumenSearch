@@ -821,6 +821,11 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         _cts.Cancel();
         _cts.Dispose();
 
+        if (IsDirectoryEmpty(_listingDataDirectoryPath))
+        {
+            Directory.Delete(_listingDataDirectoryPath);
+        }
+
         GC.SuppressFinalize(this);
 
         Debug.WriteLine($"ListingViewModel.Dispose() called. Id={_id}");
@@ -1678,6 +1683,15 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
         rent = null;
         return false;
+    }
+
+    public static bool IsDirectoryEmpty(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return false;
+        }
+        return !Directory.EnumerateFileSystemEntries(path).Any();
     }
 
     #endregion

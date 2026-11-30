@@ -2405,6 +2405,11 @@ public sealed partial class PropertyViewModel : ObservableRecipient, IRecipient<
         _cts?.Cancel();
         _cts?.Dispose();
 
+        if (IsDirectoryEmpty(_propertyDataDirectoryPath))
+        {
+            Directory.Delete(_propertyDataDirectoryPath);
+        }
+
         GC.SuppressFinalize(this);
 
         Debug.WriteLine($"PropertyViewModel.Dispose() called. Id: {this._id}");
@@ -3311,6 +3316,15 @@ public sealed partial class PropertyViewModel : ObservableRecipient, IRecipient<
         }
 
         return succeeded;
+    }
+
+    private static bool IsDirectoryEmpty(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return false;
+        }
+        return !Directory.EnumerateFileSystemEntries(path).Any();
     }
 
     #endregion

@@ -1797,6 +1797,7 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
         }
 
         _disposed = true;
+
         foreach (var entry in _transportationEntries)
         {
             entry.Dispose();
@@ -1822,6 +1823,11 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
 
         _cts.Cancel();
         _cts.Dispose();
+
+        if (IsDirectoryEmpty(_propertyDataDirectoryPath))
+        {
+            Directory.Delete(_propertyDataDirectoryPath);
+        }
 
         GC.SuppressFinalize(this);
 
@@ -2775,6 +2781,15 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
         const string pageName = NavigationKeys.RentCommercialPropertyFacilities;
         if (!_navigationService.IsCurrentPageSameAs(pageName)) _navigationService.NavigateTo(pageName, this);
         return false;
+    }
+
+    private static bool IsDirectoryEmpty(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return false;
+        }
+        return !Directory.EnumerateFileSystemEntries(path).Any();
     }
 
     #endregion
