@@ -26,6 +26,7 @@ public sealed class ListingUnspecifiedNumericSearchTests
                 var listing = new Residential.Listing(id, EntityStatus.New, property.Id, EntityStatus.Saved, false, property.Name, string.Empty);
                 listing.SetName(id);
                 listing.SetFloorExclusiveAreaSqm(value);
+                listing.SetManagementFee(value);
                 listing.SetLessorCommission(value);
                 listing.SetLesseeCommission(value);
                 listing.SetListingBrokerCommission(value);
@@ -36,7 +37,16 @@ public sealed class ListingUnspecifiedNumericSearchTests
                 Assert.IsFalse(reopened.IsError, reopened.Error.FullDump);
                 Assert.IsNotNull(reopened.Listing);
                 Assert.AreEqual(value, reopened.Listing.FloorExclusiveAreaSqm);
+                Assert.AreEqual(value, reopened.Listing.ManagementFee);
                 Assert.AreEqual(value, reopened.Listing.LessorCommission);
+            }
+
+            using (var connection = new SqliteConnection($"Data Source={path}"))
+            {
+                connection.Open();
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('rent_residential_listings') WHERE name = 'management_fee_unit'";
+                Assert.AreEqual(0L, command.ExecuteScalar());
             }
 
             void AssertMatches(RentResidentialListingSearchCriteria criteria, params string[] expected)
@@ -51,6 +61,9 @@ public sealed class ListingUnspecifiedNumericSearchTests
             AssertMatches(new() { MaximumFloorArea = 0 }, "zero");
             AssertMatches(new() { MinimumFloorArea = 5, MaximumFloorArea = 5 }, "inside");
             AssertMatches(new() { MinimumFloorArea = 6, MaximumFloorArea = 9 });
+            AssertMatches(new() { MaximumManagementFee = 0 }, "zero");
+            AssertMatches(new() { MaximumManagementFee = 5 }, "zero", "inside");
+            AssertMatches(new() { MaximumManagementFee = 4.99 }, "zero");
             Action<RentResidentialListingSearchCriteria, double>[] amounts =
             [
                 (c, value) => c.MaximumLessorCommission = value,
@@ -73,7 +86,10 @@ public sealed class ListingUnspecifiedNumericSearchTests
                 AssertMatches(criteria, "zero", "inside");
                 var unitless = new RentResidentialListingSearchCriteria();
                 setAmount(unitless, 0);
-                AssertMatches(unitless, "zero");
+                var invalid = db.SelectRentResidentialListings(unitless);
+                Assert.IsTrue(invalid.IsError);
+                Assert.AreEqual(ZumenSearch.Application.Results.ErrorInfo.ErrType.UserInput, invalid.Error.Type);
+                Assert.AreEqual(0, invalid.ListingSearchResult.Count);
                 setAmount(criteria, double.NaN);
                 AssertMatches(criteria, "unknown", "zero", "inside", "outside");
             }
@@ -166,7 +182,10 @@ public sealed class ListingUnspecifiedNumericSearchTests
                 AssertMatches(criteria, "zero", "inside");
                 var unitless = new RentCommercialListingSearchCriteria();
                 setAmount(unitless, 0);
-                AssertMatches(unitless, "zero");
+                var invalid = db.SelectRentCommercialListings(unitless);
+                Assert.IsTrue(invalid.IsError);
+                Assert.AreEqual(ZumenSearch.Application.Results.ErrorInfo.ErrType.UserInput, invalid.Error.Type);
+                Assert.AreEqual(0, invalid.ListingSearchResult.Count);
                 setAmount(criteria, double.NaN);
                 AssertMatches(criteria, "unknown", "zero", "inside", "outside");
             }

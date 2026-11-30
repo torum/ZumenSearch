@@ -182,12 +182,6 @@ public sealed partial class Listing : ListingBase
         private set { field = value; IsModified = true; }
     }
 
-    public FeeUnitType ManagementFeeUnit
-    {
-        get;
-        private set { field = value; IsModified = true; }
-    } = FeeUnitType.Yen;
-
     public string SecurityDeposit
     {
         get => field ?? string.Empty;
@@ -635,24 +629,11 @@ public sealed partial class Listing : ListingBase
     public void SetHasWarmWaterToiletSeat(bool value) { HasWarmWaterToiletSeat = value; }
     public void SetApplianceRemarks(string value) { ApplianceRemarks = value; }
 
-    public void SetManagementFeeUnitTypeLabel(FeeUnitType value) { ManagementFeeUnit = value; }
     public void SetSecurityDepositUnitTypeLabel(FeeUnitType value) { SecurityDepositUnit = value; }
     public void SetKeyMoneyUnitTypeLabel(FeeUnitType value) { KeyMoneyUnit = value; }
     public void SetRenewalFeeUnitTypeLabel(FeeUnitType value) { RenewalFeeUnit = value; }
     public void SetRecontractFeeUnitTypeLabel(FeeUnitType value) { RecontractFeeUnit = value; }
     public void SetContractTypeLabel(ContractType value) { ContractType = value; }
-
-    public void SetManagementFeeUnitTypeLabelFromString(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            ManagementFeeUnit = FeeUnitType.Yen;
-        }
-        else if (Enum.TryParse<FeeUnitType>(value, out var result) && Enum.IsDefined(result))
-        {
-            ManagementFeeUnit = result;
-        }
-    }
 
     public void SetSecurityDepositUnitTypeLabelFromString(string value)
     {

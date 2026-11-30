@@ -34,7 +34,7 @@ public sealed partial class DataAccessService
                 is_corner_room, main_exposure_direction, current_status,
                 is_available_for_rent, available_from_month, available_from_period,
                 is_immediate_occupancy, current_status_checked_at, remarks, chinryou,
-                management_fee, management_fee_unit, security_deposit, security_deposit_unit,
+                management_fee, security_deposit, security_deposit_unit,
                 key_money, key_money_unit, contract_type, contract_period_years,
                 renewal_fee, renewal_fee_unit, recontract_fee, recontract_fee_unit,
                 guarantor_company, housing_insurance, other_fees, pet_friendly,
@@ -52,7 +52,7 @@ public sealed partial class DataAccessService
                 @is_corner_room, @main_exposure_direction, @current_status,
                 @is_available_for_rent, @available_from_month, @available_from_period,
                 @is_immediate_occupancy, @current_status_checked_at, @remarks, @chinryou,
-                @management_fee, @management_fee_unit, @security_deposit, @security_deposit_unit,
+                @management_fee, @security_deposit, @security_deposit_unit,
                 @key_money, @key_money_unit, @contract_type, @contract_period_years,
                 @renewal_fee, @renewal_fee_unit, @recontract_fee, @recontract_fee_unit,
                 @guarantor_company, @housing_insurance, @other_fees, @pet_friendly,
@@ -84,7 +84,6 @@ public sealed partial class DataAccessService
                 remarks = @remarks,
                 chinryou = @chinryou,
                 management_fee = @management_fee,
-                management_fee_unit = @management_fee_unit,
                 security_deposit = @security_deposit,
                 security_deposit_unit = @security_deposit_unit,
                 key_money = @key_money,
@@ -162,7 +161,6 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@chinryou", listing.Chinryou);
 
         cmd.Parameters.AddWithValue("@management_fee", listing.ManagementFee);
-        cmd.Parameters.AddWithValue("@management_fee_unit", listing.ManagementFeeUnit.ToString());
         cmd.Parameters.AddWithValue("@security_deposit", listing.SecurityDeposit);
         cmd.Parameters.AddWithValue("@security_deposit_unit", listing.SecurityDepositUnit.ToString());
         cmd.Parameters.AddWithValue("@key_money", listing.KeyMoney);
@@ -515,7 +513,7 @@ public sealed partial class DataAccessService
             // Rent and other numeric limits
             AddNumberFilter(criteria.MinimumRent, "l.chinryou", "minimumRent", ">=");
             AddNumberFilter(criteria.MaximumRent, "l.chinryou", "maximumRent", "<=");
-            AddNumberFilter(criteria.MaximumManagementFee, "CAST(REPLACE(l.management_fee, ',', '') AS REAL)", "maximumManagementFee", "<=");
+            AddNumberFilter(criteria.MaximumManagementFee, "CAST(NULLIF(REPLACE(l.management_fee, ',', ''), '') AS REAL)", "maximumManagementFee", "<=");
 
             if (criteria.NoSecurityDeposit)
             {
@@ -603,10 +601,10 @@ public sealed partial class DataAccessService
             }
 
             // Commission limits and units
-            AddCommissionFilter(criteria.MaximumLessorCommission, criteria.LessorCommissionUnit, "l.lessor_commission", "l.lessor_commission_unit", "lessorCommission");
-            AddCommissionFilter(criteria.MaximumLesseeCommission, criteria.LesseeCommissionUnit, "l.lessee_commission", "l.lessee_commission_unit", "lesseeCommission");
-            AddCommissionFilter(criteria.MaximumListingBrokerCommission, criteria.ListingBrokerCommissionUnit, "l.listing_broker_commission", "l.listing_broker_commission_unit", "listingBrokerCommission");
-            AddCommissionFilter(criteria.MaximumTenantBrokerCommission, criteria.TenantBrokerCommissionUnit, "l.tenant_broker_commission", "l.tenant_broker_commission_unit", "tenantBrokerCommission");
+            AddCommissionFilter(criteria.MaximumLessorCommission, criteria.LessorCommissionUnit, "l.lessor_commission", "l.lessor_commission_unit", "lessorCommission", "貸主手数料");
+            AddCommissionFilter(criteria.MaximumLesseeCommission, criteria.LesseeCommissionUnit, "l.lessee_commission", "l.lessee_commission_unit", "lesseeCommission", "借主手数料");
+            AddCommissionFilter(criteria.MaximumListingBrokerCommission, criteria.ListingBrokerCommissionUnit, "l.listing_broker_commission", "l.listing_broker_commission_unit", "listingBrokerCommission", "元付手数料");
+            AddCommissionFilter(criteria.MaximumTenantBrokerCommission, criteria.TenantBrokerCommissionUnit, "l.tenant_broker_commission", "l.tenant_broker_commission_unit", "tenantBrokerCommission", "客付け手数料");
 
             // Listing and property features
             AddFlag(criteria.IsRecruiting, "l.is_available_for_rent");
@@ -720,20 +718,25 @@ public sealed partial class DataAccessService
                 }
             }
 
-            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName)
+            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName, string label)
             {
                 if (double.IsFinite(maximum))
                 {
-                    if (unit is { } commissionUnit)
+                    if (unit is not { } commissionUnit || !Enum.IsDefined(commissionUnit))
                     {
-                        conditions.Add(unitColumn + " = @" + parameterName + "Unit");
-                        cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
+                        throw new ArgumentException($"{label}の上限を指定する場合は、単位（％・円）を選択してください。");
                     }
 
+                    conditions.Add(unitColumn + " = @" + parameterName + "Unit");
+                    cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
                     conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
                     cmd.Parameters.AddWithValue("@" + parameterName, maximum);
                 }
             }
+        }
+        catch (ArgumentException ex)
+        {
+            SetSearchInputError(res, ex, nameof(SelectRentResidentialListings));
         }
         catch (Exception ex)
         {
@@ -869,7 +872,6 @@ public sealed partial class DataAccessService
         room.SetChinryouFromString(Convert.ToString(reader["chinryou"], CultureInfo.InvariantCulture) ?? string.Empty);
 
         room.SetManagementFee(Convert.ToString(reader["management_fee"], CultureInfo.InvariantCulture) ?? string.Empty);
-        room.SetManagementFeeUnitTypeLabelFromString(Convert.ToString(reader["management_fee_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetSecurityDeposit(Convert.ToString(reader["security_deposit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetSecurityDepositUnitTypeLabelFromString(Convert.ToString(reader["security_deposit_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetKeyMoney(Convert.ToString(reader["key_money"], CultureInfo.InvariantCulture) ?? string.Empty);

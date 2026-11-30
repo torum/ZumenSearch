@@ -627,10 +627,10 @@ public sealed partial class DataAccessService
             }
 
             // Commission limits and units
-            AddCommissionFilter(criteria.MaximumLessorCommission, criteria.LessorCommissionUnit, "l.lessor_commission", "l.lessor_commission_unit", "lessorCommission");
-            AddCommissionFilter(criteria.MaximumLesseeCommission, criteria.LesseeCommissionUnit, "l.lessee_commission", "l.lessee_commission_unit", "lesseeCommission");
-            AddCommissionFilter(criteria.MaximumListingBrokerCommission, criteria.ListingBrokerCommissionUnit, "l.listing_broker_commission", "l.listing_broker_commission_unit", "listingBrokerCommission");
-            AddCommissionFilter(criteria.MaximumTenantBrokerCommission, criteria.TenantBrokerCommissionUnit, "l.tenant_broker_commission", "l.tenant_broker_commission_unit", "tenantBrokerCommission");
+            AddCommissionFilter(criteria.MaximumLessorCommission, criteria.LessorCommissionUnit, "l.lessor_commission", "l.lessor_commission_unit", "lessorCommission", "貸主手数料");
+            AddCommissionFilter(criteria.MaximumLesseeCommission, criteria.LesseeCommissionUnit, "l.lessee_commission", "l.lessee_commission_unit", "lesseeCommission", "借主手数料");
+            AddCommissionFilter(criteria.MaximumListingBrokerCommission, criteria.ListingBrokerCommissionUnit, "l.listing_broker_commission", "l.listing_broker_commission_unit", "listingBrokerCommission", "元付手数料");
+            AddCommissionFilter(criteria.MaximumTenantBrokerCommission, criteria.TenantBrokerCommissionUnit, "l.tenant_broker_commission", "l.tenant_broker_commission_unit", "tenantBrokerCommission", "客付け手数料");
 
             // Listing and property features
             AddFlag(criteria.IsAvailableForRent, "l.is_available_for_rent");
@@ -746,20 +746,25 @@ public sealed partial class DataAccessService
                 }
             }
 
-            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName)
+            void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Commercials.Listing.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName, string label)
             {
                 if (double.IsFinite(maximum))
                 {
-                    if (unit is { } commissionUnit)
+                    if (unit is not { } commissionUnit || !Enum.IsDefined(commissionUnit))
                     {
-                        conditions.Add(unitColumn + " = @" + parameterName + "Unit");
-                        cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
+                        throw new ArgumentException($"{label}の上限を指定する場合は、単位（％・円）を選択してください。");
                     }
 
+                    conditions.Add(unitColumn + " = @" + parameterName + "Unit");
+                    cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
                     conditions.Add("CAST(NULLIF(REPLACE(" + amountColumn + ", ',', ''), '') AS REAL) <= @" + parameterName);
                     cmd.Parameters.AddWithValue("@" + parameterName, maximum);
                 }
             }
+        }
+        catch (ArgumentException ex)
+        {
+            SetSearchInputError(res, ex, nameof(SelectRentCommercialListings));
         }
         catch (Exception ex)
         {

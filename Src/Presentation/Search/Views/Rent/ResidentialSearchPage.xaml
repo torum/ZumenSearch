@@ -172,7 +172,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                             </VariableSizedWrapGrid>
-                            <TextBlock Text="手数料"/>
+                            <TextBlock Text="手数料 上限"/>
                             <VariableSizedWrapGrid Orientation="Horizontal">
                                 <StackPanel Margin="0,0,16,12">
                                     <TextBlock Text="貸主"/>

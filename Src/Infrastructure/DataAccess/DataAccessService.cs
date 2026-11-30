@@ -23,6 +23,18 @@ public sealed partial class DataAccessService : IDataAccessService, IPropertySea
 
     #region == Errors ==
 
+    private static void SetSearchInputError(ResultWrapperBase result, ArgumentException exception, string method)
+    {
+        result.IsError = true;
+        result.Error.Type = ErrorInfo.ErrType.UserInput;
+        result.Error.Title = "検索条件を確認してください";
+        result.Error.Message = exception.Message;
+        result.Error.FullDump = exception.ToString();
+        result.Error.OccuredAt = DateTime.Now;
+        result.Error.Operation = "Validate commission search limits";
+        result.Error.MethodName = $"{nameof(DataAccessService)}.{method}";
+    }
+
     private static void SetDatabaseError(ResultWrapperBase result, Exception exception, string operation, string description, string method)
     {
         result.IsError = true;

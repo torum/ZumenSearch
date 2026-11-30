@@ -47,7 +47,6 @@ public sealed class RentResidentialListingPersistenceTests
             listing.SetRemarks("Listing remarks");
             listing.SetChinryou(125000);
             listing.SetManagementFee("5000");
-            listing.SetManagementFeeUnitTypeLabel(FeeUnitType.Yen);
             listing.SetSecurityDeposit("1");
             listing.SetSecurityDepositUnitTypeLabel(FeeUnitType.Months);
             listing.SetKeyMoney("2");
@@ -91,7 +90,6 @@ public sealed class RentResidentialListingPersistenceTests
             Assert.AreEqual("Listing remarks", loadedListing.Remarks);
             Assert.AreEqual(125000m, loadedListing.Chinryou);
             Assert.AreEqual("5000", loadedListing.ManagementFee);
-            Assert.AreEqual(FeeUnitType.Yen, loadedListing.ManagementFeeUnit);
             Assert.AreEqual("1", loadedListing.SecurityDeposit);
             Assert.AreEqual(FeeUnitType.Months, loadedListing.SecurityDepositUnit);
             Assert.AreEqual(ContractType.FixedTerm, loadedListing.ContractType);

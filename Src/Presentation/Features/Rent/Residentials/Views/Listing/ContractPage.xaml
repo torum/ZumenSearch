@@ -23,28 +23,10 @@
                             <ColumnDefinition Width="1*" MinWidth="320"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Row="0" Grid.Column="0">
-                            <TextBox Header="賃料（円）" Text="{x:Bind ViewModel.Chinryou, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" HorizontalAlignment="Stretch"/>
+                            <TextBox Header="賃料（月額・円）" Text="{x:Bind ViewModel.Chinryou, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" HorizontalAlignment="Stretch"/>
                         </Grid>
                         <Grid Grid.Row="0" Grid.Column="1" Margin="12,0,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"></ColumnDefinition>
-                                <ColumnDefinition Width="*"></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
-                            <Grid Grid.Row="0" Grid.Column="0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBox MinWidth="200" Header="共益費・管理費" Text="{x:Bind ViewModel.ManagementFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Stretch"/>
-                                    <ComboBox ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedManagementFeeUnit, Mode=TwoWay}" Margin="6,0,0,0" VerticalAlignment="Bottom">
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate x:DataType="modresidential:ListingFeeUnitTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <Grid Grid.Row="0" Grid.Column="1" Margin="12,0,0,0">
-                                <StackPanel Orientation="Horizontal">
-
-                                </StackPanel>
-                            </Grid>
+                            <TextBox MinWidth="200" Header="共益費・管理費（月額・円）" Text="{x:Bind ViewModel.ManagementFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Stretch"/>
                         </Grid>
                     </Grid>
                 </Border>

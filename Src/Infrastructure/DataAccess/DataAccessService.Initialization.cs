@@ -237,7 +237,6 @@ public sealed partial class DataAccessService
                     "remarks TEXT NOT NULL DEFAULT ''," +
 
                     "management_fee TEXT NOT NULL DEFAULT ''," +
-                    "management_fee_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Yen) + "'," +
                     "security_deposit TEXT NOT NULL DEFAULT ''," +
                     "security_deposit_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
                     "key_money TEXT NOT NULL DEFAULT ''," +

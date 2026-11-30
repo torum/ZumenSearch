@@ -52,12 +52,10 @@ public sealed class EditorPopulationFallbackTests
         {
             var residential = new RD.Listing("residential", EntityStatus.Saved, id, EntityStatus.Saved, false, "Building", string.Empty);
             residential.SetFloorPlanTypeLabel((RD.FloorPlanType)999);
-            residential.SetManagementFeeUnitTypeLabel((RD.FeeUnitType)999);
             residential.SetSecurityDepositUnitTypeLabel(RD.FeeUnitType.Yen);
             residential.SetRemarks("residential remarks");
             using var residentialEditor = new RV.ListingViewModel(residential, false, new NavigationStub(), null!, null!, null!, null!);
             Assert.AreEqual(RD.FloorPlanType.Unspecified, residentialEditor.SelectedFloorPlanType.Key);
-            Assert.AreEqual(RD.FeeUnitType.Yen, residentialEditor.SelectedManagementFeeUnit.Key);
             Assert.AreEqual(RD.FeeUnitType.Yen, residentialEditor.SelectedSecurityDepositUnit.Key);
             Assert.AreEqual("residential remarks", residentialEditor.Remarks);
             Assert.IsFalse(residentialEditor.IsInfoBarErrorOpen);

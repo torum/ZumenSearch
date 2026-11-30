@@ -28,7 +28,7 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 - [x] Both listing editors store floor area and commission values as invariant decimal text after Unicode normalization and culture-aware validation. Residential does the same for contract values; Commercial stores contract values as decimals. Editors display these values in the current culture. Numeric searches compare newly saved values correctly; legacy data is not migrated because the database was cleared.
 - [x] Both workflows store unspecified listing floor area and commissions as empty text. Numeric floor-area and commission bounds exclude unspecified values while explicit zero remains searchable; unfiltered searches still include unspecified listings.
-- [ ] Residential management-fee search labels its maximum in yen but compares amounts without checking whether the unit is yen or months. Both searches accept a commission maximum without a unit and compare percentage and yen values against the same numeric bound. Review unit-aware filtering and intended unitless limits together, including Commercial behavior.
+- [x] Management fees are yen-only in both workflows. Residential's invalid month/yen selector, unit model and fresh-schema column are removed; no migration is provided. Management-fee maxima exclude unspecified amounts and include explicit zero. All four commission maxima in both searches require a valid percent or yen unit, report missing/invalid units as input errors, and compare only the selected unit. A unit without a maximum does not filter results. Automated regressions cover mixed units, zero, unspecified amounts and boundaries; verify the fixed yen label and search feedback interactively.
 
 ## 2. Usability
 

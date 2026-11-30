@@ -131,6 +131,7 @@
     <tr><td>契約備考</td><td>Contract remarks.</td><td><code>rent_commercial_units.contract_remarks</code></td></tr>
   </tbody></table></div>
   <h3>Transaction</h3>
+  <p>Each commission search maximum requires a percent or yen unit and only compares listings stored in that unit. Missing or invalid units produce an input error, including for a zero maximum. A unit without a maximum does not filter results; unspecified amounts do not match a numeric maximum.</p>
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>物件の取扱区分</td><td>Handling type.</td><td><code>rent_commercial_units.handling_type</code></td></tr>
     <tr><td>取引態様</td><td>Transaction type.</td><td><code>rent_commercial_units.transaction_type</code></td></tr>

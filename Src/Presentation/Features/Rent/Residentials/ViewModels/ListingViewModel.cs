@@ -505,7 +505,6 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     public bool NoGuarantorNeeded { get; set => SetContractValue(ref field, value); }
     public bool OfficeUseAllowed { get; set => SetContractValue(ref field, value); }
 
-    public ListingFeeUnitTypeLabel SelectedManagementFeeUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Yen); set => SetSelection(ref field, value, SelectedManagementFeeUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedSecurityDepositUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedSecurityDepositUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedKeyMoneyUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedKeyMoneyUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedRenewalFeeUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedRenewalFeeUnit, FeeUnitTypes, static x => x.Key); }
@@ -1054,7 +1053,6 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             _listing.SetRenewalFee(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(RenewalFee));
             _listing.SetRecontractFee(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(RecontractFee));
             _listing.SetContractPeriodYears(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(ContractPeriodYears));
-            _listing.SetManagementFeeUnitTypeLabel(SelectedManagementFeeUnit.Key);
             _listing.SetSecurityDepositUnitTypeLabel(SelectedSecurityDepositUnit.Key);
             _listing.SetKeyMoneyUnitTypeLabel(SelectedKeyMoneyUnit.Key);
             _listing.SetRenewalFeeUnitTypeLabel(SelectedRenewalFeeUnit.Key);
@@ -1190,7 +1188,6 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             RenewalFee = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.RenewalFee);
             RecontractFee = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.RecontractFee);
             ContractPeriodYears = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.ContractPeriodYears);
-            SelectedManagementFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.ManagementFeeUnit) ?? SelectedManagementFeeUnit;
             SelectedSecurityDepositUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.SecurityDepositUnit) ?? SelectedSecurityDepositUnit;
             SelectedKeyMoneyUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.KeyMoneyUnit) ?? SelectedKeyMoneyUnit;
             SelectedRenewalFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.RenewalFeeUnit) ?? SelectedRenewalFeeUnit;

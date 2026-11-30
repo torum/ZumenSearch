@@ -64,17 +64,17 @@ public sealed class ListingNumericNormalizationTests
             [
                 new() { MinimumFloorArea = 1234.5, MaximumFloorArea = 1234.5 },
                 new() { MaximumManagementFee = 1234.5 },
-                new() { MaximumLessorCommission = 1234.5 },
-                new() { MaximumLesseeCommission = 1234.5 },
-                new() { MaximumListingBrokerCommission = 1234.5 },
-                new() { MaximumTenantBrokerCommission = 1234.5 }
+                new() { MaximumLessorCommission = 1234.5, LessorCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumLesseeCommission = 1234.5, LesseeCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234.5, ListingBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumTenantBrokerCommission = 1234.5, TenantBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent }
             ];
             RentResidentialListingSearchCriteria[] nonmatching =
             [
                 new() { MinimumFloorArea = 1235 }, new() { MaximumFloorArea = 1234 },
                 new() { MaximumManagementFee = 1234 }, new() { NoSecurityDeposit = true }, new() { NoKeyMoney = true },
-                new() { MaximumLessorCommission = 1234 }, new() { MaximumLesseeCommission = 1234 },
-                new() { MaximumListingBrokerCommission = 1234 }, new() { MaximumTenantBrokerCommission = 1234 }
+                new() { MaximumLessorCommission = 1234, LessorCommissionUnit = Residential.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234, LesseeCommissionUnit = Residential.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234, ListingBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234, TenantBrokerCommissionUnit = Residential.ListingCommissionUnitType.Percent }
             ];
             foreach (var criteria in matching)
             {
@@ -191,14 +191,14 @@ public sealed class ListingNumericNormalizationTests
             RentCommercialListingSearchCriteria[] matching =
             [
                 new() { MinimumFloorArea = 1234.5, MaximumFloorArea = 1234.5 }, new() { MaximumManagementFee = 1234.5 },
-                new() { MaximumLessorCommission = 1234.5 }, new() { MaximumLesseeCommission = 1234.5 },
-                new() { MaximumListingBrokerCommission = 1234.5 }, new() { MaximumTenantBrokerCommission = 1234.5 }
+                new() { MaximumLessorCommission = 1234.5, LessorCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234.5, LesseeCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234.5, ListingBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234.5, TenantBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }
             ];
             RentCommercialListingSearchCriteria[] nonmatching =
             [
                 new() { MaximumManagementFee = 1234 }, new() { NoSecurityDeposit = true }, new() { NoKeyMoney = true },
-                new() { MaximumLessorCommission = 1234 }, new() { MaximumLesseeCommission = 1234 },
-                new() { MaximumListingBrokerCommission = 1234 }, new() { MaximumTenantBrokerCommission = 1234 }
+                new() { MaximumLessorCommission = 1234, LessorCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumLesseeCommission = 1234, LesseeCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent },
+                new() { MaximumListingBrokerCommission = 1234, ListingBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }, new() { MaximumTenantBrokerCommission = 1234, TenantBrokerCommissionUnit = Commercial.Listing.ListingCommissionUnitType.Percent }
             ];
             foreach (var criteria in matching)
             {
