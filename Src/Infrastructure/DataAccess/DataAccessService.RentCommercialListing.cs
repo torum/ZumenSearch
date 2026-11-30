@@ -45,7 +45,11 @@ public sealed partial class DataAccessService
                 air_conditioning, private_toilet, hot_water, kitchen, ventilation, unit_internet, equipment_details,
                 unit_condition, fixture_transfer, business_hours, other_conditions,
                 permits_heavy_food, permits_light_food, permits_retail, permits_services, permits_office, permits_other,
-                permitted_business_details, facilities_remarks, updated_at)
+                permits_izakaya, permits_japanese_restaurant, permits_yakitori, permits_yakiniku, permits_chinese_restaurant,
+                permits_ramen, permits_cafe, permits_bar, permits_takeout, permits_beauty_salon, permits_clinic, permits_school,
+                permitted_business_details, facilities_remarks, is_street_front, is_corner_space, fixture_transfer_price_yen,
+                fixture_transfer_details, air_conditioning_type, has_24_hour_access, has_separate_restrooms, has_washlet,
+                is_single_tenant_floor, parking_arrangement, parking_monthly_fee_yen, parking_vehicle_restrictions, updated_at)
             VALUES (
                 @listingId, @propertyId, @isUnitOwnership, @name, @fudousanIdAdditionalCode,
                 @floorArea, @floorGround, @floorNumber, @usage, @useDetails, @availabilityStatus,
@@ -61,7 +65,11 @@ public sealed partial class DataAccessService
                 @airConditioning, @privateToilet, @hotWater, @kitchen, @ventilation, @unitInternet, @equipmentDetails,
                 @unitCondition, @fixtureTransfer, @businessHoursRestrictions, @useConditions,
                 @permitsHeavyFood, @permitsLightFood, @permitsRetail, @permitsServices, @permitsOffice, @permitsOther,
-                @permittedBusinessDetails, @facilitiesRemarks, @updatedAt)
+                @permitsIzakaya, @permitsJapaneseRestaurant, @permitsYakitori, @permitsYakiniku, @permitsChineseRestaurant,
+                @permitsRamen, @permitsCafe, @permitsBar, @permitsTakeout, @permitsBeautySalon, @permitsClinic, @permitsSchool,
+                @permittedBusinessDetails, @facilitiesRemarks, @isStreetFront, @isCornerSpace, @fixtureTransferPriceYen,
+                @fixtureTransferDetails, @airConditioningType, @has24HourAccess, @hasSeparateRestrooms, @hasWashlet,
+                @isSingleTenantFloor, @parkingArrangement, @parkingMonthlyFeeYen, @parkingVehicleRestrictions, @updatedAt)
             ON CONFLICT(listing_id) DO UPDATE SET
                 is_property_unit_ownership = @isUnitOwnership,
                 name = @name,
@@ -131,8 +139,32 @@ public sealed partial class DataAccessService
                 permits_services = @permitsServices,
                 permits_office = @permitsOffice,
                 permits_other = @permitsOther,
+                permits_izakaya = @permitsIzakaya,
+                permits_japanese_restaurant = @permitsJapaneseRestaurant,
+                permits_yakitori = @permitsYakitori,
+                permits_yakiniku = @permitsYakiniku,
+                permits_chinese_restaurant = @permitsChineseRestaurant,
+                permits_ramen = @permitsRamen,
+                permits_cafe = @permitsCafe,
+                permits_bar = @permitsBar,
+                permits_takeout = @permitsTakeout,
+                permits_beauty_salon = @permitsBeautySalon,
+                permits_clinic = @permitsClinic,
+                permits_school = @permitsSchool,
                 permitted_business_details = @permittedBusinessDetails,
                 facilities_remarks = @facilitiesRemarks,
+                is_street_front = @isStreetFront,
+                is_corner_space = @isCornerSpace,
+                fixture_transfer_price_yen = @fixtureTransferPriceYen,
+                fixture_transfer_details = @fixtureTransferDetails,
+                air_conditioning_type = @airConditioningType,
+                has_24_hour_access = @has24HourAccess,
+                has_separate_restrooms = @hasSeparateRestrooms,
+                has_washlet = @hasWashlet,
+                is_single_tenant_floor = @isSingleTenantFloor,
+                parking_arrangement = @parkingArrangement,
+                parking_monthly_fee_yen = @parkingMonthlyFeeYen,
+                parking_vehicle_restrictions = @parkingVehicleRestrictions,
                 updated_at = @updatedAt
             WHERE property_id = excluded.property_id;
             """;
@@ -214,8 +246,32 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@permitsServices", listing.PermitsServices ? 1 : 0);
         cmd.Parameters.AddWithValue("@permitsOffice", listing.PermitsOffice ? 1 : 0);
         cmd.Parameters.AddWithValue("@permitsOther", listing.PermitsOther ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsIzakaya", listing.PermitsIzakaya ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsJapaneseRestaurant", listing.PermitsJapaneseRestaurant ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsYakitori", listing.PermitsYakitori ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsYakiniku", listing.PermitsYakiniku ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsChineseRestaurant", listing.PermitsChineseRestaurant ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsRamen", listing.PermitsRamen ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsCafe", listing.PermitsCafe ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsBar", listing.PermitsBar ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsTakeout", listing.PermitsTakeout ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsBeautySalon", listing.PermitsBeautySalon ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsClinic", listing.PermitsClinic ? 1 : 0);
+        cmd.Parameters.AddWithValue("@permitsSchool", listing.PermitsSchool ? 1 : 0);
         cmd.Parameters.AddWithValue("@permittedBusinessDetails", listing.PermittedBusinessDetails);
         cmd.Parameters.AddWithValue("@facilitiesRemarks", listing.FacilitiesRemarks);
+        cmd.Parameters.AddWithValue("@isStreetFront", listing.IsStreetFront ? 1 : 0);
+        cmd.Parameters.AddWithValue("@isCornerSpace", listing.IsCornerSpace ? 1 : 0);
+        cmd.Parameters.AddWithValue("@fixtureTransferPriceYen", (object?)listing.FixtureTransferPriceYen ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@fixtureTransferDetails", listing.FixtureTransferDetails);
+        cmd.Parameters.AddWithValue("@airConditioningType", listing.AirConditioningType.ToString());
+        cmd.Parameters.AddWithValue("@has24HourAccess", listing.Has24HourAccess ? 1 : 0);
+        cmd.Parameters.AddWithValue("@hasSeparateRestrooms", listing.HasSeparateRestrooms ? 1 : 0);
+        cmd.Parameters.AddWithValue("@hasWashlet", listing.HasWashlet ? 1 : 0);
+        cmd.Parameters.AddWithValue("@isSingleTenantFloor", listing.IsSingleTenantFloor ? 1 : 0);
+        cmd.Parameters.AddWithValue("@parkingArrangement", listing.ParkingArrangement.ToString());
+        cmd.Parameters.AddWithValue("@parkingMonthlyFeeYen", (object?)listing.ParkingMonthlyFeeYen ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@parkingVehicleRestrictions", listing.ParkingVehicleRestrictions);
 
         cmd.Parameters.AddWithValue("@updatedAt", DateTimeOffset.UtcNow.ToString("s"));
 
@@ -412,6 +468,32 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@listingId", listing.Id);
                 cmd.ExecuteNonQuery();
             }
+        }
+
+        cmd.Parameters.Clear();
+        cmd.CommandText = "DELETE FROM rent_commercial_listing_additional_charges WHERE property_id = @propertyId AND listing_id = @listingId";
+        cmd.Parameters.AddWithValue("@propertyId", propertyId);
+        cmd.Parameters.AddWithValue("@listingId", listing.Id);
+        cmd.ExecuteNonQuery();
+
+        for (var index = 0; index < listing.AdditionalCharges.Count; index++)
+        {
+            var charge = listing.AdditionalCharges[index];
+            cmd.Parameters.Clear();
+            cmd.CommandText = """
+                INSERT INTO rent_commercial_listing_additional_charges
+                    (additional_charge_id, listing_id, property_id, name, amount_yen, frequency, sort_order)
+                VALUES
+                    (@id, @listingId, @propertyId, @name, @amountYen, @frequency, @sortOrder);
+                """;
+            cmd.Parameters.AddWithValue("@id", charge.Id);
+            cmd.Parameters.AddWithValue("@listingId", listing.Id);
+            cmd.Parameters.AddWithValue("@propertyId", propertyId);
+            cmd.Parameters.AddWithValue("@name", charge.Name);
+            cmd.Parameters.AddWithValue("@amountYen", (object?)charge.AmountYen ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@frequency", charge.Frequency.ToString());
+            cmd.Parameters.AddWithValue("@sortOrder", index);
+            cmd.ExecuteNonQuery();
         }
 
         return result;
@@ -647,6 +729,33 @@ public sealed partial class DataAccessService
             AddFlag(criteria.PermitsServices, "l.permits_services");
             AddFlag(criteria.PermitsOffice, "l.permits_office");
             AddFlag(criteria.PermitsOther, "l.permits_other");
+            AddFlag(criteria.PermitsIzakaya, "l.permits_izakaya");
+            AddFlag(criteria.PermitsJapaneseRestaurant, "l.permits_japanese_restaurant");
+            AddFlag(criteria.PermitsYakitori, "l.permits_yakitori");
+            AddFlag(criteria.PermitsYakiniku, "l.permits_yakiniku");
+            AddFlag(criteria.PermitsChineseRestaurant, "l.permits_chinese_restaurant");
+            AddFlag(criteria.PermitsRamen, "l.permits_ramen");
+            AddFlag(criteria.PermitsCafe, "l.permits_cafe");
+            AddFlag(criteria.PermitsBar, "l.permits_bar");
+            AddFlag(criteria.PermitsTakeout, "l.permits_takeout");
+            AddFlag(criteria.PermitsBeautySalon, "l.permits_beauty_salon");
+            AddFlag(criteria.PermitsClinic, "l.permits_clinic");
+            AddFlag(criteria.PermitsSchool, "l.permits_school");
+            AddFlag(criteria.IsStreetFront, "l.is_street_front");
+            AddFlag(criteria.IsCornerSpace, "l.is_corner_space");
+            AddFlag(criteria.Has24HourAccess, "l.has_24_hour_access");
+            AddFlag(criteria.HasSeparateRestrooms, "l.has_separate_restrooms");
+            AddFlag(criteria.HasWashlet, "l.has_washlet");
+            AddFlag(criteria.IsSingleTenantFloor, "l.is_single_tenant_floor");
+            if (criteria.HasFixtureTransfer)
+            {
+                conditions.Add("l.fixture_transfer = @fixtureTransferSearch");
+                cmd.Parameters.AddWithValue("@fixtureTransferSearch", "Negotiable");
+            }
+            if (criteria.HasUnitParking)
+            {
+                conditions.Add("l.parking_arrangement IN ('Onsite', 'Nearby')");
+            }
 
             // Build and execute the search query
             var whereClause = conditions.Count == 0
@@ -954,8 +1063,32 @@ public sealed partial class DataAccessService
         listing.SetPermitsServices(Convert.ToInt32(reader["permits_services"], CultureInfo.InvariantCulture) != 0);
         listing.SetPermitsOffice(Convert.ToInt32(reader["permits_office"], CultureInfo.InvariantCulture) != 0);
         listing.SetPermitsOther(Convert.ToInt32(reader["permits_other"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsIzakaya(Convert.ToInt32(reader["permits_izakaya"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsJapaneseRestaurant(Convert.ToInt32(reader["permits_japanese_restaurant"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsYakitori(Convert.ToInt32(reader["permits_yakitori"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsYakiniku(Convert.ToInt32(reader["permits_yakiniku"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsChineseRestaurant(Convert.ToInt32(reader["permits_chinese_restaurant"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsRamen(Convert.ToInt32(reader["permits_ramen"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsCafe(Convert.ToInt32(reader["permits_cafe"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsBar(Convert.ToInt32(reader["permits_bar"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsTakeout(Convert.ToInt32(reader["permits_takeout"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsBeautySalon(Convert.ToInt32(reader["permits_beauty_salon"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsClinic(Convert.ToInt32(reader["permits_clinic"], CultureInfo.InvariantCulture) != 0);
+        listing.SetPermitsSchool(Convert.ToInt32(reader["permits_school"], CultureInfo.InvariantCulture) != 0);
         listing.SetPermittedBusinessDetails(reader.GetString(reader.GetOrdinal("permitted_business_details")));
         listing.SetFacilitiesRemarks(reader.GetString(reader.GetOrdinal("facilities_remarks")));
+        listing.SetIsStreetFront(Convert.ToInt32(reader["is_street_front"], CultureInfo.InvariantCulture) != 0);
+        listing.SetIsCornerSpace(Convert.ToInt32(reader["is_corner_space"], CultureInfo.InvariantCulture) != 0);
+        listing.SetFixtureTransferPriceYen(reader["fixture_transfer_price_yen"] is DBNull ? null : Convert.ToInt64(reader["fixture_transfer_price_yen"], CultureInfo.InvariantCulture));
+        listing.SetFixtureTransferDetails(reader.GetString(reader.GetOrdinal("fixture_transfer_details")));
+        listing.SetAirConditioningTypeFromString(reader.GetString(reader.GetOrdinal("air_conditioning_type")));
+        listing.SetHas24HourAccess(Convert.ToInt32(reader["has_24_hour_access"], CultureInfo.InvariantCulture) != 0);
+        listing.SetHasSeparateRestrooms(Convert.ToInt32(reader["has_separate_restrooms"], CultureInfo.InvariantCulture) != 0);
+        listing.SetHasWashlet(Convert.ToInt32(reader["has_washlet"], CultureInfo.InvariantCulture) != 0);
+        listing.SetIsSingleTenantFloor(Convert.ToInt32(reader["is_single_tenant_floor"], CultureInfo.InvariantCulture) != 0);
+        listing.SetParkingArrangementFromString(reader.GetString(reader.GetOrdinal("parking_arrangement")));
+        listing.SetParkingMonthlyFeeYen(reader["parking_monthly_fee_yen"] is DBNull ? null : Convert.ToInt64(reader["parking_monthly_fee_yen"], CultureInfo.InvariantCulture));
+        listing.SetParkingVehicleRestrictions(reader.GetString(reader.GetOrdinal("parking_vehicle_restrictions")));
 
         // If duplicate is true, mark the listing as modified to indicate that it has unsaved changes.
         listing.SetIsModified(duplicate);
@@ -966,6 +1099,29 @@ public sealed partial class DataAccessService
     private static void SetRentCommercialListingChildValues(SqliteCommand cmd, ZumenSearch.Domain.Entities.Rent.Commercials.Listing listing, string listingId, bool duplicate)
     {
         // Use listingId, not listing.Id, because listing.Id may be a new ID if duplicate is true.
+
+        cmd.CommandText = "SELECT additional_charge_id, name, amount_yen, frequency FROM rent_commercial_listing_additional_charges WHERE property_id = @propertyId AND listing_id = @listingId ORDER BY sort_order, additional_charge_id";
+        cmd.Parameters.Clear();
+        cmd.Parameters.AddWithValue("@propertyId", listing.PropertyId);
+        cmd.Parameters.AddWithValue("@listingId", listingId);
+        using (var reader = cmd.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                var chargeId = Convert.ToString(reader["additional_charge_id"], CultureInfo.InvariantCulture) ?? string.Empty;
+                chargeId = duplicate ? Guid.CreateVersion7().ToString("N") : chargeId;
+                if (string.IsNullOrWhiteSpace(chargeId)) throw new InvalidDataException("Commercial listing charge has an empty ID.");
+
+                var frequencyText = Convert.ToString(reader["frequency"], CultureInfo.InvariantCulture) ?? string.Empty;
+                if (!Enum.TryParse<ZumenSearch.Domain.Entities.Rent.ListingChargeFrequencyType>(frequencyText, out var frequency) || !Enum.IsDefined(frequency))
+                {
+                    throw new InvalidDataException($"Invalid commercial listing charge frequency: {frequencyText}");
+                }
+
+                long? amountYen = reader["amount_yen"] is DBNull ? null : Convert.ToInt64(reader["amount_yen"], CultureInfo.InvariantCulture);
+                listing.AdditionalCharges.Add(new ZumenSearch.Domain.Entities.Rent.ListingAdditionalCharge(chargeId, Convert.ToString(reader["name"], CultureInfo.InvariantCulture) ?? string.Empty, amountYen, frequency));
+            }
+        }
 
         // 募集物件写真
         cmd.CommandText = "SELECT * FROM rent_commercial_listing_pictures WHERE listing_id = @listingId";

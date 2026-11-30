@@ -134,6 +134,30 @@ public sealed partial class Listing : ListingBase
     public bool PermitsOther { get; private set; }
     public string PermittedBusinessDetails { get; private set; } = string.Empty;
     public string FacilitiesRemarks { get; private set; } = string.Empty;
+    public bool PermitsIzakaya { get; private set; }
+    public bool PermitsJapaneseRestaurant { get; private set; }
+    public bool PermitsYakitori { get; private set; }
+    public bool PermitsYakiniku { get; private set; }
+    public bool PermitsChineseRestaurant { get; private set; }
+    public bool PermitsRamen { get; private set; }
+    public bool PermitsCafe { get; private set; }
+    public bool PermitsBar { get; private set; }
+    public bool PermitsTakeout { get; private set; }
+    public bool PermitsBeautySalon { get; private set; }
+    public bool PermitsClinic { get; private set; }
+    public bool PermitsSchool { get; private set; }
+    public bool IsStreetFront { get; private set; }
+    public bool IsCornerSpace { get; private set; }
+    public long? FixtureTransferPriceYen { get; private set; }
+    public string FixtureTransferDetails { get; private set; } = string.Empty;
+    public ListingAirConditioningType AirConditioningType { get; private set; } = ListingAirConditioningType.Unspecified;
+    public bool Has24HourAccess { get; private set; }
+    public bool HasSeparateRestrooms { get; private set; }
+    public bool HasWashlet { get; private set; }
+    public bool IsSingleTenantFloor { get; private set; }
+    public ListingParkingArrangementType ParkingArrangement { get; private set; } = ListingParkingArrangementType.Unspecified;
+    public long? ParkingMonthlyFeeYen { get; private set; }
+    public string ParkingVehicleRestrictions { get; private set; } = string.Empty;
 
     #endregion
 
@@ -155,6 +179,16 @@ public sealed partial class Listing : ListingBase
 
     // 募集物件図面リスト
     public List<ListingPdf> Pdfs
+    {
+        get;
+        set
+        {
+            field = value;
+            IsModified = true;
+        }
+    } = [];
+
+    public List<ListingAdditionalCharge> AdditionalCharges
     {
         get;
         set
@@ -398,6 +432,32 @@ public sealed partial class Listing : ListingBase
     public void SetPermitsOther(bool value) { PermitsOther = value; IsModified = true; }
     public void SetPermittedBusinessDetails(string value) { PermittedBusinessDetails = value; IsModified = true; }
     public void SetFacilitiesRemarks(string value) { FacilitiesRemarks = value; IsModified = true; }
+    public void SetPermitsIzakaya(bool value) { PermitsIzakaya = value; IsModified = true; }
+    public void SetPermitsJapaneseRestaurant(bool value) { PermitsJapaneseRestaurant = value; IsModified = true; }
+    public void SetPermitsYakitori(bool value) { PermitsYakitori = value; IsModified = true; }
+    public void SetPermitsYakiniku(bool value) { PermitsYakiniku = value; IsModified = true; }
+    public void SetPermitsChineseRestaurant(bool value) { PermitsChineseRestaurant = value; IsModified = true; }
+    public void SetPermitsRamen(bool value) { PermitsRamen = value; IsModified = true; }
+    public void SetPermitsCafe(bool value) { PermitsCafe = value; IsModified = true; }
+    public void SetPermitsBar(bool value) { PermitsBar = value; IsModified = true; }
+    public void SetPermitsTakeout(bool value) { PermitsTakeout = value; IsModified = true; }
+    public void SetPermitsBeautySalon(bool value) { PermitsBeautySalon = value; IsModified = true; }
+    public void SetPermitsClinic(bool value) { PermitsClinic = value; IsModified = true; }
+    public void SetPermitsSchool(bool value) { PermitsSchool = value; IsModified = true; }
+    public void SetIsStreetFront(bool value) { IsStreetFront = value; IsModified = true; }
+    public void SetIsCornerSpace(bool value) { IsCornerSpace = value; IsModified = true; }
+    public void SetFixtureTransferPriceYen(long? value) { if (value < 0) throw new ArgumentOutOfRangeException(nameof(value)); FixtureTransferPriceYen = value; IsModified = true; }
+    public void SetFixtureTransferDetails(string value) { FixtureTransferDetails = value; IsModified = true; }
+    public void SetAirConditioningType(ListingAirConditioningType value) { if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value)); AirConditioningType = value; IsModified = true; }
+    public void SetAirConditioningTypeFromString(string value) => SetAirConditioningType(ParseType<ListingAirConditioningType>(value));
+    public void SetHas24HourAccess(bool value) { Has24HourAccess = value; IsModified = true; }
+    public void SetHasSeparateRestrooms(bool value) { HasSeparateRestrooms = value; IsModified = true; }
+    public void SetHasWashlet(bool value) { HasWashlet = value; IsModified = true; }
+    public void SetIsSingleTenantFloor(bool value) { IsSingleTenantFloor = value; IsModified = true; }
+    public void SetParkingArrangement(ListingParkingArrangementType value) { if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value)); ParkingArrangement = value; IsModified = true; }
+    public void SetParkingArrangementFromString(string value) => SetParkingArrangement(ParseType<ListingParkingArrangementType>(value));
+    public void SetParkingMonthlyFeeYen(long? value) { if (value < 0) throw new ArgumentOutOfRangeException(nameof(value)); ParkingMonthlyFeeYen = value; IsModified = true; }
+    public void SetParkingVehicleRestrictions(string value) { ParkingVehicleRestrictions = value; IsModified = true; }
 
     #endregion
 }

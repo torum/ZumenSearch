@@ -6,6 +6,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:modresidential="using:ZumenSearch.Presentation.Features.Rent.Residentials.Models"
+    xmlns:rent="using:ZumenSearch.Presentation.Features.Rent"
+    xmlns:residentialvm="using:ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels"
     mc:Ignorable="d"
     NavigationCacheMode="Required">
 
@@ -68,12 +70,33 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"></RowDefinition>
                             <RowDefinition Height="Auto"></RowDefinition>
+                            <RowDefinition Height="Auto"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*" MinWidth="320"></ColumnDefinition>
                             <ColumnDefinition Width="1*" MinWidth="320"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Row="0" Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Header="保証金" Text="{x:Bind ViewModel.GuaranteeDeposit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                                <ComboBox ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedGuaranteeDepositUnit, Mode=TwoWay}" Margin="6,0,0,0" VerticalAlignment="Bottom">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="modresidential:ListingFeeUnitTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="0" Grid.Column="1" Margin="12,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Header="敷引・償却" Text="{x:Bind ViewModel.DepositDeduction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                                <ComboBox ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedDepositDeductionUnit, Mode=TwoWay}" Margin="6,0,0,0" VerticalAlignment="Bottom">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="modresidential:ListingFeeUnitTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" Grid.Column="0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Header="更新料" Text="{x:Bind ViewModel.RenewalFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="0,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
                                 <ComboBox ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRenewalFeeUnit, Mode=TwoWay}" Margin="6,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
@@ -84,7 +107,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <Grid Grid.Row="1" Grid.Column="0" Margin="0,12,0,0">
+                        <Grid Grid.Row="2" Grid.Column="0" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Header="再契約手数料" Text="{x:Bind ViewModel.RecontractFee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="0,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
                                 <ComboBox ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecontractFeeUnit, Mode=TwoWay}" Margin="6,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
@@ -94,7 +117,7 @@
                                 </ComboBox>
                             </StackPanel>
                         </Grid>
-                        <Grid Grid.Row="1" Grid.Column="1" Margin="12,12,0,0">
+                        <Grid Grid.Row="2" Grid.Column="1" Margin="12,12,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <ComboBox Header="契約種別" ItemsSource="{x:Bind ViewModel.ContractTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedContractType, Mode=TwoWay}" Width="200" Margin="0,0,0,0" VerticalAlignment="Bottom">
                                     <ComboBox.ItemTemplate>
@@ -127,6 +150,44 @@
                             <TextBox Header="その他" Text="{x:Bind ViewModel.OtherFees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" />
                         </Grid>
                     </Grid>
+                </Border>
+
+                <Border Style="{StaticResource RoundCardBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="項目別費用" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="費用を追加" Command="{x:Bind ViewModel.AddAdditionalChargeCommand}" />
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.AdditionalCharges, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="residentialvm:ListingAdditionalChargeViewModel">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" MinWidth="160" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Header="費用名" Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="1" Header="金額（円）" Text="{x:Bind AmountYen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox Grid.Column="2" Header="請求区分" ItemsSource="{x:Bind Frequencies, Mode=OneWay}" SelectedItem="{x:Bind SelectedFrequency, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="rent:ListingChargeFrequencyTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Grid.Column="3" Content="削除" VerticalAlignment="Bottom" Command="{x:Bind ParentViewModel.RemoveAdditionalChargeCommand}" CommandParameter="{x:Bind}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
                 </Border>
 
                 <Expander Header="その他条件" Margin="0" Padding="24" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" IsExpanded="True">

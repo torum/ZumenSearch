@@ -115,6 +115,20 @@ public sealed partial class Property : PropertyBase
         }
     }
 
+    public SeismicStandardType SeismicStandard
+    {
+        get;
+        private set
+        {
+            if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            field = value;
+            IsModified = true;
+        }
+    } = SeismicStandardType.Unspecified;
+
+    public DateTimeOffset? RefurbishedYearAndMonth { get; private set; }
+    public string RefurbishmentDetails { get; private set; } = string.Empty;
+
     public string FudousanId
     {
         get => field ?? string.Empty;
@@ -439,6 +453,18 @@ public sealed partial class Property : PropertyBase
     public void SetTotalFloorArea(decimal value) => TotalFloorArea = value;
 
     public void SetBuiltYearAndMonth(DateTimeOffset? value) => BuiltYearAndMonth = value;
+    public void SetSeismicStandard(SeismicStandardType value) => SeismicStandard = value;
+    public void SetSeismicStandardFromString(string value)
+    {
+        if (!Enum.TryParse<SeismicStandardType>(value, out var result) || !Enum.IsDefined(result) || !string.Equals(value, result.ToString(), StringComparison.Ordinal))
+        {
+            throw new FormatException($"Invalid seismic standard: {value}");
+        }
+
+        SetSeismicStandard(result);
+    }
+    public void SetRefurbishedYearAndMonth(DateTimeOffset? value) { RefurbishedYearAndMonth = value; IsModified = true; }
+    public void SetRefurbishmentDetails(string value) { RefurbishmentDetails = value; IsModified = true; }
 
     public void SetFudousanId(string value)
     {
@@ -521,6 +547,22 @@ public sealed partial class Property : PropertyBase
         }
 
         SetBuiltYearAndMonth(parsedValue);
+    }
+
+    public void SetRefurbishedYearAndMonthFromString(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            SetRefurbishedYearAndMonth(null);
+            return;
+        }
+
+        if (!DateTimeOffset.TryParse(value.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedValue))
+        {
+            throw new ArgumentException("改修年月の値が不正です。有効な日付に変換出来ませんでした。", nameof(value));
+        }
+
+        SetRefurbishedYearAndMonth(parsedValue);
     }
 
     public void SetPictures(List<PropertyPicture> value) => Pictures = value;

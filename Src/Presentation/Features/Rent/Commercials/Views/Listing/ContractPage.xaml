@@ -1,4 +1,4 @@
-<Page x:Class="ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ContractPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:listing="using:ZumenSearch.Presentation.Features.Rent.Commercials.Models" mc:Ignorable="d" NavigationCacheMode="Required">
+<Page x:Class="ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ContractPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:listing="using:ZumenSearch.Presentation.Features.Rent.Commercials.Models" xmlns:rent="using:ZumenSearch.Presentation.Features.Rent" xmlns:commercialvm="using:ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels" mc:Ignorable="d" NavigationCacheMode="Required">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Padding="36,0,36,24">
         <Grid x:Name="ContentArea">
             <StackPanel Spacing="12" Margin="0,24,0,0">
@@ -88,8 +88,8 @@
                         </Grid>
                         <Grid Grid.Row="2" Grid.Column="0" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBox MinWidth="200" Header="敷引・償却金" InputScope="Number" Text="{x:Bind ViewModel.DepositDeduction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Stretch"/>
-                                <ComboBox AutomationProperties.Name="敷引・償却金の単位" ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedDepositDeductionUnit, Mode=TwoWay}" Margin="6,0,0,0" VerticalAlignment="Bottom">
+                                <TextBox MinWidth="200" Header="敷引・償却" InputScope="Number" Text="{x:Bind ViewModel.DepositDeduction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Stretch"/>
+                                <ComboBox AutomationProperties.Name="敷引・償却の単位" ItemsSource="{x:Bind ViewModel.FeeUnitTypes, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedDepositDeductionUnit, Mode=TwoWay}" Margin="6,0,0,0" VerticalAlignment="Bottom">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="listing:ListingFeeUnitTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
                                     </ComboBox.ItemTemplate>
@@ -162,6 +162,44 @@
                             <TextBox Header="その他" Text="{x:Bind ViewModel.OtherFees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" />
                         </Grid>
                     </Grid>
+                </Border>
+
+                <Border Style="{StaticResource RoundCardBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="項目別費用" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="費用を追加" Command="{x:Bind ViewModel.AddAdditionalChargeCommand}" />
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.AdditionalCharges, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="commercialvm:ListingAdditionalChargeViewModel">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" MinWidth="160" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Header="費用名" Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="1" Header="金額（円）" Text="{x:Bind AmountYen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox Grid.Column="2" Header="請求区分" ItemsSource="{x:Bind Frequencies, Mode=OneWay}" SelectedItem="{x:Bind SelectedFrequency, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="rent:ListingChargeFrequencyTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Grid.Column="3" Content="削除" VerticalAlignment="Bottom" Command="{x:Bind ParentViewModel.RemoveAdditionalChargeCommand}" CommandParameter="{x:Bind}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
                 </Border>
 
                 <Expander Header="その他条件" Margin="0" Padding="24" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="True">

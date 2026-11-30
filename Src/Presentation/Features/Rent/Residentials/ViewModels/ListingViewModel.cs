@@ -12,6 +12,7 @@ using Windows.Storage;
 using Windows.Storage.Streams;
 using ZumenSearch.Application.Services.Persons;
 using ZumenSearch.Application.Services.Rent.Residentials;
+using ZumenSearch.Domain.Entities.Rent;
 using ZumenSearch.Domain.Entities.Rent.Residentials;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Domain.ValueObjects;
@@ -491,9 +492,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
     public IReadOnlyList<ListingFeeUnitTypeLabel> FeeUnitTypes { get; } = ListingFeeUnitTypeLabel.GetAll();
     public IReadOnlyList<ListingContractTypeLabel> ContractTypes { get; } = ListingContractTypeLabel.GetAll();
+    public ObservableCollection<ListingAdditionalChargeViewModel> AdditionalCharges { get; } = [];
 
     public string ManagementFee { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string SecurityDeposit { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
+    public string GuaranteeDeposit { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
+    public string DepositDeduction { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string KeyMoney { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string RenewalFee { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string RecontractFee { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
@@ -509,6 +513,8 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     public bool OfficeUseAllowed { get; set => SetContractValue(ref field, value); }
 
     public ListingFeeUnitTypeLabel SelectedSecurityDepositUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedSecurityDepositUnit, FeeUnitTypes, static x => x.Key); }
+    public ListingFeeUnitTypeLabel SelectedGuaranteeDepositUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedGuaranteeDepositUnit, FeeUnitTypes, static x => x.Key); }
+    public ListingFeeUnitTypeLabel SelectedDepositDeductionUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedDepositDeductionUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedKeyMoneyUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedKeyMoneyUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedRenewalFeeUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Months); set => SetSelection(ref field, value, SelectedRenewalFeeUnit, FeeUnitTypes, static x => x.Key); }
     public ListingFeeUnitTypeLabel SelectedRecontractFeeUnit { get => field ?? FeeUnitTypes.First(x => x.Key == FeeUnitType.Yen); set => SetSelection(ref field, value, SelectedRecontractFeeUnit, FeeUnitTypes, static x => x.Key); }
@@ -928,10 +934,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             return false;
         }
 
-        (string Label, string Value)[] contractValues =
-        [
-            ("共益費・管理費", ManagementFee),
+            (string Label, string Value)[] contractValues =
+            [
+                ("共益費・管理費", ManagementFee),
             ("敷金", SecurityDeposit),
+            ("保証金", GuaranteeDeposit),
+            ("敷引・償却", DepositDeduction),
             ("礼金", KeyMoney),
             ("更新料", RenewalFee),
             ("再契約手数料", RecontractFee),
@@ -940,7 +948,29 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
         var contractValid = ValidateNonNegativeNumericValues(contractValues) &&
             ValidateBoundedNumericValue(ManagementFee, "共益費・管理費", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(GuaranteeDeposit, "保証金", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) &&
+            ValidateBoundedNumericValue(DepositDeduction, "敷引・償却", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) &&
             ValidateBoundedNumericValue(Chinryou, "賃料", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture);
+
+        if (contractValid)
+        {
+            foreach (var charge in AdditionalCharges)
+            {
+                if (string.IsNullOrWhiteSpace(charge.Name))
+                {
+                    ShowSimpleErrorInfoBar("入力項目に誤りがあります", "項目別費用の名称を入力してください。");
+                    contractValid = false;
+                    break;
+                }
+
+                if (!ValidateBoundedNumericValue(charge.AmountYen, $"{charge.Name}の金額", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture))
+                {
+                    contractValid = false;
+                    break;
+                }
+
+            }
+        }
 
         if (!contractValid)
         {
@@ -1052,11 +1082,15 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             _listing.SetChinryou(ListingNumericValue.ParseOptional(Chinryou, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, "賃料") ?? 0);
             _listing.SetManagementFee(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(ManagementFee));
             _listing.SetSecurityDeposit(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(SecurityDeposit));
+            _listing.SetGuaranteeDeposit(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(GuaranteeDeposit));
+            _listing.SetDepositDeduction(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(DepositDeduction));
             _listing.SetKeyMoney(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(KeyMoney));
             _listing.SetRenewalFee(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(RenewalFee));
             _listing.SetRecontractFee(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(RecontractFee));
             _listing.SetContractPeriodYears(ZumenSearch.Presentation.Utilities.Common.NormalizeNumericText(ContractPeriodYears));
             _listing.SetSecurityDepositUnitTypeLabel(SelectedSecurityDepositUnit.Key);
+            _listing.SetGuaranteeDepositUnitTypeLabel(SelectedGuaranteeDepositUnit.Key);
+            _listing.SetDepositDeductionUnitTypeLabel(SelectedDepositDeductionUnit.Key);
             _listing.SetKeyMoneyUnitTypeLabel(SelectedKeyMoneyUnit.Key);
             _listing.SetRenewalFeeUnitTypeLabel(SelectedRenewalFeeUnit.Key);
             _listing.SetRecontractFeeUnitTypeLabel(SelectedRecontractFeeUnit.Key);
@@ -1095,6 +1129,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             {
                 _listing.Pdfs.Add(item.Model.Clone());
             }
+
+            foreach (var charge in AdditionalCharges)
+            {
+                charge.ApplyChanges();
+            }
+            _listing.AdditionalCharges = AdditionalCharges.Select(charge => charge.Model).ToList();
 
             _listing.Lessors.Clear();
             foreach (var wrapper in LessorsWrapper)
@@ -1189,11 +1229,15 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             Chinryou = _listing.Chinryou == 0 ? string.Empty : _listing.Chinryou.ToString(CultureInfo.InvariantCulture);
             ManagementFee = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.ManagementFee);
             SecurityDeposit = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.SecurityDeposit);
+            GuaranteeDeposit = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.GuaranteeDeposit);
+            DepositDeduction = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.DepositDeduction);
             KeyMoney = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.KeyMoney);
             RenewalFee = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.RenewalFee);
             RecontractFee = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.RecontractFee);
             ContractPeriodYears = ZumenSearch.Presentation.Utilities.Common.FormatNumericText(_listing.ContractPeriodYears);
             SelectedSecurityDepositUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.SecurityDepositUnit) ?? SelectedSecurityDepositUnit;
+            SelectedGuaranteeDepositUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.GuaranteeDepositUnit) ?? SelectedGuaranteeDepositUnit;
+            SelectedDepositDeductionUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.DepositDeductionUnit) ?? SelectedDepositDeductionUnit;
             SelectedKeyMoneyUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.KeyMoneyUnit) ?? SelectedKeyMoneyUnit;
             SelectedRenewalFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.RenewalFeeUnit) ?? SelectedRenewalFeeUnit;
             SelectedRecontractFeeUnit = FeeUnitTypes.FirstOrDefault(x => x.Key == _listing.RecontractFeeUnit) ?? SelectedRecontractFeeUnit;
@@ -1201,6 +1245,11 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             GuarantorCompany = _listing.GuarantorCompany;
             HousingInsurance = _listing.HousingInsurance;
             OtherFees = _listing.OtherFees;
+            AdditionalCharges.Clear();
+            foreach (var charge in _listing.AdditionalCharges)
+            {
+                AdditionalCharges.Add(new ListingAdditionalChargeViewModel(charge, this));
+            }
             PetFriendly = _listing.PetFriendly;
             TwoPersonOccupancy = _listing.TwoPersonOccupancy;
             NoGuarantorNeeded = _listing.NoGuarantorNeeded;
@@ -1831,6 +1880,32 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     {
         return IsDirty && !IsBusy;
     }
+
+    #endregion
+
+    #region == Additional Charges ==
+
+    [RelayCommand]
+    public void AddAdditionalCharge()
+    {
+        if (!IsEditorEnabled) return;
+
+        var charge = new ListingAdditionalCharge(Guid.CreateVersion7().ToString("N"), string.Empty, null, ListingChargeFrequencyType.OneTime);
+        AdditionalCharges.Add(new ListingAdditionalChargeViewModel(charge, this));
+        IsDirty = true;
+    }
+
+    [RelayCommand]
+    public void RemoveAdditionalCharge(ListingAdditionalChargeViewModel charge)
+    {
+        if (!IsEditorEnabled) return;
+        if (charge is not null && AdditionalCharges.Remove(charge))
+        {
+            IsDirty = true;
+        }
+    }
+
+    public void MarkAdditionalChargesDirty() => IsDirty = true;
 
     #endregion
 

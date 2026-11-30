@@ -194,6 +194,30 @@ public sealed partial class Listing : ListingBase
         private set { field = value; IsModified = true; }
     }
 
+    public string GuaranteeDeposit
+    {
+        get => field ?? string.Empty;
+        private set { field = value; IsModified = true; }
+    }
+
+    public FeeUnitType GuaranteeDepositUnit
+    {
+        get;
+        private set { field = value; IsModified = true; }
+    }
+
+    public string DepositDeduction
+    {
+        get => field ?? string.Empty;
+        private set { field = value; IsModified = true; }
+    }
+
+    public FeeUnitType DepositDeductionUnit
+    {
+        get;
+        private set { field = value; IsModified = true; }
+    }
+
     public string KeyMoney
     {
         get => field ?? string.Empty;
@@ -347,6 +371,16 @@ public sealed partial class Listing : ListingBase
 
     // 部屋図面リスト
     public List<ListingPdf> Pdfs
+    {
+        get;
+        set
+        {
+            field = value;
+            IsModified = true;
+        }
+    } = [];
+
+    public List<ListingAdditionalCharge> AdditionalCharges
     {
         get;
         set
@@ -583,6 +617,8 @@ public sealed partial class Listing : ListingBase
 
     public void SetManagementFee(string value) { ManagementFee = value; }
     public void SetSecurityDeposit(string value) { SecurityDeposit = value; }
+    public void SetGuaranteeDeposit(string value) { GuaranteeDeposit = value; }
+    public void SetDepositDeduction(string value) { DepositDeduction = value; }
     public void SetKeyMoney(string value) { KeyMoney = value; }
     public void SetRenewalFee(string value) { RenewalFee = value; }
     public void SetRecontractFee(string value) { RecontractFee = value; }
@@ -634,6 +670,8 @@ public sealed partial class Listing : ListingBase
     public void SetApplianceRemarks(string value) { ApplianceRemarks = value; }
 
     public void SetSecurityDepositUnitTypeLabel(FeeUnitType value) { SecurityDepositUnit = value; }
+    public void SetGuaranteeDepositUnitTypeLabel(FeeUnitType value) { GuaranteeDepositUnit = value; }
+    public void SetDepositDeductionUnitTypeLabel(FeeUnitType value) { DepositDeductionUnit = value; }
     public void SetKeyMoneyUnitTypeLabel(FeeUnitType value) { KeyMoneyUnit = value; }
     public void SetRenewalFeeUnitTypeLabel(FeeUnitType value) { RenewalFeeUnit = value; }
     public void SetRecontractFeeUnitTypeLabel(FeeUnitType value) { RecontractFeeUnit = value; }
@@ -650,6 +688,14 @@ public sealed partial class Listing : ListingBase
             SecurityDepositUnit = result;
         }
     }
+
+    public void SetGuaranteeDepositUnitTypeLabelFromString(string value) => GuaranteeDepositUnit = ParseFeeUnit(value);
+    public void SetDepositDeductionUnitTypeLabelFromString(string value) => DepositDeductionUnit = ParseFeeUnit(value);
+
+    private static FeeUnitType ParseFeeUnit(string value) =>
+        string.IsNullOrEmpty(value) ? FeeUnitType.Months :
+        Enum.TryParse<FeeUnitType>(value, out var result) && Enum.IsDefined(result) ? result :
+        throw new FormatException($"Invalid fee unit: {value}");
 
     public void SetKeyMoneyUnitTypeLabelFromString(string value)
     {

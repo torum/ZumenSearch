@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rent Commercials — draft specification</title>
+  <title>Rent Commercials — schema specification</title>
   <style>
     :root { color-scheme: light dark; --background: #ffffff; --text: #20252b; --link: #0053a6; --border: #b9c2ca; --heading-background: #eaf0f5; --notice-background: #fff6e5; --notice-border: #a86500; }
     body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 90rem; margin: 0 auto; padding: 1.5rem; color: var(--text); background: var(--background); }
@@ -23,9 +23,9 @@
 </head>
 <body>
   <nav aria-label="Index"><a href="index.html">Back to index</a></nav>
-  <h1>Rent Commercials: draft specification</h1>
-  <p class="notice"><strong>Draft — rewrite in progress, not an approved schema.</strong> The field inventory originates from the pre-rewrite implementation snapshot of 2026-11-22. Persistence notes have been updated where the implementation has changed; the complete rewrite and verification are still pending.</p>
-  <p>Japanese labels come from the current editors; descriptions are in English. A schema column alone does not establish that an input is saved or reloaded. Shared <a href="common-property-spec.html">property fields</a> and <a href="common-person-spec.html">person fields</a> are documented separately.</p>
+  <h1>Rent Commercials: schema specification</h1>
+  <p class="notice"><strong>Implementation scope:</strong> this specification describes the fresh database schema and current editor/search behavior. Existing database files are not migrated; delete the database and local cache before using a newly created schema.</p>
+  <p>Japanese labels come from the current editors; descriptions are in English. Shared <a href="common-property-spec.html">property fields</a> and <a href="common-person-spec.html">person fields</a> are documented separately.</p>
   <nav aria-label="Contents"><ul><li><a href="#property">Property</a></li><li><a href="#listing">Listing</a></li><li><a href="#linked">Contacts and media</a></li><li><a href="#schema">Schema and persistence notes</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
   <h2 id="property">Property fields</h2>
@@ -38,7 +38,9 @@
     <tr><td>地上階数（階）</td><td>Above-ground floors.</td><td><code>rent_commercials.floor_count_above_ground</code></td></tr>
     <tr><td>地下階数（階）</td><td>Basement floors.</td><td><code>rent_commercials.floor_count_basement</code></td></tr>
     <tr><td>延床面積（㎡）</td><td>Total floor area, stored as invariant decimal text to preserve precision.</td><td><code>rent_commercials.total_floor_area</code> (TEXT NOT NULL DEFAULT '0')</td></tr>
-    <tr><td>築年月</td><td>Year and month built; use 築年月をクリア to unset it. Unknown is stored as empty text, distinct from an actual 1900 date. An age limit compares calendar months divided by 12, inclusively; unknown dates are excluded, and future months match nonnegative limits. A blank limit includes unknown dates. Existing databases require deletion; no migration is provided.</td><td><code>rent_commercials.built_year_month</code></td></tr>
+    <tr><td>築年月</td><td>Year and month built; use 築年月をクリア to unset it. Unknown is stored as empty text, distinct from an actual 1900 date. An age limit compares calendar months divided by 12, inclusively; unknown dates are excluded, and future months match nonnegative limits. A blank limit includes unknown dates.</td><td><code>rent_commercials.built_year_month</code></td></tr>
+    <tr><td>耐震基準</td><td>Unspecified, pre-1981 standard, or post-1981 standard.</td><td><code>rent_commercials.seismic_standard</code></td></tr>
+    <tr><td>改修年月 / 改修履歴・詳細</td><td>Optional refurbishment year/month and free-text description.</td><td><code>rent_commercials.refurbished_year_month</code>, <code>rent_commercials.refurbishment_details</code></td></tr>
     <tr><td>備考</td><td>Property remarks.</td><td><code>rent_commercials.remarks</code></td></tr>
   </tbody></table></div>
   <h3>Building management</h3>
@@ -119,14 +121,15 @@
     <tr><td>保証金</td><td>Guarantee deposit and unit.</td><td><code>rent_commercial_units.guarantee_deposit</code>, <code>rent_commercial_units.guarantee_deposit_unit</code></td></tr>
     <tr><td>礼金</td><td>Key money and unit.</td><td><code>rent_commercial_units.reikin</code>, <code>rent_commercial_units.reikin_unit</code></td></tr>
     <tr><td>権利金</td><td>Rights money and unit.</td><td><code>rent_commercial_units.rights_money</code>, <code>rent_commercial_units.rights_money_unit</code></td></tr>
-    <tr><td>敷引・償却金</td><td>Deposit deduction and unit.</td><td><code>rent_commercial_units.deposit_deduction</code>, <code>rent_commercial_units.deposit_deduction_unit</code></td></tr>
+    <tr><td>敷引・償却</td><td>Deposit deduction/depreciation amount and unit.</td><td><code>rent_commercial_units.deposit_deduction</code>, <code>rent_commercial_units.deposit_deduction_unit</code></td></tr>
     <tr><td>契約種別</td><td>Contract type.</td><td><code>rent_commercial_units.contract_type</code></td></tr>
     <tr><td>契約期間（年）</td><td>Contract duration.</td><td><code>rent_commercial_units.contract_period_years</code></td></tr>
     <tr><td>更新料</td><td>Renewal fee and unit.</td><td><code>rent_commercial_units.renewal_fee</code>, <code>rent_commercial_units.renewal_fee_unit</code></td></tr>
     <tr><td>再契約手数料</td><td>Recontract fee and unit.</td><td><code>rent_commercial_units.recontract_fee</code>, <code>rent_commercial_units.recontract_fee_unit</code></td></tr>
     <tr><td>保証会社</td><td>Guarantor company.</td><td><code>rent_commercial_units.guarantor_company</code></td></tr>
     <tr><td>保険</td><td>Insurance.</td><td><code>rent_commercial_units.insurance</code></td></tr>
-    <tr><td>その他費用</td><td>Other fees.</td><td><code>rent_commercial_units.other_fees</code></td></tr>
+    <tr><td>その他（費用）</td><td>Free-text other fees, retained alongside structured items.</td><td><code>rent_commercial_units.other_fees</code></td></tr>
+    <tr><td>項目別費用</td><td>Repeatable charge name, optional whole-yen amount, cadence (one-time, monthly, yearly, or at contract signing and renewal), and display order. Rows are deleted with their listing.</td><td><code>rent_commercial_listing_additional_charges</code> (child rows keyed by <code>property_id</code> and <code>listing_id</code>)</td></tr>
     <tr><td>その他条件</td><td>Other contract conditions.</td><td><code>rent_commercial_units.contract_conditions</code></td></tr>
     <tr><td>契約備考</td><td>Contract remarks.</td><td><code>rent_commercial_units.contract_remarks</code></td></tr>
   </tbody></table></div>
@@ -150,11 +153,19 @@
     <tr><td>換気設備</td><td>Ventilation.</td><td><code>rent_commercial_units.ventilation</code></td></tr>
     <tr><td>インターネット</td><td>Unit internet.</td><td><code>rent_commercial_units.unit_internet</code></td></tr>
     <tr><td>設備詳細</td><td>Equipment details.</td><td><code>rent_commercial_units.equipment_details</code></td></tr>
+    <tr><td>空調方式</td><td>Unspecified, individual, or central air conditioning; the existing availability flag remains separate.</td><td><code>rent_commercial_units.air_conditioning_type</code></td></tr>
     <tr><td>区画の状態</td><td>Unit condition.</td><td><code>rent_commercial_units.unit_condition</code></td></tr>
-    <tr><td>造作譲渡</td><td>Fixture transfer.</td><td><code>rent_commercial_units.fixture_transfer</code></td></tr>
+    <tr><td>造作譲渡</td><td>Unconfirmed, negotiable, or unavailable.</td><td><code>rent_commercial_units.fixture_transfer</code></td></tr>
+    <tr><td>造作譲渡価格 / 引継ぎ設備</td><td>Optional whole-yen price and free-text details.</td><td><code>rent_commercial_units.fixture_transfer_price_yen</code>, <code>rent_commercial_units.fixture_transfer_details</code></td></tr>
     <tr><td>営業時間の制限</td><td>Business-hour restrictions.</td><td><code>rent_commercial_units.business_hours</code></td></tr>
+    <tr><td>路面店 / 角区画</td><td>Storefront frontage and corner-space flags.</td><td><code>rent_commercial_units.is_street_front</code>, <code>rent_commercial_units.is_corner_space</code></td></tr>
+    <tr><td>24時間利用可</td><td>Unit allows 24-hour access.</td><td><code>rent_commercial_units.has_24_hour_access</code></td></tr>
+    <tr><td>男女別トイレ / 温水洗浄便座</td><td>Office restroom features.</td><td><code>rent_commercial_units.has_separate_restrooms</code>, <code>rent_commercial_units.has_washlet</code></td></tr>
+    <tr><td>1フロア1テナント</td><td>Single-tenant floor.</td><td><code>rent_commercial_units.is_single_tenant_floor</code></td></tr>
+    <tr><td>区画駐車場</td><td>Unspecified, onsite, nearby, or unavailable; optional monthly whole-yen fee and vehicle restrictions.</td><td><code>rent_commercial_units.parking_arrangement</code>, <code>rent_commercial_units.parking_monthly_fee_yen</code>, <code>rent_commercial_units.parking_vehicle_restrictions</code></td></tr>
     <tr><td>利用条件</td><td>Use conditions.</td><td><code>rent_commercial_units.other_conditions</code></td></tr>
     <tr><td>重飲食</td><td>Heavy food service permitted.</td><td><code>rent_commercial_units.permits_heavy_food</code></td></tr>
+    <tr><td>業種詳細</td><td>Structured permission flags for izakaya, Japanese restaurant/sushi, yakitori, yakiniku, Chinese restaurant, ramen, cafe, bar, takeout, beauty salon, clinic, and school.</td><td><code>rent_commercial_units.permits_izakaya</code>, <code>permits_japanese_restaurant</code>, <code>permits_yakitori</code>, <code>permits_yakiniku</code>, <code>permits_chinese_restaurant</code>, <code>permits_ramen</code>, <code>permits_cafe</code>, <code>permits_bar</code>, <code>permits_takeout</code>, <code>permits_beauty_salon</code>, <code>permits_clinic</code>, <code>permits_school</code></td></tr>
     <tr><td>軽飲食</td><td>Light food service permitted.</td><td><code>rent_commercial_units.permits_light_food</code></td></tr>
     <tr><td>小売</td><td>Retail permitted.</td><td><code>rent_commercial_units.permits_retail</code></td></tr>
     <tr><td>サービス</td><td>Service business permitted.</td><td><code>rent_commercial_units.permits_services</code></td></tr>
@@ -182,14 +193,15 @@
   <ul>
     <li><strong>Property identifiers:</strong> the commercial property editor accepts 不動産番号 and 特定コード; commercial persistence reads and writes <code>properties.fudousan_id</code>, <code>properties.fudousan_id_additional_code</code>, and <code>properties.location_postal_code</code>.</li>
     <li><strong>Listing identifier:</strong> the listing editor reads and writes its specific code in <code>rent_commercial_units.fudousan_id_additional_code</code>. The inherited property identifier is a separate value from <code>properties.fudousan_id</code>.</li>
-    <li><strong>Schema-only parking:</strong> <code>rent_commercial_units.parking_available</code> has no listing editor input and is omitted from the listing upsert and active editor load.</li>
     <li>Property <code>rent_commercials.property_id</code> links to the shared property row; <code>rent_commercials.created_at</code> and <code>rent_commercials.updated_at</code> are timestamps. Listing <code>rent_commercial_units.listing_id</code>, <code>rent_commercial_units.property_id</code>, <code>rent_commercial_units.is_property_unit_ownership</code>, <code>rent_commercial_units.created_at</code> and <code>rent_commercial_units.updated_at</code> are identifiers, parent context or timestamps, not separate listing inputs.</li>
+    <li>Building parking is stored separately from unit-level <code>parking_arrangement</code>; the search filters expose both values independently in the parking section.</li>
+    <li>The search page keeps basic text fields visible and groups detailed filters into rent/costs, transportation, building conditions, use/area, permitted businesses, storefront/office facilities, parking, availability, and transaction/commissions. Regrouping does not change filter semantics.</li>
     <li>Listing rent and contract amounts (<code>chinryou</code>, <code>kyoueki_fee</code>, <code>shikikin</code>, <code>guarantee_deposit</code>, <code>reikin</code>, <code>rights_money</code>, <code>deposit_deduction</code>, <code>renewal_fee</code>, and <code>recontract_fee</code>) are nullable: blank is stored as NULL and zero is stored explicitly. Numeric rent and management-fee filters exclude unspecified amounts; no-deposit and no-key-money filters match zero, not NULL.</li>
     <li>SQLite storage types are not uniform: listing <code>chinryou</code> is NUMERIC while the other amounts above are TEXT; nullable columns and default values should be reviewed in the schema rather than inferred from the UI.</li>
     <li>The parking-free explanatory text on the property facilities page is display-only, not a separate stored input. Property- and unit-ownership modes can affect which details are saved; inspect the current save path when reconstructing that behavior.</li>
   </ul>
 
   <h2 id="sources">Sources</h2>
-  <ul><li><code>Src\Presentation\Features\Rent\Commercials\Views</code> and <code>Views\Listing</code>: property and listing editors; corresponding view models and domain entities.</li><li><code>Src\Infrastructure\DataAccess\DataAccessService.cs</code>: fresh schema and commercial save/load operations.</li></ul>
+  <ul><li><code>Src\Presentation\Features\Rent\Commercials\Views</code> and <code>Views\Listing</code>: property and listing editors; corresponding view models and domain entities.</li><li><code>Src\Infrastructure\DataAccess\DataAccessService.Initialization.cs</code>, <code>DataAccessService.RentCommercial.cs</code>, and <code>DataAccessService.RentCommercialListing.cs</code>: fresh schema and commercial save/load/search operations.</li></ul>
 </body>
 </html>

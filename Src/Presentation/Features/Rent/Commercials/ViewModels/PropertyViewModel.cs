@@ -341,6 +341,9 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
         }
     }
 
+    public IReadOnlyList<SeismicStandardTypeLabel> SeismicStandardOptions { get; } = SeismicStandardTypeLabel.GetAll();
+    public SeismicStandardTypeLabel SelectedSeismicStandard { get => field ?? SeismicStandardOptions.First(item => item.Key == SeismicStandardType.Unspecified); set { if (SetProperty(ref field, value)) IsDirty = true; } }
+
     // 地上階
     public string FloorCountAboveGround
     {
@@ -407,6 +410,9 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             return s;
         }
     }
+
+    public DateTimeOffset? RefurbishedYearAndMonth { get; set { if (SetProperty(ref field, value)) IsDirty = true; } }
+    public string RefurbishmentDetails { get => field ?? string.Empty; set { if (SetProperty(ref field, value)) IsDirty = true; } } = string.Empty;
 
     // 不動産番号 (13桁)
     public string FudousanId
@@ -1860,11 +1866,14 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             IsUnitLevelOwnership = _property.IsUnitOwnership;
             var structureKey = StructureTypes.FirstOrDefault(k => k.Key == _property.PropertyStructure);
             SelectedStructureType = structureKey is null ? new(StructureType.Unspecified) : structureKey;
+            SelectedSeismicStandard = SeismicStandardOptions.FirstOrDefault(item => item.Key == _property.SeismicStandard) ?? SeismicStandardOptions[0];
 
             FloorCountAboveGround = _property.FloorCountAboveGround == 0 ? string.Empty : _property.FloorCountAboveGround.ToString(CultureInfo.InvariantCulture);
             FloorCountBasement = _property.FloorCountBasement == 0 ? string.Empty : _property.FloorCountBasement.ToString(CultureInfo.InvariantCulture);
             TotalFloorArea = _property.TotalFloorArea == 0 ? string.Empty : _property.TotalFloorArea.ToString(CultureInfo.CurrentCulture);
             BuiltYearAndMonth = _property.BuiltYearAndMonth;
+            RefurbishedYearAndMonth = _property.RefurbishedYearAndMonth;
+            RefurbishmentDetails = _property.RefurbishmentDetails;
             FudousanId = _property.FudousanId;
             FudousanIdAdditionalCode = _property.FudousanIdAdditionalCode;
             Remarks = _property.Remarks;
@@ -2403,6 +2412,9 @@ public sealed partial class PropertyViewModel : ObservableRecipient,
             _property.SetFloorCountBasementFromString(ZumenSearch.Presentation.Utilities.Common.NormalizeFullWidthCharacters(FloorCountBasement));
             _property.SetTotalFloorArea(ParseDecimal(TotalFloorArea));
             _property.SetBuiltYearAndMonth(BuiltYearAndMonth);
+            _property.SetSeismicStandard(SelectedSeismicStandard.Key);
+            _property.SetRefurbishedYearAndMonth(RefurbishedYearAndMonth);
+            _property.SetRefurbishmentDetails(RefurbishmentDetails);
 
             // Don't strip non numeric chars. Should be validated and stripped in the UI and domain layer, not here.
             _property.SetFudousanId(FudousanId);

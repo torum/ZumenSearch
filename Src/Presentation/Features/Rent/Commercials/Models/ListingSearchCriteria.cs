@@ -53,6 +53,26 @@ public sealed class ListingSearchCriteria
     public bool PermitsServices { get; set; }
     public bool PermitsOffice { get; set; }
     public bool PermitsOther { get; set; }
+    public bool PermitsIzakaya { get; set; }
+    public bool PermitsJapaneseRestaurant { get; set; }
+    public bool PermitsYakitori { get; set; }
+    public bool PermitsYakiniku { get; set; }
+    public bool PermitsChineseRestaurant { get; set; }
+    public bool PermitsRamen { get; set; }
+    public bool PermitsCafe { get; set; }
+    public bool PermitsBar { get; set; }
+    public bool PermitsTakeout { get; set; }
+    public bool PermitsBeautySalon { get; set; }
+    public bool PermitsClinic { get; set; }
+    public bool PermitsSchool { get; set; }
+    public bool IsStreetFront { get; set; }
+    public bool IsCornerSpace { get; set; }
+    public bool HasFixtureTransfer { get; set; }
+    public bool Has24HourAccess { get; set; }
+    public bool HasSeparateRestrooms { get; set; }
+    public bool HasWashlet { get; set; }
+    public bool IsSingleTenantFloor { get; set; }
+    public bool HasUnitParking { get; set; }
 
     public ListingSearchCriteria Clone()
     {
@@ -106,7 +126,27 @@ public sealed class ListingSearchCriteria
         PermitsRetail = PermitsRetail,
         PermitsServices = PermitsServices,
         PermitsOffice = PermitsOffice,
-        PermitsOther = PermitsOther
+        PermitsOther = PermitsOther,
+        PermitsIzakaya = PermitsIzakaya,
+        PermitsJapaneseRestaurant = PermitsJapaneseRestaurant,
+        PermitsYakitori = PermitsYakitori,
+        PermitsYakiniku = PermitsYakiniku,
+        PermitsChineseRestaurant = PermitsChineseRestaurant,
+        PermitsRamen = PermitsRamen,
+        PermitsCafe = PermitsCafe,
+        PermitsBar = PermitsBar,
+        PermitsTakeout = PermitsTakeout,
+        PermitsBeautySalon = PermitsBeautySalon,
+        PermitsClinic = PermitsClinic,
+        PermitsSchool = PermitsSchool,
+        IsStreetFront = IsStreetFront,
+        IsCornerSpace = IsCornerSpace,
+        HasFixtureTransfer = HasFixtureTransfer,
+        Has24HourAccess = Has24HourAccess,
+        HasSeparateRestrooms = HasSeparateRestrooms,
+        HasWashlet = HasWashlet,
+        IsSingleTenantFloor = IsSingleTenantFloor,
+        HasUnitParking = HasUnitParking
     };
 
     private static decimal? ParseCommission(string text, ListingCommissionUnitTypeLabel? unit, string label)

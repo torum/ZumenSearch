@@ -6,6 +6,7 @@ using ZumenSearch.Application.Contracts;
 using ZumenSearch.Application.SearchResults;
 using ZumenSearch.Application.Services.Rent.Commercials;
 using ZumenSearch.Domain.Entities.Person;
+using ZumenSearch.Domain.Entities.Rent;
 using ZumenSearch.Domain.Entities.Rent.Commercials;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Domain.Enums.Rent.Commercials;
@@ -130,6 +131,59 @@ public sealed class RentCommercialWorkflowTests
         Assert.IsFalse(pdf.IsModified);
         Assert.AreEqual(1L, db.Count("SELECT COUNT(*) FROM rent_commercial_pictures WHERE picture_id = @id", picture.Id));
         Assert.AreEqual(1L, db.Count("SELECT COUNT(*) FROM rent_commercial_pdfs WHERE pdf_id = @id", pdf.Id));
+    }
+
+    [TestMethod]
+    public void ListingCharges_RoundTripUpdateDuplicateAndDelete()
+    {
+        using var db = new TestDatabase();
+        var property = NewProperty("charges-property", "Commercial building");
+        Assert.IsFalse(db.Properties.Upsert(property).IsError);
+        var listing = NewListing(property, "charges-listing", "Unit A");
+        listing.SetGuaranteeDeposit(2.5m);
+        listing.SetGuaranteeDepositUnitTypeLabel(ListingFeeUnitType.Months);
+        listing.SetDepositDeduction(50000m);
+        listing.SetDepositDeductionUnitTypeLabel(ListingFeeUnitType.Yen);
+        listing.SetOtherFees("Other fee details");
+        listing.AdditionalCharges.Add(new ListingAdditionalCharge("charge-one", "鍵交換費用", 27500, ListingChargeFrequencyType.OneTime));
+        listing.AdditionalCharges.Add(new ListingAdditionalCharge("charge-two", "24時間駆けつけサービス", 550, ListingChargeFrequencyType.Monthly));
+        listing.AdditionalCharges.Add(new ListingAdditionalCharge("charge-three", "保険料", null, ListingChargeFrequencyType.Yearly));
+        listing.AdditionalCharges.Add(new ListingAdditionalCharge("charge-four", "保証料", 0, ListingChargeFrequencyType.ContractAndRenewal));
+        var saved = db.Listings.Upsert(property.Id, listing);
+        Assert.IsFalse(saved.IsError, saved.Error.FullDump);
+
+        var result = db.Listings.SelectById(property.Id, listing.Id);
+        Assert.IsFalse(result.IsError);
+        Assert.IsNotNull(result.Listing);
+        Assert.AreEqual(2.5m, result.Listing.GuaranteeDeposit);
+        Assert.AreEqual(ListingFeeUnitType.Months, result.Listing.GuaranteeDepositUnit);
+        Assert.AreEqual(50000m, result.Listing.DepositDeduction);
+        Assert.AreEqual(ListingFeeUnitType.Yen, result.Listing.DepositDeductionUnit);
+        Assert.AreEqual("Other fee details", result.Listing.OtherFees);
+        CollectionAssert.AreEqual(new[] { ListingChargeFrequencyType.OneTime, ListingChargeFrequencyType.Monthly, ListingChargeFrequencyType.Yearly, ListingChargeFrequencyType.ContractAndRenewal }, result.Listing.AdditionalCharges.Select(charge => charge.Frequency).ToArray());
+        CollectionAssert.AreEqual(new long?[] { 27500, 550, null, 0 }, result.Listing.AdditionalCharges.Select(charge => charge.AmountYen).ToArray());
+
+        var duplicate = db.Listings.SelectById(property.Id, listing.Id, true);
+        Assert.IsFalse(duplicate.IsError);
+        Assert.IsNotNull(duplicate.Listing);
+        Assert.AreEqual(4, duplicate.Listing.AdditionalCharges.Count);
+        Assert.AreNotEqual(listing.AdditionalCharges[0].Id, duplicate.Listing.AdditionalCharges[0].Id);
+        Assert.IsFalse(db.Listings.Upsert(property.Id, duplicate.Listing).IsError);
+        Assert.AreEqual(4L, db.Count("SELECT COUNT(*) FROM rent_commercial_listing_additional_charges WHERE listing_id = @id", duplicate.Listing.Id));
+
+        result.Listing.AdditionalCharges.RemoveAt(0);
+        result.Listing.AdditionalCharges[0].SetAmountYen(750);
+        Assert.IsFalse(db.Listings.Upsert(property.Id, result.Listing).IsError);
+        var updated = db.Listings.SelectById(property.Id, listing.Id);
+        Assert.IsFalse(updated.IsError);
+        Assert.IsNotNull(updated.Listing);
+        Assert.AreEqual(3, updated.Listing.AdditionalCharges.Count);
+        Assert.AreEqual("24時間駆けつけサービス", updated.Listing.AdditionalCharges[0].Name);
+        Assert.AreEqual(750L, updated.Listing.AdditionalCharges[0].AmountYen);
+        Assert.AreEqual(0L, db.Count("SELECT COUNT(*) FROM pragma_table_info('rent_commercial_listing_additional_charges') WHERE name = @id", "frequency_note"));
+        Assert.IsFalse(db.Listings.Delete(listing.Id).IsError);
+        Assert.AreEqual(0L, db.Count("SELECT COUNT(*) FROM rent_commercial_listing_additional_charges WHERE listing_id = @id", listing.Id));
+        Assert.AreEqual(4L, db.Count("SELECT COUNT(*) FROM rent_commercial_listing_additional_charges WHERE listing_id = @id", duplicate.Listing.Id));
     }
 
     [TestMethod]
@@ -557,6 +611,26 @@ public sealed class RentCommercialWorkflowTests
             listing.SetUseTypeLabel(property == matching ? ListingUseType.Retail : ListingUseType.Office);
             listing.SetCurrentStatusTypeLabel(property == matching ? ListingAvailabilityStatusType.Vacant : ListingAvailabilityStatusType.ScheduledVacating);
             listing.SetPermitsHeavyFoodService(property == matching);
+            listing.SetPermitsIzakaya(property == matching);
+            listing.SetPermitsJapaneseRestaurant(property == matching);
+            listing.SetPermitsYakitori(property == matching);
+            listing.SetPermitsYakiniku(property == matching);
+            listing.SetPermitsChineseRestaurant(property == matching);
+            listing.SetPermitsRamen(property == matching);
+            listing.SetPermitsCafe(property == matching);
+            listing.SetPermitsBar(property == matching);
+            listing.SetPermitsTakeout(property == matching);
+            listing.SetPermitsBeautySalon(property == matching);
+            listing.SetPermitsClinic(property == matching);
+            listing.SetPermitsSchool(property == matching);
+            listing.SetIsStreetFront(property == matching);
+            listing.SetIsCornerSpace(property == matching);
+            listing.SetFixtureTransferTypeLabel(property == matching ? ListingFixtureTransferType.Negotiable : ListingFixtureTransferType.Unavailable);
+            listing.SetHas24HourAccess(property == matching);
+            listing.SetHasSeparateRestrooms(property == matching);
+            listing.SetHasWashlet(property == matching);
+            listing.SetIsSingleTenantFloor(property == matching);
+            listing.SetParkingArrangement(property == matching ? ListingParkingArrangementType.Nearby : ListingParkingArrangementType.Unavailable);
             listing.SetFloorArea(property == matching ? "50" : "100");
             var listingSave = db.Listings.Upsert(property.Id, listing);
             Assert.IsFalse(listingSave.IsError, listingSave.Error.FullDump);
@@ -570,6 +644,26 @@ public sealed class RentCommercialWorkflowTests
             new() { CurrentStatus = ListingAvailabilityStatusType.Vacant },
             new() { HasParking = true },
             new() { PermitsHeavyFoodService = true },
+            new() { PermitsIzakaya = true },
+            new() { PermitsJapaneseRestaurant = true },
+            new() { PermitsYakitori = true },
+            new() { PermitsYakiniku = true },
+            new() { PermitsChineseRestaurant = true },
+            new() { PermitsRamen = true },
+            new() { PermitsCafe = true },
+            new() { PermitsBar = true },
+            new() { PermitsTakeout = true },
+            new() { PermitsBeautySalon = true },
+            new() { PermitsClinic = true },
+            new() { PermitsSchool = true },
+            new() { IsStreetFront = true },
+            new() { IsCornerSpace = true },
+            new() { HasFixtureTransfer = true },
+            new() { Has24HourAccess = true },
+            new() { HasSeparateRestrooms = true },
+            new() { HasWashlet = true },
+            new() { IsSingleTenantFloor = true },
+            new() { HasUnitParking = true },
             new() { MinimumFloorArea = 50, MaximumFloorArea = 50 }
         ];
         foreach (var criteria in filters)
@@ -579,6 +673,84 @@ public sealed class RentCommercialWorkflowTests
             Assert.AreEqual(1, result.ListingSearchResult.Count);
             Assert.AreEqual("matching-listing", result.ListingSearchResult.Single().Id);
         }
+    }
+
+    [TestMethod]
+    public void CommercialSchema_AdditionalPropertyAndListingFieldsRoundTrip()
+    {
+        using var db = new TestDatabase();
+        var property = NewProperty("commercial-fields", "Commercial building");
+        property.SetSeismicStandard(SeismicStandardType.Post1981);
+        property.SetRefurbishedYearAndMonth(new DateTimeOffset(2020, 5, 1, 0, 0, 0, TimeSpan.Zero));
+        property.SetRefurbishmentDetails("Exterior renovated");
+        var propertySave = db.Properties.Upsert(property);
+        Assert.IsFalse(propertySave.IsError, propertySave.Error.FullDump);
+
+        var listing = NewListing(property, "commercial-fields-listing", "Unit A");
+        listing.SetPermitsIzakaya(true);
+        listing.SetPermitsJapaneseRestaurant(true);
+        listing.SetPermitsYakitori(true);
+        listing.SetPermitsYakiniku(true);
+        listing.SetPermitsChineseRestaurant(true);
+        listing.SetPermitsRamen(true);
+        listing.SetPermitsCafe(true);
+        listing.SetPermitsBar(true);
+        listing.SetPermitsTakeout(true);
+        listing.SetPermitsBeautySalon(true);
+        listing.SetPermitsClinic(true);
+        listing.SetPermitsSchool(true);
+        listing.SetIsStreetFront(true);
+        listing.SetIsCornerSpace(true);
+        listing.SetFixtureTransferTypeLabel(ListingFixtureTransferType.Negotiable);
+        listing.SetFixtureTransferPriceYen(125000);
+        listing.SetFixtureTransferDetails("Kitchen fixtures included");
+        listing.SetAirConditioningType(ListingAirConditioningType.Central);
+        listing.SetHas24HourAccess(true);
+        listing.SetHasSeparateRestrooms(true);
+        listing.SetHasWashlet(true);
+        listing.SetIsSingleTenantFloor(true);
+        listing.SetParkingArrangement(ListingParkingArrangementType.Onsite);
+        listing.SetParkingMonthlyFeeYen(18000);
+        listing.SetParkingVehicleRestrictions("Height under 1.8 m");
+        var listingSave = db.Listings.Upsert(property.Id, listing);
+        Assert.IsFalse(listingSave.IsError, listingSave.Error.FullDump);
+
+        var loadedProperty = db.Properties.SelectById(property.Id);
+        Assert.IsFalse(loadedProperty.IsError, loadedProperty.Error.FullDump);
+        Assert.IsNotNull(loadedProperty.Property);
+        Assert.AreEqual(SeismicStandardType.Post1981, loadedProperty.Property.SeismicStandard);
+        Assert.AreEqual(2020, loadedProperty.Property.RefurbishedYearAndMonth?.Year);
+        Assert.AreEqual(5, loadedProperty.Property.RefurbishedYearAndMonth?.Month);
+        Assert.AreEqual("Exterior renovated", loadedProperty.Property.RefurbishmentDetails);
+
+        var loadedListing = db.Listings.SelectById(property.Id, listing.Id);
+        Assert.IsFalse(loadedListing.IsError, loadedListing.Error.FullDump);
+        Assert.IsNotNull(loadedListing.Listing);
+        Assert.IsTrue(loadedListing.Listing.PermitsIzakaya);
+        Assert.IsTrue(loadedListing.Listing.PermitsJapaneseRestaurant);
+        Assert.IsTrue(loadedListing.Listing.PermitsYakitori);
+        Assert.IsTrue(loadedListing.Listing.PermitsYakiniku);
+        Assert.IsTrue(loadedListing.Listing.PermitsChineseRestaurant);
+        Assert.IsTrue(loadedListing.Listing.PermitsRamen);
+        Assert.IsTrue(loadedListing.Listing.PermitsCafe);
+        Assert.IsTrue(loadedListing.Listing.PermitsBar);
+        Assert.IsTrue(loadedListing.Listing.PermitsTakeout);
+        Assert.IsTrue(loadedListing.Listing.PermitsBeautySalon);
+        Assert.IsTrue(loadedListing.Listing.PermitsClinic);
+        Assert.IsTrue(loadedListing.Listing.PermitsSchool);
+        Assert.IsTrue(loadedListing.Listing.IsStreetFront);
+        Assert.IsTrue(loadedListing.Listing.IsCornerSpace);
+        Assert.AreEqual(ListingFixtureTransferType.Negotiable, loadedListing.Listing.FixtureTransfer);
+        Assert.AreEqual(125000L, loadedListing.Listing.FixtureTransferPriceYen);
+        Assert.AreEqual("Kitchen fixtures included", loadedListing.Listing.FixtureTransferDetails);
+        Assert.AreEqual(ListingAirConditioningType.Central, loadedListing.Listing.AirConditioningType);
+        Assert.IsTrue(loadedListing.Listing.Has24HourAccess);
+        Assert.IsTrue(loadedListing.Listing.HasSeparateRestrooms);
+        Assert.IsTrue(loadedListing.Listing.HasWashlet);
+        Assert.IsTrue(loadedListing.Listing.IsSingleTenantFloor);
+        Assert.AreEqual(ListingParkingArrangementType.Onsite, loadedListing.Listing.ParkingArrangement);
+        Assert.AreEqual(18000L, loadedListing.Listing.ParkingMonthlyFeeYen);
+        Assert.AreEqual("Height under 1.8 m", loadedListing.Listing.ParkingVehicleRestrictions);
     }
 
     [TestMethod]
@@ -686,6 +858,7 @@ public sealed class RentCommercialWorkflowTests
         listing.Brokers.Add(broker);
         listing.Pictures.Add(new ListingPicture("picture", "picture.jpg", EntityStatus.New) { PictureType = ListingPictureType.Interior, IsMain = true });
         listing.Pdfs.Add(new ListingPdf("pdf", "document.pdf", "thumbnail.jpg", EntityStatus.New) { PdfType = ListingPdfType.Architectural, IsMain = true });
+        listing.AdditionalCharges.Add(new ListingAdditionalCharge("queued-charge", "保証料", 10000, ListingChargeFrequencyType.ContractAndRenewal));
         property.ListingsToBeSaved.Add(listing);
 
         var save = db.Properties.Upsert(property);
@@ -708,6 +881,9 @@ public sealed class RentCommercialWorkflowTests
         Assert.AreEqual(ListingPictureType.Interior, loaded.Listing.Pictures.Single().PictureType);
         Assert.AreEqual("document.pdf", loaded.Listing.Pdfs.Single().PdfFilename);
         Assert.AreEqual(ListingPdfType.Architectural, loaded.Listing.Pdfs.Single().PdfType);
+        Assert.AreEqual("保証料", loaded.Listing.AdditionalCharges.Single().Name);
+        Assert.AreEqual(10000L, loaded.Listing.AdditionalCharges.Single().AmountYen);
+        Assert.AreEqual(ListingChargeFrequencyType.ContractAndRenewal, loaded.Listing.AdditionalCharges.Single().Frequency);
     }
 
     [TestMethod]
@@ -2337,6 +2513,46 @@ public sealed class RentCommercialWorkflowTests
             if (Directory.Exists(listingDirectory)) Directory.Delete(listingDirectory);
             if (Directory.Exists(propertyDirectory)) Directory.Delete(propertyDirectory);
         }
+    }
+
+    [TestMethod]
+    public async Task ListingEditor_ValidatesAndSavesItemizedCharges()
+    {
+        using var db = new TestDatabase();
+        var propertyId = $"charges-editor-{Guid.NewGuid():N}";
+        var property = NewProperty(propertyId, "Commercial building");
+        Assert.IsFalse(db.Properties.Upsert(property).IsError);
+        var listing = NewListing(property, "listing", "Unit A");
+        using var editor = new ListingViewModel(listing, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db.Listings), null!);
+        editor.AddAdditionalCharge();
+        var charge = editor.AdditionalCharges.Single();
+        await editor.Save();
+        Assert.IsTrue(editor.IsDirty);
+        StringAssert.Contains(editor.InfoBarErrorMessage, "項目別費用の名称");
+        Assert.AreEqual(0L, db.Count("SELECT COUNT(*) FROM rent_commercial_listing_additional_charges WHERE listing_id = @id", listing.Id));
+
+        charge.Name = "保証料";
+        charge.AmountYen = "1.5";
+        await editor.Save();
+        Assert.IsTrue(editor.IsDirty);
+        StringAssert.Contains(editor.InfoBarErrorMessage, "保証料の金額");
+        charge.AmountYen = "27500";
+        charge.SelectedFrequency = charge.Frequencies.Single(item => item.Key == ListingChargeFrequencyType.ContractAndRenewal);
+        await editor.Save();
+        Assert.IsFalse(editor.IsDirty, editor.InfoBarErrorMessage);
+        var result = db.Listings.SelectById(propertyId, listing.Id);
+        Assert.IsFalse(result.IsError);
+        Assert.IsNotNull(result.Listing);
+        Assert.AreEqual("保証料", result.Listing.AdditionalCharges.Single().Name);
+        Assert.AreEqual(27500L, result.Listing.AdditionalCharges.Single().AmountYen);
+        Assert.AreEqual(ListingChargeFrequencyType.ContractAndRenewal, result.Listing.AdditionalCharges.Single().Frequency);
+
+        using var reopened = new ListingViewModel(result.Listing, false, new NavigationStub(), null!, null!, new RentCommercialListingService(db.Listings), null!);
+        Assert.AreEqual("契約時・更新時", reopened.AdditionalCharges.Single().SelectedFrequency.Label);
+        reopened.RemoveAdditionalCharge(reopened.AdditionalCharges.Single());
+        await reopened.Save();
+        Assert.IsFalse(reopened.IsDirty, reopened.InfoBarErrorMessage);
+        Assert.AreEqual(0L, db.Count("SELECT COUNT(*) FROM rent_commercial_listing_additional_charges WHERE listing_id = @id", listing.Id));
     }
 
     [TestMethod]

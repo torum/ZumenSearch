@@ -24,10 +24,10 @@
 <body>
   <nav aria-label="Index"><a href="index.html">Back to index</a></nav>
   <h1>Rent Residentials: input and database specification</h1>
-  <p class="notice"><strong>Draft — implementation snapshot, not an approved schema.</strong> This sheet documents the current residential rental property and listing editors and fresh SQLite schema as of 2026-11-22. Field labels are the Japanese labels shown in the UI; descriptions are in English. A database column is not a guarantee of validation or a finalized design.</p>
+  <p class="notice"><strong>Provisional schema baseline.</strong> This sheet documents the residential rental property and listing editors and fresh SQLite schema as of 2026-11-22. Field labels are the Japanese labels shown in the UI; descriptions are in English. A database column is not a guarantee of validation or a finalized design.</p>
   <p>Columns are qualified as <code>table.column</code>. Paired columns represent separate inputs, such as a value and its unit. Display-only or indirectly stored values are identified explicitly. System IDs, timestamps, and unrelated standalone contact-editor fields are not an exhaustive schema inventory. Attachments are represented by metadata and filenames, not document contents.</p>
   <p>See also the <a href="common-property-spec.html">common property specification</a> for shared property fields and implementation differences.</p>
-  <nav aria-label="Contents"><ul><li><a href="#property-basic">Property</a></li><li><a href="#management">Management</a></li><li><a href="#facilities">Building facilities</a></li><li><a href="#listing-basic">Listing</a></li><li><a href="#contract">Contract</a></li><li><a href="#transaction">Transaction</a></li><li><a href="#appliances">Unit appliances</a></li><li><a href="#linked">Location, transport and linked records</a></li><li><a href="#notes">Review notes and sources</a></li></ul></nav>
+  <nav aria-label="Contents"><ul><li><a href="#property-basic">Property</a></li><li><a href="#management">Management</a></li><li><a href="#facilities">Building facilities</a></li><li><a href="#listing-basic">Listing</a></li><li><a href="#contract">Contract</a></li><li><a href="#transaction">Transaction</a></li><li><a href="#appliances">Unit features and appliances</a></li><li><a href="#linked">Location, transport and linked records</a></li><li><a href="#notes">Review notes and sources</a></li></ul></nav>
 
   <h2 id="property-basic">Property — basic information</h2>
   <p>For 物件名, 不動産番号, and the property-level 特定コード, see <a href="common-property-spec.html#basic">common property identification</a>.</p>
@@ -129,6 +129,8 @@
     <tr><td>賃料（円）</td><td>Whole yen from 0 to 1,000,000,000,000. An unspecified residential rent is stored as zero.</td><td><code>rent_residential_listings.chinryou</code></td></tr>
     <tr><td>共益費・管理費（円）</td><td>Management/common fee in whole yen from 0 to 1,000,000,000,000; NULL means unspecified.</td><td><code>rent_residential_listings.management_fee</code></td></tr>
     <tr><td>敷金</td><td>Security deposit and unit.</td><td><code>rent_residential_listings.security_deposit</code>, <code>rent_residential_listings.security_deposit_unit</code></td></tr>
+    <tr><td>保証金</td><td>Guarantee deposit and unit.</td><td><code>rent_residential_listings.guarantee_deposit</code>, <code>rent_residential_listings.guarantee_deposit_unit</code></td></tr>
+    <tr><td>敷引・償却</td><td>Deposit deduction/depreciation amount and unit.</td><td><code>rent_residential_listings.deposit_deduction</code>, <code>rent_residential_listings.deposit_deduction_unit</code></td></tr>
     <tr><td>礼金</td><td>Key money and unit.</td><td><code>rent_residential_listings.key_money</code>, <code>rent_residential_listings.key_money_unit</code></td></tr>
     <tr><td>更新料</td><td>Renewal fee and unit.</td><td><code>rent_residential_listings.renewal_fee</code>, <code>rent_residential_listings.renewal_fee_unit</code></td></tr>
     <tr><td>再契約手数料</td><td>Recontract fee and unit.</td><td><code>rent_residential_listings.recontract_fee</code>, <code>rent_residential_listings.recontract_fee_unit</code></td></tr>
@@ -136,7 +138,8 @@
     <tr><td>契約期間（年）</td><td>Contract term in years.</td><td><code>rent_residential_listings.contract_period_years</code></td></tr>
     <tr><td>保証会社</td><td>Guarantor company information.</td><td><code>rent_residential_listings.guarantor_company</code></td></tr>
     <tr><td>住宅保険</td><td>Housing insurance information.</td><td><code>rent_residential_listings.housing_insurance</code></td></tr>
-    <tr><td>その他（費用）</td><td>Other fees.</td><td><code>rent_residential_listings.other_fees</code></td></tr>
+    <tr><td>その他（費用）</td><td>Free-text other fees, retained alongside structured items.</td><td><code>rent_residential_listings.other_fees</code></td></tr>
+    <tr><td>項目別費用</td><td>Repeatable charge name, optional whole-yen amount, cadence (one-time, monthly, yearly, or at contract signing and renewal), and display order. Rows are deleted with their listing.</td><td><code>rent_residential_listing_additional_charges</code> (child rows keyed by <code>property_id</code> and <code>listing_id</code>)</td></tr>
     <tr><td>ペット相談</td><td>Pets negotiable.</td><td><code>rent_residential_listings.pet_friendly</code></td></tr>
     <tr><td>2人入居可</td><td>Two-person occupancy permitted.</td><td><code>rent_residential_listings.two_person_occupancy</code></td></tr>
     <tr><td>保証人不要</td><td>No guarantor required.</td><td><code>rent_residential_listings.no_guarantor_needed</code></td></tr>
@@ -157,10 +160,12 @@
     <tr><td>備考</td><td>Transaction remarks.</td><td><code>rent_residential_listings.transaction_remarks</code></td></tr>
   </tbody></table></div>
 
-  <h2 id="appliances">Listing — unit appliances</h2>
+  <h2 id="appliances">Listing — unit features and appliances</h2>
   <div class="table-wrap"><table><thead><tr><th scope="col">Input field</th><th scope="col">Description</th><th scope="col">Database column(s)</th></tr></thead><tbody>
     <tr><td>エアコン</td><td>Air conditioner.</td><td><code>rent_residential_listings.has_air_conditioner</code></td></tr>
     <tr><td>フローリング</td><td>Wood flooring.</td><td><code>rent_residential_listings.has_wood_flooring</code></td></tr>
+    <tr><td>バルコニー</td><td>Balcony present.</td><td><code>rent_residential_listings.has_balcony</code></td></tr>
+    <tr><td>収納</td><td>Storage available.</td><td><code>rent_residential_listings.has_storage</code></td></tr>
     <tr><td>モニター付きインターホン</td><td>Video intercom.</td><td><code>rent_residential_listings.has_video_intercom</code></td></tr>
     <tr><td>追い焚き</td><td>Bath reheating.</td><td><code>rent_residential_listings.has_bath_reheating</code></td></tr>
     <tr><td>ガスコンロ</td><td>Gas stove.</td><td><code>rent_residential_listings.has_gas_stove</code></td></tr>
@@ -197,10 +202,11 @@
 
   <h2 id="notes">Review notes and sources</h2>
   <ul>
+    <li>The search page keeps basic text fields visible and groups detailed filters into rent/costs, transportation, building conditions, floor plan/area, occupancy conditions, residential equipment, parking, availability, and transaction/commissions. Corner-room selection belongs to room features; regrouping does not change filter semantics.</li>
     <li>Management/common fees are yen-only. A blank amount remains unspecified and does not match a numeric management-fee maximum; explicit zero does. The fresh schema has no management-fee unit column; existing databases are not migrated.</li>
     <li><code>rent_residential_listings.is_property_unit_ownership</code> is listing-side parent-property context, not a separate input on the listing basic page.</li>
-    <li>Sources: <code>Src\Presentation\Features\Rent\Residentials\Views</code> and <code>Views\Listing</code> XAML and view models; <code>Src\Infrastructure\DataAccess\DataAccessService.cs</code> fresh table definitions and save/load operations.</li>
-    <li>Screen labels may be qualified by section above to distinguish repeated labels such as 備考 and あり. This document does not prescribe migrations or change the database.</li>
+    <li>Implementation sources: <code>Src\Presentation\Features\Rent\Residentials\Views</code> and <code>Views\Listing</code> XAML and view models; <code>Src\Infrastructure\DataAccess\DataAccessService.cs</code> fresh table definitions and save/load operations.</li>
+    <li>Screen labels may be qualified by section above to distinguish repeated labels such as 備考 and あり. This document records the current schema; it does not prescribe migrations or change the database.</li>
   </ul>
 </body>
 </html>

@@ -37,6 +37,7 @@ public sealed partial class DataAccessService
                 is_available_for_rent, available_from_month, available_from_period,
                 is_immediate_occupancy, current_status_checked_at, remarks, chinryou,
                 management_fee, security_deposit, security_deposit_unit,
+                guarantee_deposit, guarantee_deposit_unit, deposit_deduction, deposit_deduction_unit,
                 key_money, key_money_unit, contract_type, contract_period_years,
                 renewal_fee, renewal_fee_unit, recontract_fee, recontract_fee_unit,
                 guarantor_company, housing_insurance, other_fees, pet_friendly,
@@ -55,6 +56,7 @@ public sealed partial class DataAccessService
                 @is_available_for_rent, @available_from_month, @available_from_period,
                 @is_immediate_occupancy, @current_status_checked_at, @remarks, @chinryou,
                 @management_fee, @security_deposit, @security_deposit_unit,
+                @guarantee_deposit, @guarantee_deposit_unit, @deposit_deduction, @deposit_deduction_unit,
                 @key_money, @key_money_unit, @contract_type, @contract_period_years,
                 @renewal_fee, @renewal_fee_unit, @recontract_fee, @recontract_fee_unit,
                 @guarantor_company, @housing_insurance, @other_fees, @pet_friendly,
@@ -88,6 +90,10 @@ public sealed partial class DataAccessService
                 management_fee = @management_fee,
                 security_deposit = @security_deposit,
                 security_deposit_unit = @security_deposit_unit,
+                guarantee_deposit = @guarantee_deposit,
+                guarantee_deposit_unit = @guarantee_deposit_unit,
+                deposit_deduction = @deposit_deduction,
+                deposit_deduction_unit = @deposit_deduction_unit,
                 key_money = @key_money,
                 key_money_unit = @key_money_unit,
                 contract_type = @contract_type,
@@ -167,6 +173,10 @@ public sealed partial class DataAccessService
         cmd.Parameters.AddWithValue("@management_fee", ListingNumericValue.ToDatabase(listing.ManagementFee, ListingNumericValue.MaximumYen, 0, "管理費"));
         cmd.Parameters.AddWithValue("@security_deposit", listing.SecurityDeposit);
         cmd.Parameters.AddWithValue("@security_deposit_unit", listing.SecurityDepositUnit.ToString());
+        cmd.Parameters.AddWithValue("@guarantee_deposit", listing.GuaranteeDeposit);
+        cmd.Parameters.AddWithValue("@guarantee_deposit_unit", listing.GuaranteeDepositUnit.ToString());
+        cmd.Parameters.AddWithValue("@deposit_deduction", listing.DepositDeduction);
+        cmd.Parameters.AddWithValue("@deposit_deduction_unit", listing.DepositDeductionUnit.ToString());
         cmd.Parameters.AddWithValue("@key_money", listing.KeyMoney);
         cmd.Parameters.AddWithValue("@key_money_unit", listing.KeyMoneyUnit.ToString());
         cmd.Parameters.AddWithValue("@contract_type", listing.ContractType.ToString());
@@ -397,6 +407,32 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@listingId", listing.Id);
                 cmd.ExecuteNonQuery();
             }
+        }
+
+        cmd.Parameters.Clear();
+        cmd.CommandText = "DELETE FROM rent_residential_listing_additional_charges WHERE property_id = @propertyId AND listing_id = @listingId";
+        cmd.Parameters.AddWithValue("@propertyId", propertyId);
+        cmd.Parameters.AddWithValue("@listingId", listing.Id);
+        cmd.ExecuteNonQuery();
+
+        for (var index = 0; index < listing.AdditionalCharges.Count; index++)
+        {
+            var charge = listing.AdditionalCharges[index];
+            cmd.Parameters.Clear();
+            cmd.CommandText = """
+                INSERT INTO rent_residential_listing_additional_charges
+                    (additional_charge_id, listing_id, property_id, name, amount_yen, frequency, sort_order)
+                VALUES
+                    (@id, @listingId, @propertyId, @name, @amountYen, @frequency, @sortOrder);
+                """;
+            cmd.Parameters.AddWithValue("@id", charge.Id);
+            cmd.Parameters.AddWithValue("@listingId", listing.Id);
+            cmd.Parameters.AddWithValue("@propertyId", propertyId);
+            cmd.Parameters.AddWithValue("@name", charge.Name);
+            cmd.Parameters.AddWithValue("@amountYen", (object?)charge.AmountYen ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@frequency", charge.Frequency.ToString());
+            cmd.Parameters.AddWithValue("@sortOrder", index);
+            cmd.ExecuteNonQuery();
         }
 
         return result;
@@ -882,6 +918,10 @@ public sealed partial class DataAccessService
         room.SetManagementFee(ListingNumericValue.FromDatabase(reader["management_fee"], 0));
         room.SetSecurityDeposit(Convert.ToString(reader["security_deposit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetSecurityDepositUnitTypeLabelFromString(Convert.ToString(reader["security_deposit_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetGuaranteeDeposit(Convert.ToString(reader["guarantee_deposit"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetGuaranteeDepositUnitTypeLabelFromString(Convert.ToString(reader["guarantee_deposit_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetDepositDeduction(Convert.ToString(reader["deposit_deduction"], CultureInfo.InvariantCulture) ?? string.Empty);
+        room.SetDepositDeductionUnitTypeLabelFromString(Convert.ToString(reader["deposit_deduction_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetKeyMoney(Convert.ToString(reader["key_money"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetKeyMoneyUnitTypeLabelFromString(Convert.ToString(reader["key_money_unit"], CultureInfo.InvariantCulture) ?? string.Empty);
         room.SetContractTypeLabelFromString(Convert.ToString(reader["contract_type"], CultureInfo.InvariantCulture) ?? string.Empty);
@@ -939,6 +979,36 @@ public sealed partial class DataAccessService
     private static void SetRentResidentialListingChildValues(SqliteCommand cmd, ZumenSearch.Domain.Entities.Rent.Residentials.Listing listing, string listingId, bool duplicate)
     {
         // Use listingId, not listing.Id, because listing.Id may be a new ID if duplicate is true.
+
+        cmd.CommandText = "SELECT additional_charge_id, name, amount_yen, frequency FROM rent_residential_listing_additional_charges WHERE property_id = @propertyId AND listing_id = @listingId ORDER BY sort_order, additional_charge_id";
+        cmd.Parameters.Clear();
+        cmd.Parameters.AddWithValue("@propertyId", listing.PropertyId);
+        cmd.Parameters.AddWithValue("@listingId", listingId);
+        using (var reader = cmd.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                var chargeId = Convert.ToString(reader["additional_charge_id"], CultureInfo.InvariantCulture) ?? string.Empty;
+                chargeId = duplicate ? Guid.CreateVersion7().ToString("N") : chargeId;
+                if (string.IsNullOrWhiteSpace(chargeId))
+                {
+                    throw new InvalidDataException("Residential listing charge has an empty ID.");
+                }
+
+                var frequencyText = Convert.ToString(reader["frequency"], CultureInfo.InvariantCulture) ?? string.Empty;
+                if (!Enum.TryParse<ZumenSearch.Domain.Entities.Rent.ListingChargeFrequencyType>(frequencyText, out var frequency) || !Enum.IsDefined(frequency))
+                {
+                    throw new InvalidDataException($"Invalid residential listing charge frequency: {frequencyText}");
+                }
+
+                long? amountYen = reader["amount_yen"] is DBNull ? null : Convert.ToInt64(reader["amount_yen"], CultureInfo.InvariantCulture);
+                listing.AdditionalCharges.Add(new ZumenSearch.Domain.Entities.Rent.ListingAdditionalCharge(
+                    chargeId,
+                    Convert.ToString(reader["name"], CultureInfo.InvariantCulture) ?? string.Empty,
+                    amountYen,
+                    frequency));
+            }
+        }
 
         // 部屋写真
         cmd.CommandText = "SELECT * FROM rent_residential_listing_pictures WHERE listing_id = @listingId";

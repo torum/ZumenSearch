@@ -32,6 +32,27 @@ public sealed class ParkingTaxTypeLabel(ParkingTaxType key)
     public string Label => Key switch { ParkingTaxType.Unconfirmed => "未確認", ParkingTaxType.Included => "税込", ParkingTaxType.Excluded => "税別", _ => throw new ArgumentOutOfRangeException(nameof(Key)) };
 }
 
+public sealed class SeismicStandardTypeLabel(SeismicStandardType key)
+{
+    public SeismicStandardType Key => key;
+    public string Label => Key switch { SeismicStandardType.Unspecified => "未確認", SeismicStandardType.Pre1981 => "旧耐震基準", SeismicStandardType.Post1981 => "新耐震基準", _ => throw new ArgumentOutOfRangeException(nameof(Key)) };
+    public static IReadOnlyList<SeismicStandardTypeLabel> GetAll() => Enum.GetValues<SeismicStandardType>().Select(value => new SeismicStandardTypeLabel(value)).ToArray();
+}
+
+public sealed class ListingAirConditioningTypeLabel(ListingAirConditioningType key)
+{
+    public ListingAirConditioningType Key => key;
+    public string Label => Key switch { ListingAirConditioningType.Unspecified => "未確認", ListingAirConditioningType.Individual => "個別空調", ListingAirConditioningType.Central => "セントラル空調", _ => throw new ArgumentOutOfRangeException(nameof(Key)) };
+    public static IReadOnlyList<ListingAirConditioningTypeLabel> GetAll() => Enum.GetValues<ListingAirConditioningType>().Select(value => new ListingAirConditioningTypeLabel(value)).ToArray();
+}
+
+public sealed class ListingParkingArrangementTypeLabel(ListingParkingArrangementType key)
+{
+    public ListingParkingArrangementType Key => key;
+    public string Label => Key switch { ListingParkingArrangementType.Unspecified => "未確認", ListingParkingArrangementType.Onsite => "敷地内", ListingParkingArrangementType.Nearby => "近隣", ListingParkingArrangementType.Unavailable => "なし", _ => throw new ArgumentOutOfRangeException(nameof(Key)) };
+    public static IReadOnlyList<ListingParkingArrangementTypeLabel> GetAll() => Enum.GetValues<ListingParkingArrangementType>().Select(value => new ListingParkingArrangementTypeLabel(value)).ToArray();
+}
+
 public sealed class ListingUnitConditionTypeLabel(ListingUnitConditionType key)
 {
     public ListingUnitConditionType Key => key;

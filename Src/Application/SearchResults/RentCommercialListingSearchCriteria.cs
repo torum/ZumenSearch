@@ -51,4 +51,24 @@ public sealed class RentCommercialListingSearchCriteria
     public bool PermitsServices { get; set; }
     public bool PermitsOffice { get; set; }
     public bool PermitsOther { get; set; }
+    public bool PermitsIzakaya { get; set; }
+    public bool PermitsJapaneseRestaurant { get; set; }
+    public bool PermitsYakitori { get; set; }
+    public bool PermitsYakiniku { get; set; }
+    public bool PermitsChineseRestaurant { get; set; }
+    public bool PermitsRamen { get; set; }
+    public bool PermitsCafe { get; set; }
+    public bool PermitsBar { get; set; }
+    public bool PermitsTakeout { get; set; }
+    public bool PermitsBeautySalon { get; set; }
+    public bool PermitsClinic { get; set; }
+    public bool PermitsSchool { get; set; }
+    public bool IsStreetFront { get; set; }
+    public bool IsCornerSpace { get; set; }
+    public bool HasFixtureTransfer { get; set; }
+    public bool Has24HourAccess { get; set; }
+    public bool HasSeparateRestrooms { get; set; }
+    public bool HasWashlet { get; set; }
+    public bool IsSingleTenantFloor { get; set; }
+    public bool HasUnitParking { get; set; }
 }

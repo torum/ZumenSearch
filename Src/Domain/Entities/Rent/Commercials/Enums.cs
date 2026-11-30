@@ -57,3 +57,6 @@ public enum ListingUseType { Unspecified, Office, Retail, Restaurant, Warehouse,
 public enum ListingAvailabilityStatusType { Unspecified, ScheduledVacating, Vacant, ApplicationSubmitted, ContractedAndOccupied, OtherOrUnknown }
 public enum ListingAvailabilityMonthType { Unspecified, January, February, March, April, May, June, July, August, September, October, November, December }
 public enum ListingAvailabilityPeriodType { Unspecified, Early, Middle, Late }
+public enum ListingAirConditioningType { Unspecified, Individual, Central }
+public enum ListingParkingArrangementType { Unspecified, Onsite, Nearby, Unavailable }
+public enum SeismicStandardType { Unspecified, Pre1981, Post1981 }

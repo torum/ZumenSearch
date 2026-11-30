@@ -94,6 +94,18 @@
                 </Border>
 
                 <Border Style="{StaticResource RoundCardBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <ComboBox Header="耐震基準" ItemsSource="{x:Bind ViewModel.SeismicStandardOptions, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedSeismicStandard, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="modcom:SeismicStandardTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <CalendarDatePicker Header="改修年月" Date="{x:Bind ViewModel.RefurbishedYearAndMonth, Mode=TwoWay}" Language="ja-JP" />
+                        <TextBox Header="改修履歴・詳細" Text="{x:Bind ViewModel.RefurbishmentDetails, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource RoundCardBorderStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*" MinWidth="320"></ColumnDefinition>

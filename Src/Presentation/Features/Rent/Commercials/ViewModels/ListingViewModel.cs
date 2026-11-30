@@ -13,6 +13,7 @@ using Windows.Storage;
 using Windows.Storage.Streams;
 using ZumenSearch.Application.Services.Persons;
 using ZumenSearch.Application.Services.Rent.Commercials;
+using ZumenSearch.Domain.Entities.Rent;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Domain.Entities.Rent.Commercials;
 using ZumenSearch.Domain.ValueObjects;
@@ -455,8 +456,22 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
 
     public IReadOnlyList<ListingUnitConditionTypeLabel> UnitConditionOptions { get; } = ListingUnitConditionTypeLabel.GetAll();
     public IReadOnlyList<ListingFixtureTransferTypeLabel> FixtureTransferOptions { get; } = ListingFixtureTransferTypeLabel.GetAll();
+    public IReadOnlyList<ListingAirConditioningTypeLabel> AirConditioningTypeOptions { get; } = ListingAirConditioningTypeLabel.GetAll();
+    public IReadOnlyList<ListingParkingArrangementTypeLabel> ParkingArrangementOptions { get; } = ListingParkingArrangementTypeLabel.GetAll();
 
     public bool HasAirConditioning { get; set => SetContractValue(ref field, value); }
+    public ListingAirConditioningTypeLabel SelectedAirConditioningType { get => field ?? AirConditioningTypeOptions.First(item => item.Key == ListingAirConditioningType.Unspecified); set => SetSelection(ref field, value, SelectedAirConditioningType, AirConditioningTypeOptions, static item => item.Key); }
+    public bool Has24HourAccess { get; set => SetContractValue(ref field, value); }
+    public bool HasSeparateRestrooms { get; set => SetContractValue(ref field, value); }
+    public bool HasWashlet { get; set => SetContractValue(ref field, value); }
+    public bool IsSingleTenantFloor { get; set => SetContractValue(ref field, value); }
+    public bool IsStreetFront { get; set => SetContractValue(ref field, value); }
+    public bool IsCornerSpace { get; set => SetContractValue(ref field, value); }
+    public string FixtureTransferPriceYen { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
+    public string FixtureTransferDetails { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
+    public ListingParkingArrangementTypeLabel SelectedParkingArrangement { get => field ?? ParkingArrangementOptions.First(item => item.Key == ListingParkingArrangementType.Unspecified); set => SetSelection(ref field, value, SelectedParkingArrangement, ParkingArrangementOptions, static item => item.Key); }
+    public string ParkingMonthlyFeeYen { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
+    public string ParkingVehicleRestrictions { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public bool HasPrivateToilet { get; set => SetContractValue(ref field, value); }
     public bool HasHotWater { get; set => SetContractValue(ref field, value); }
     public bool HasKitchen { get; set => SetContractValue(ref field, value); }
@@ -473,6 +488,18 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     public bool PermitsServices { get; set => SetContractValue(ref field, value); }
     public bool PermitsOffice { get; set => SetContractValue(ref field, value); }
     public bool PermitsOther { get; set => SetContractValue(ref field, value); }
+    public bool PermitsIzakaya { get; set => SetContractValue(ref field, value); }
+    public bool PermitsJapaneseRestaurant { get; set => SetContractValue(ref field, value); }
+    public bool PermitsYakitori { get; set => SetContractValue(ref field, value); }
+    public bool PermitsYakiniku { get; set => SetContractValue(ref field, value); }
+    public bool PermitsChineseRestaurant { get; set => SetContractValue(ref field, value); }
+    public bool PermitsRamen { get; set => SetContractValue(ref field, value); }
+    public bool PermitsCafe { get; set => SetContractValue(ref field, value); }
+    public bool PermitsBar { get; set => SetContractValue(ref field, value); }
+    public bool PermitsTakeout { get; set => SetContractValue(ref field, value); }
+    public bool PermitsBeautySalon { get; set => SetContractValue(ref field, value); }
+    public bool PermitsClinic { get; set => SetContractValue(ref field, value); }
+    public bool PermitsSchool { get; set => SetContractValue(ref field, value); }
     public string PermittedBusinessDetails { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string FacilitiesRemarks { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
 
@@ -483,6 +510,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     public IReadOnlyList<ListingFeeUnitTypeLabel> FeeUnitTypes { get; } = ListingFeeUnitTypeLabel.GetAll();
     public IReadOnlyList<ListingContractTaxTypeLabel> ContractTaxTypes { get; } = ListingContractTaxTypeLabel.GetAll();
     public IReadOnlyList<ListingContractTypeLabel> ContractTypes { get; } = ListingContractTypeLabel.GetAll();
+    public ObservableCollection<ListingAdditionalChargeViewModel> AdditionalCharges { get; } = [];
 
     public string ManagementFee { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
     public string SecurityDeposit { get => field ?? string.Empty; set => SetContractValue(ref field, value); }
@@ -880,6 +908,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         }
     }
 
+    private static long? ParseOptionalYen(string text, string label)
+    {
+        var value = ListingNumericValue.ParseOptional(text, ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture, label);
+        return value is decimal amount ? decimal.ToInt64(amount) : null;
+    }
+
     private bool ValidateInput()
     {
         var basicValid = true;
@@ -929,7 +963,7 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             ("保証金", GuaranteeDeposit),
             ("礼金", KeyMoney),
             ("権利金", RightsMoney),
-            ("敷引・償却金", DepositDeduction),
+            ("敷引・償却", DepositDeduction),
             ("更新料", RenewalFee),
             ("再契約手数料", RecontractFee),
             ("契約期間", ContractPeriodYears)
@@ -938,6 +972,25 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
         var contractValid = ValidateNonNegativeNumericValues(contractValues) &&
             ValidateBoundedNumericValue(ManagementFee, "共益費・管理費", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) &&
             ValidateBoundedNumericValue(Chinryou, "賃料", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture);
+
+        if (contractValid)
+        {
+            foreach (var charge in AdditionalCharges)
+            {
+                if (string.IsNullOrWhiteSpace(charge.Name))
+                {
+                    ShowSimpleErrorInfoBar("入力項目に誤りがあります", "項目別費用の名称を入力してください。");
+                    contractValid = false;
+                    break;
+                }
+
+                if (!ValidateBoundedNumericValue(charge.AmountYen, $"{charge.Name}の金額", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture))
+                {
+                    contractValid = false;
+                    break;
+                }
+            }
+        }
 
         if (!contractValid)
         {
@@ -948,6 +1001,14 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
                 _navigationService.NavigateTo(contractPageName, this);
             }
 
+            return false;
+        }
+
+        if (!ValidateBoundedNumericValue(FixtureTransferPriceYen, "造作譲渡価格", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture) ||
+            !ValidateBoundedNumericValue(ParkingMonthlyFeeYen, "区画の駐車場料金", ListingNumericValue.MaximumYen, 0, CultureInfo.CurrentCulture))
+        {
+            const string facilitiesPageName = NavigationKeys.RentCommercialListingFacilities;
+            if (!_navigationService.IsCurrentPageSameAs(facilitiesPageName)) _navigationService.NavigateTo(facilitiesPageName, this);
             return false;
         }
 
@@ -1058,8 +1119,32 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             _listing.SetPermitsServices(PermitsServices);
             _listing.SetPermitsOffice(PermitsOffice);
             _listing.SetPermitsOther(PermitsOther);
+            _listing.SetPermitsIzakaya(PermitsIzakaya);
+            _listing.SetPermitsJapaneseRestaurant(PermitsJapaneseRestaurant);
+            _listing.SetPermitsYakitori(PermitsYakitori);
+            _listing.SetPermitsYakiniku(PermitsYakiniku);
+            _listing.SetPermitsChineseRestaurant(PermitsChineseRestaurant);
+            _listing.SetPermitsRamen(PermitsRamen);
+            _listing.SetPermitsCafe(PermitsCafe);
+            _listing.SetPermitsBar(PermitsBar);
+            _listing.SetPermitsTakeout(PermitsTakeout);
+            _listing.SetPermitsBeautySalon(PermitsBeautySalon);
+            _listing.SetPermitsClinic(PermitsClinic);
+            _listing.SetPermitsSchool(PermitsSchool);
             _listing.SetPermittedBusinessDetails(PermittedBusinessDetails);
             _listing.SetFacilitiesRemarks(FacilitiesRemarks);
+            _listing.SetIsStreetFront(IsStreetFront);
+            _listing.SetIsCornerSpace(IsCornerSpace);
+            _listing.SetFixtureTransferPriceYen(ParseOptionalYen(FixtureTransferPriceYen, "造作譲渡価格"));
+            _listing.SetFixtureTransferDetails(FixtureTransferDetails);
+            _listing.SetAirConditioningType(SelectedAirConditioningType.Key);
+            _listing.SetHas24HourAccess(Has24HourAccess);
+            _listing.SetHasSeparateRestrooms(HasSeparateRestrooms);
+            _listing.SetHasWashlet(HasWashlet);
+            _listing.SetIsSingleTenantFloor(IsSingleTenantFloor);
+            _listing.SetParkingArrangement(SelectedParkingArrangement.Key);
+            _listing.SetParkingMonthlyFeeYen(ParseOptionalYen(ParkingMonthlyFeeYen, "区画の駐車場料金"));
+            _listing.SetParkingVehicleRestrictions(ParkingVehicleRestrictions);
 
             _listing.SetChinryou(rent);
             _listing.SetManagementFee(managementFee);
@@ -1111,6 +1196,12 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             {
                 _listing.Pdfs.Add(item.Model.Clone());
             }
+
+            foreach (var charge in AdditionalCharges)
+            {
+                charge.ApplyChanges();
+            }
+            _listing.AdditionalCharges = AdditionalCharges.Select(charge => charge.Model).ToList();
 
             _listing.Lessors.Clear();
             foreach (var wrapper in LessorsWrapper)
@@ -1193,8 +1284,32 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             PermitsServices = _listing.PermitsServices;
             PermitsOffice = _listing.PermitsOffice;
             PermitsOther = _listing.PermitsOther;
+            PermitsIzakaya = _listing.PermitsIzakaya;
+            PermitsJapaneseRestaurant = _listing.PermitsJapaneseRestaurant;
+            PermitsYakitori = _listing.PermitsYakitori;
+            PermitsYakiniku = _listing.PermitsYakiniku;
+            PermitsChineseRestaurant = _listing.PermitsChineseRestaurant;
+            PermitsRamen = _listing.PermitsRamen;
+            PermitsCafe = _listing.PermitsCafe;
+            PermitsBar = _listing.PermitsBar;
+            PermitsTakeout = _listing.PermitsTakeout;
+            PermitsBeautySalon = _listing.PermitsBeautySalon;
+            PermitsClinic = _listing.PermitsClinic;
+            PermitsSchool = _listing.PermitsSchool;
             PermittedBusinessDetails = _listing.PermittedBusinessDetails;
             FacilitiesRemarks = _listing.FacilitiesRemarks;
+            IsStreetFront = _listing.IsStreetFront;
+            IsCornerSpace = _listing.IsCornerSpace;
+            FixtureTransferPriceYen = _listing.FixtureTransferPriceYen?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+            FixtureTransferDetails = _listing.FixtureTransferDetails;
+            SelectedAirConditioningType = AirConditioningTypeOptions.FirstOrDefault(item => item.Key == _listing.AirConditioningType) ?? AirConditioningTypeOptions[0];
+            Has24HourAccess = _listing.Has24HourAccess;
+            HasSeparateRestrooms = _listing.HasSeparateRestrooms;
+            HasWashlet = _listing.HasWashlet;
+            IsSingleTenantFloor = _listing.IsSingleTenantFloor;
+            SelectedParkingArrangement = ParkingArrangementOptions.FirstOrDefault(item => item.Key == _listing.ParkingArrangement) ?? ParkingArrangementOptions[0];
+            ParkingMonthlyFeeYen = _listing.ParkingMonthlyFeeYen?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
+            ParkingVehicleRestrictions = _listing.ParkingVehicleRestrictions;
 
             Chinryou = Format(_listing.Chinryou);
             ManagementFee = Format(_listing.ManagementFee);
@@ -1219,6 +1334,11 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
             GuarantorCompany = _listing.GuarantorCompany;
             Insurance = _listing.Insurance;
             OtherFees = _listing.OtherFees;
+            AdditionalCharges.Clear();
+            foreach (var charge in _listing.AdditionalCharges)
+            {
+                AdditionalCharges.Add(new ListingAdditionalChargeViewModel(charge, this));
+            }
             ContractConditions = _listing.ContractConditions;
             ContractRemarks = _listing.ContractRemarks;
             SelectedHandlingType = HandlingTypes.FirstOrDefault(x => x.Key == _listing.HandlingType) ?? SelectedHandlingType;
@@ -1864,6 +1984,29 @@ public sealed partial class ListingViewModel : ObservableRecipient, IRecipient<P
     {
         return IsDirty && !IsBusy;
     }
+
+    #endregion
+
+    #region == Additional Charges ==
+
+    [RelayCommand]
+    public void AddAdditionalCharge()
+    {
+        if (!IsEditorEnabled) return;
+
+        var charge = new ListingAdditionalCharge(Guid.CreateVersion7().ToString("N"), string.Empty, null, ListingChargeFrequencyType.OneTime);
+        AdditionalCharges.Add(new ListingAdditionalChargeViewModel(charge, this));
+        IsDirty = true;
+    }
+
+    [RelayCommand]
+    public void RemoveAdditionalCharge(ListingAdditionalChargeViewModel charge)
+    {
+        if (!IsEditorEnabled) return;
+        if (charge is not null && AdditionalCharges.Remove(charge)) IsDirty = true;
+    }
+
+    public void MarkAdditionalChargesDirty() => IsDirty = true;
 
     #endregion
 

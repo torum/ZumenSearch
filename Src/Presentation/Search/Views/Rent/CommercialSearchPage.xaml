@@ -79,7 +79,7 @@
                     <TextBlock Text="詳細条件" Style="{ThemeResource SubtitleTextBlockStyle}" Margin="0,24,0,0"/>
                     <TextBlock Text="必要な項目を開いて条件を指定できます。" TextWrapping="Wrap"/>
 
-                    <Expander Header="賃料等条件" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander Header="賃料・費用" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12" Padding="0,0,0,12">
                             <VariableSizedWrapGrid Orientation="Horizontal">
                                 <TextBox Header="賃料 下限（円）" Width="160" Margin="0,0,12,12" PlaceholderText="下限なし" Text="{x:Bind SearchCriteria.MinimumRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -98,7 +98,7 @@
                         <NumberBox Header="駅徒歩 上限（分）" Minimum="0" Width="180" HorizontalAlignment="Left" PlaceholderText="上限なし" Margin="0,0,0,12" Value="{x:Bind SearchCriteria.MaximumStationWalkMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     </Expander>
 
-                    <Expander Header="建物種別・建物構造" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander Header="建物条件" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12" Padding="0,0,0,12">
                             <TextBlock Text="建物種別"/>
                             <ItemsRepeater ItemsSource="{x:Bind PropertyKinds}">
@@ -127,11 +127,96 @@
                         </StackPanel>
                     </Expander>
 
-                    <Expander Header="専有面積" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander Header="用途・専有面積" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12" Padding="0,0,0,12">
-                            <VariableSizedWrapGrid Orientation="Horizontal" Margin="0,8,0,0">
+                            <ComboBox Header="用途" Width="200" HorizontalAlignment="Left" PlaceholderText="指定なし" ItemsSource="{x:Bind Uses}" SelectedItem="{x:Bind SearchCriteria.Use, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="commercialmodels:ListingUseTypeLabel">
+                                        <TextBlock Text="{x:Bind Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
                                 <TextBox Header="専有面積 下限（㎡）" Width="180" Margin="0,0,12,12" PlaceholderText="下限なし" Text="{x:Bind SearchCriteria.MinimumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBox Header="専有面積 上限（㎡）" Width="180" Margin="0,0,12,12" PlaceholderText="上限なし" Text="{x:Bind SearchCriteria.MaximumFloorArea, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="利用可能な業種" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12" Padding="0,0,0,12">
+                            <TextBlock Text="業種区分"/>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="重飲食可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsHeavyFoodService, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="軽飲食可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsLightFoodService, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="小売可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsRetail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="サービス業可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsServices, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="事務所可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsOffice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="その他可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsOther, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                            <TextBlock Text="飲食業"/>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="居酒屋" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsIzakaya, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="和食・寿司" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsJapaneseRestaurant, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="焼き鳥" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsYakitori, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="焼肉" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsYakiniku, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="中華" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsChineseRestaurant, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="ラーメン" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsRamen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="カフェ・喫茶" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsCafe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="バー" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsBar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="テイクアウト" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsTakeout, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                            <TextBlock Text="サービス・医療・教育"/>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="美容・サロン" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsBeautySalon, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="医療・クリニック" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsClinic, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="スクール" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsSchool, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="店舗・オフィス設備" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12" Padding="0,0,0,12">
+                            <TextBlock Text="区画の特徴"/>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="路面店" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.IsStreetFront, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="角区画" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.IsCornerSpace, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="造作譲渡可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasFixtureTransfer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="24時間利用可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.Has24HourAccess, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="1フロア1テナント" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.IsSingleTenantFloor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                            <TextBlock Text="設備"/>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="オートロック" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasAutolock, Mode=TwoWay}"/>
+                                <CheckBox Content="乗用エレベーター" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasElevator, Mode=TwoWay}"/>
+                                <CheckBox Content="エアコン" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasAirConditioner, Mode=TwoWay}"/>
+                                <CheckBox Content="男女別トイレ" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasSeparateRestrooms, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="温水洗浄便座" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasWashlet, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="駐車場" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12" Padding="0,0,0,12">
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="建物に駐車場あり" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasParking, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="区画の駐車場あり（敷地内・近隣）" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasUnitParking, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </VariableSizedWrapGrid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander Header="募集・入居" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12" Padding="0,0,0,12">
+                            <ComboBox Header="現況" Width="220" HorizontalAlignment="Left" PlaceholderText="指定なし" ItemsSource="{x:Bind CurrentStatuses}" SelectedItem="{x:Bind SearchCriteria.CurrentStatus, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="commercialmodels:ListingAvailabilityStatusTypeLabel">
+                                        <TextBlock Text="{x:Bind Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <VariableSizedWrapGrid Orientation="Horizontal">
+                                <CheckBox Content="募集中" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.IsAvailableForRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <CheckBox Content="即入居可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.ImmediateOccupancy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                             </VariableSizedWrapGrid>
                         </StackPanel>
                     </Expander>
@@ -212,50 +297,7 @@
                         </StackPanel>
                     </Expander>
 
-                    <TextBlock Text="事業用条件" Style="{ThemeResource SubtitleTextBlockStyle}" Margin="0,12,0,0"/>
-                    <VariableSizedWrapGrid Orientation="Horizontal">
-                        <ComboBox Header="用途" Width="200" Margin="0,0,16,12" PlaceholderText="指定なし" ItemsSource="{x:Bind Uses}" SelectedItem="{x:Bind SearchCriteria.Use, Mode=TwoWay}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="commercialmodels:ListingUseTypeLabel">
-                                    <TextBlock Text="{x:Bind Label}"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <ComboBox Header="現況" Width="220" Margin="0,0,16,12" PlaceholderText="指定なし" ItemsSource="{x:Bind CurrentStatuses}" SelectedItem="{x:Bind SearchCriteria.CurrentStatus, Mode=TwoWay}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="commercialmodels:ListingAvailabilityStatusTypeLabel">
-                                    <TextBlock Text="{x:Bind Label}"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </VariableSizedWrapGrid>
-                    <TextBlock Text="利用可能な業種" Margin="0,8,0,0"/>
-                    <VariableSizedWrapGrid Orientation="Horizontal">
-                        <CheckBox Content="重飲食可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsHeavyFoodService, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Content="軽飲食可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsLightFoodService, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Content="小売可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsRetail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Content="サービス業可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsServices, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Content="事務所可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsOffice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                        <CheckBox Content="その他可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.PermitsOther, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                    </VariableSizedWrapGrid>
-
-                    <Expander Header="その他" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                        <StackPanel Spacing="12" Padding="0,0,0,12">
-                            <TextBlock Text="募集・入居"/>
-                            <VariableSizedWrapGrid Orientation="Horizontal">
-                                <CheckBox Content="募集中" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.IsAvailableForRent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <CheckBox Content="即入居可" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.ImmediateOccupancy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                            </VariableSizedWrapGrid>
-                            <TextBlock Text="設備"/>
-                            <VariableSizedWrapGrid Orientation="Horizontal">
-                                <CheckBox Content="オートロック" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasAutolock, Mode=TwoWay}"/>
-                                <CheckBox Content="乗用エレベーター" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasElevator, Mode=TwoWay}"/>
-                                <CheckBox Content="エアコン" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasAirConditioner, Mode=TwoWay}"/>
-                                <CheckBox Content="駐車場あり" Margin="0,0,24,8" IsChecked="{x:Bind SearchCriteria.HasParking, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                            </VariableSizedWrapGrid>
-                        </StackPanel>
-                    </Expander>
-                </StackPanel>
+                    </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

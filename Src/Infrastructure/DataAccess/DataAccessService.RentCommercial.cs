@@ -153,14 +153,14 @@ public sealed partial class DataAccessService
                 // rent_commercials
                 cmd.Parameters.Clear();
 
-                sqlUpsert = "INSERT INTO rent_commercials (property_id, commercial_kind, is_unit_ownership, property_structure, floor_count_above_ground, floor_count_basement, total_floor_area, built_year_month, remarks, " +
+                sqlUpsert = "INSERT INTO rent_commercials (property_id, commercial_kind, is_unit_ownership, property_structure, floor_count_above_ground, floor_count_basement, total_floor_area, built_year_month, seismic_standard, refurbished_year_month, refurbishment_details, remarks, " +
                     "passenger_elevator_availability, passenger_elevator_count, freight_elevator_availability, freight_elevator_details, loading_area_availability, loading_area_details, " +
                     "security_availability, security_mechanical, security_staffed, security_autolock, security_camera, security_other, security_details, " +
                     "electricity_availability, electricity_details, gas_availability, gas_type, gas_details, water_availability, water_type, water_details, sewerage_type, sewerage_details, " +
                     "internet_availability, fiber_availability, internet_details, fire_safety_availability, fire_safety_details, " +
                     "parking_availability, parking_vacancy, parking_spaces, parking_monthly_fee, parking_tax, parking_free, parking_details, " +
                     "management_type, management_maintenance, management_tenant, management_payment, management_other, management_company_remarks, management_external_name, management_external_contact, management_external_remarks, management_lessor_remarks, updated_at) ";
-                sqlUpsert += "VALUES (@propertyId, @commercialKind, @isUnitOwnership, @buildingStructure, @floorCountAboveGround, @floorCountBasement, @totalFloorArea, @builtYearMonth, @remarks, " +
+                sqlUpsert += "VALUES (@propertyId, @commercialKind, @isUnitOwnership, @buildingStructure, @floorCountAboveGround, @floorCountBasement, @totalFloorArea, @builtYearMonth, @seismicStandard, @refurbishedYearMonth, @refurbishmentDetails, @remarks, " +
                     "@passengerElevatorAvailability, @passengerElevatorCount, @freightElevatorAvailability, @freightElevatorDetails, @loadingAreaAvailability, @loadingAreaDetails, " +
                     "@securityAvailability, @securityMechanical, @securityStaffed, @securityAutolock, @securityCamera, @securityOther, @securityDetails, " +
                     "@electricityAvailability, @electricityDetails, @gasAvailability, @gasType, @gasDetails, @waterAvailability, @waterType, @waterDetails, @sewerageType, @sewerageDetails, " +
@@ -168,7 +168,7 @@ public sealed partial class DataAccessService
                     "@parkingAvailability, @parkingVacancy, @parkingSpaces, @parkingMonthlyFee, @parkingTax, @parkingFree, @parkingDetails, " +
                     "@managementType, @managementMaintenance, @managementTenant, @managementPayment, @managementOther, @managementCompanyRemarks, @managementExternalName, @managementExternalContact, @managementExternalRemarks, @managementLessorRemarks, @updatedAt) ";
                 sqlUpsert += "ON CONFLICT(property_id) ";
-                sqlUpsert += "DO UPDATE SET commercial_kind = excluded.commercial_kind, is_unit_ownership = excluded.is_unit_ownership, property_structure = excluded.property_structure, floor_count_above_ground = excluded.floor_count_above_ground, floor_count_basement = excluded.floor_count_basement, total_floor_area = excluded.total_floor_area, built_year_month = excluded.built_year_month, remarks = excluded.remarks, " +
+                sqlUpsert += "DO UPDATE SET commercial_kind = excluded.commercial_kind, is_unit_ownership = excluded.is_unit_ownership, property_structure = excluded.property_structure, floor_count_above_ground = excluded.floor_count_above_ground, floor_count_basement = excluded.floor_count_basement, total_floor_area = excluded.total_floor_area, built_year_month = excluded.built_year_month, seismic_standard = excluded.seismic_standard, refurbished_year_month = excluded.refurbished_year_month, refurbishment_details = excluded.refurbishment_details, remarks = excluded.remarks, " +
                     "passenger_elevator_availability = excluded.passenger_elevator_availability, passenger_elevator_count = excluded.passenger_elevator_count, freight_elevator_availability = excluded.freight_elevator_availability, freight_elevator_details = excluded.freight_elevator_details, loading_area_availability = excluded.loading_area_availability, loading_area_details = excluded.loading_area_details, " +
                     "security_availability = excluded.security_availability, security_mechanical = excluded.security_mechanical, security_staffed = excluded.security_staffed, security_autolock = excluded.security_autolock, security_camera = excluded.security_camera, security_other = excluded.security_other, security_details = excluded.security_details, " +
                     "electricity_availability = excluded.electricity_availability, electricity_details = excluded.electricity_details, gas_availability = excluded.gas_availability, gas_type = excluded.gas_type, gas_details = excluded.gas_details, water_availability = excluded.water_availability, water_type = excluded.water_type, water_details = excluded.water_details, sewerage_type = excluded.sewerage_type, sewerage_details = excluded.sewerage_details, " +
@@ -186,6 +186,9 @@ public sealed partial class DataAccessService
                 cmd.Parameters.AddWithValue("@floorCountBasement", property.FloorCountBasement);
                 cmd.Parameters.AddWithValue("@totalFloorArea", property.TotalFloorArea.ToString(CultureInfo.InvariantCulture));
                 cmd.Parameters.AddWithValue("@builtYearMonth", property.BuiltYearAndMonth?.ToString("s", CultureInfo.InvariantCulture) ?? string.Empty);
+                cmd.Parameters.AddWithValue("@seismicStandard", property.SeismicStandard.ToString());
+                cmd.Parameters.AddWithValue("@refurbishedYearMonth", property.RefurbishedYearAndMonth?.ToString("s", CultureInfo.InvariantCulture) ?? string.Empty);
+                cmd.Parameters.AddWithValue("@refurbishmentDetails", property.RefurbishmentDetails);
                 cmd.Parameters.AddWithValue("@remarks", property.Remarks);
                 cmd.Parameters.AddWithValue("@managementType", (int)property.KanriShutai);
                 cmd.Parameters.AddWithValue("@managementMaintenance", property.KanriIsMaintenanceManagementIfIsKanriJisya ? 1 : 0);
@@ -607,6 +610,9 @@ public sealed partial class DataAccessService
                 "rent_commercials.floor_count_basement as floor_count_basement, " +
                 "rent_commercials.total_floor_area as total_floor_area, " +
                 "rent_commercials.built_year_month as built_year_month, " +
+                "rent_commercials.seismic_standard as seismic_standard, " +
+                "rent_commercials.refurbished_year_month as refurbished_year_month, " +
+                "rent_commercials.refurbishment_details as refurbishment_details, " +
                 "rent_commercials.remarks as remarks, " +
                 "rent_commercials.passenger_elevator_availability as passenger_elevator_availability, " +
                 "rent_commercials.passenger_elevator_count as passenger_elevator_count, " +
@@ -723,6 +729,9 @@ public sealed partial class DataAccessService
                     property.SetFloorCountBasement(Convert.ToInt32(reader["floor_count_basement"], CultureInfo.InvariantCulture));
                     property.SetTotalFloorArea(decimal.Parse(reader.GetString(reader.GetOrdinal("total_floor_area")), CultureInfo.InvariantCulture));
                     property.SetBuiltYearAndMonthFromString(Convert.ToString(reader["built_year_month"], CultureInfo.InvariantCulture) ?? string.Empty);
+                    property.SetSeismicStandardFromString(Convert.ToString(reader["seismic_standard"], CultureInfo.InvariantCulture) ?? string.Empty);
+                    property.SetRefurbishedYearAndMonthFromString(Convert.ToString(reader["refurbished_year_month"], CultureInfo.InvariantCulture) ?? string.Empty);
+                    property.SetRefurbishmentDetails(Convert.ToString(reader["refurbishment_details"], CultureInfo.InvariantCulture) ?? string.Empty);
                     property.ThumbnailFilename = Convert.ToString(reader["thumbnail_filename"], CultureInfo.InvariantCulture) ?? string.Empty;
                     property.SetFudousanId(Convert.ToString(reader["fudousanId"], CultureInfo.InvariantCulture) ?? string.Empty);
                     property.SetFudousanIdAdditionalCode(Convert.ToString(reader["fudousanIdAdditionalCode"], CultureInfo.InvariantCulture) ?? string.Empty);

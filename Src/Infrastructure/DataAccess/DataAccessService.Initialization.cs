@@ -239,6 +239,10 @@ public sealed partial class DataAccessService
                     "management_fee INTEGER," +
                     "security_deposit TEXT NOT NULL DEFAULT ''," +
                     "security_deposit_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
+                    "guarantee_deposit TEXT NOT NULL DEFAULT ''," +
+                    "guarantee_deposit_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
+                    "deposit_deduction TEXT NOT NULL DEFAULT ''," +
+                    "deposit_deduction_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
                     "key_money TEXT NOT NULL DEFAULT ''," +
                     "key_money_unit TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.FeeUnitType.Months) + "'," +
                     "contract_type TEXT NOT NULL DEFAULT '" + nameof(ZumenSearch.Domain.Entities.Rent.Residentials.ContractType.Unspecified) + "'," +
@@ -296,6 +300,20 @@ public sealed partial class DataAccessService
                     " )";
                 tableCmd.ExecuteNonQuery();
 
+                tableCmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS rent_residential_listing_additional_charges (
+                        additional_charge_id TEXT NOT NULL PRIMARY KEY,
+                        listing_id TEXT NOT NULL,
+                        property_id TEXT NOT NULL,
+                        name TEXT NOT NULL,
+                        amount_yen INTEGER,
+                        frequency TEXT NOT NULL,
+                        sort_order INTEGER NOT NULL DEFAULT 0,
+                        FOREIGN KEY (property_id, listing_id) REFERENCES rent_residential_listings(property_id, listing_id) ON DELETE CASCADE
+                    );
+                    """;
+                tableCmd.ExecuteNonQuery();
+
                 tableCmd.CommandText = "CREATE TABLE IF NOT EXISTS rent_residential_listing_pictures (" +
                     "picture_id TEXT NOT NULL PRIMARY KEY," +
                     "listing_id TEXT NOT NULL DEFAULT ''," +
@@ -348,6 +366,9 @@ public sealed partial class DataAccessService
 
                     CREATE INDEX IF NOT EXISTS ix_rent_residential_room_pdfs_listing_id
                         ON rent_residential_listing_pdfs(listing_id);
+
+                    CREATE INDEX IF NOT EXISTS ix_rent_residential_listing_charges_listing_id
+                        ON rent_residential_listing_additional_charges(property_id, listing_id, sort_order);
                     """;
                 // TODO: more?
                 tableCmd.ExecuteNonQuery();
@@ -366,6 +387,9 @@ public sealed partial class DataAccessService
         floor_count_basement INTEGER NOT NULL DEFAULT 0,
         total_floor_area TEXT NOT NULL DEFAULT '0',
         built_year_month TEXT NOT NULL DEFAULT '',
+        seismic_standard TEXT NOT NULL DEFAULT 'Unspecified',
+        refurbished_year_month TEXT NOT NULL DEFAULT '',
+        refurbishment_details TEXT NOT NULL DEFAULT '',
         remarks TEXT NOT NULL DEFAULT '',
         passenger_elevator_availability INTEGER NOT NULL DEFAULT 0,
         passenger_elevator_count INTEGER,
@@ -478,8 +502,32 @@ public sealed partial class DataAccessService
         permits_services INTEGER NOT NULL DEFAULT 0,
         permits_office INTEGER NOT NULL DEFAULT 0,
         permits_other INTEGER NOT NULL DEFAULT 0,
+        permits_izakaya INTEGER NOT NULL DEFAULT 0,
+        permits_japanese_restaurant INTEGER NOT NULL DEFAULT 0,
+        permits_yakitori INTEGER NOT NULL DEFAULT 0,
+        permits_yakiniku INTEGER NOT NULL DEFAULT 0,
+        permits_chinese_restaurant INTEGER NOT NULL DEFAULT 0,
+        permits_ramen INTEGER NOT NULL DEFAULT 0,
+        permits_cafe INTEGER NOT NULL DEFAULT 0,
+        permits_bar INTEGER NOT NULL DEFAULT 0,
+        permits_takeout INTEGER NOT NULL DEFAULT 0,
+        permits_beauty_salon INTEGER NOT NULL DEFAULT 0,
+        permits_clinic INTEGER NOT NULL DEFAULT 0,
+        permits_school INTEGER NOT NULL DEFAULT 0,
         permitted_business_details TEXT NOT NULL DEFAULT '',
         facilities_remarks TEXT NOT NULL DEFAULT '',
+        is_street_front INTEGER NOT NULL DEFAULT 0,
+        is_corner_space INTEGER NOT NULL DEFAULT 0,
+        fixture_transfer_price_yen INTEGER,
+        fixture_transfer_details TEXT NOT NULL DEFAULT '',
+        air_conditioning_type TEXT NOT NULL DEFAULT 'Unspecified',
+        has_24_hour_access INTEGER NOT NULL DEFAULT 0,
+        has_separate_restrooms INTEGER NOT NULL DEFAULT 0,
+        has_washlet INTEGER NOT NULL DEFAULT 0,
+        is_single_tenant_floor INTEGER NOT NULL DEFAULT 0,
+        parking_arrangement TEXT NOT NULL DEFAULT 'Unspecified',
+        parking_monthly_fee_yen INTEGER,
+        parking_vehicle_restrictions TEXT NOT NULL DEFAULT '',
         floor_ground TEXT NOT NULL DEFAULT 'AboveGround',
         floor_number INTEGER,
         floor_area INTEGER,
@@ -492,7 +540,6 @@ public sealed partial class DataAccessService
         availability_period TEXT NOT NULL DEFAULT 'Unspecified',
         is_available_immediately INTEGER NOT NULL DEFAULT 0,
         business_hours TEXT NOT NULL DEFAULT '',
-        parking_available INTEGER NOT NULL DEFAULT 0,
         other_conditions TEXT NOT NULL DEFAULT '',
         remarks TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
@@ -506,6 +553,20 @@ public sealed partial class DataAccessService
     CREATE INDEX IF NOT EXISTS
         ix_rent_commercial_units_property_id
         ON rent_commercial_units(property_id);
+
+    CREATE TABLE IF NOT EXISTS rent_commercial_listing_additional_charges (
+        additional_charge_id TEXT NOT NULL PRIMARY KEY,
+        listing_id TEXT NOT NULL,
+        property_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        amount_yen INTEGER,
+        frequency TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (property_id, listing_id) REFERENCES rent_commercial_units(property_id, listing_id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS ix_rent_commercial_listing_charges_listing_id
+        ON rent_commercial_listing_additional_charges(property_id, listing_id, sort_order);
 
     CREATE TABLE IF NOT EXISTS rent_commercial_listing_pictures (
         picture_id TEXT NOT NULL PRIMARY KEY,

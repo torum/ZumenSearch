@@ -35,6 +35,25 @@
                         </ComboBox>
                         <TextBox Header="営業時間の制限" AcceptsReturn="True" TextWrapping="Wrap" Text="{x:Bind ViewModel.BusinessHoursRestrictions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBox Header="利用条件" AcceptsReturn="True" TextWrapping="Wrap" Text="{x:Bind ViewModel.UseConditions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="店舗・オフィスの特徴" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                        <controls:WrapPanel VerticalSpacing="8" HorizontalSpacing="12">
+                            <CheckBox Content="路面店" IsChecked="{x:Bind ViewModel.IsStreetFront, Mode=TwoWay}" />
+                            <CheckBox Content="角区画" IsChecked="{x:Bind ViewModel.IsCornerSpace, Mode=TwoWay}" />
+                            <CheckBox Content="24時間利用可" IsChecked="{x:Bind ViewModel.Has24HourAccess, Mode=TwoWay}" />
+                            <CheckBox Content="男女別トイレ" IsChecked="{x:Bind ViewModel.HasSeparateRestrooms, Mode=TwoWay}" />
+                            <CheckBox Content="温水洗浄便座" IsChecked="{x:Bind ViewModel.HasWashlet, Mode=TwoWay}" />
+                            <CheckBox Content="1フロア1テナント" IsChecked="{x:Bind ViewModel.IsSingleTenantFloor, Mode=TwoWay}" />
+                        </controls:WrapPanel>
+                        <ComboBox Header="空調方式" ItemsSource="{x:Bind ViewModel.AirConditioningTypeOptions, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedAirConditioningType, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate><DataTemplate x:DataType="listing:ListingAirConditioningTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Header="造作譲渡価格（円）" Text="{x:Bind ViewModel.FixtureTransferPriceYen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Header="造作譲渡・引継ぎ設備" AcceptsReturn="True" TextWrapping="Wrap" Text="{x:Bind ViewModel.FixtureTransferDetails, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox Header="区画の駐車場" ItemsSource="{x:Bind ViewModel.ParkingArrangementOptions, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedParkingArrangement, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate><DataTemplate x:DataType="listing:ListingParkingArrangementTypeLabel"><TextBlock Text="{x:Bind Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Header="区画の駐車場料金（月額・円）" Text="{x:Bind ViewModel.ParkingMonthlyFeeYen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Header="駐車可能車両・寸法制限" Text="{x:Bind ViewModel.ParkingVehicleRestrictions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource RoundCardBorderStyle}">
@@ -48,6 +67,18 @@
                             <CheckBox Content="サービス" IsChecked="{x:Bind ViewModel.PermitsServices, Mode=TwoWay}" />
                             <CheckBox Content="事務所" IsChecked="{x:Bind ViewModel.PermitsOffice, Mode=TwoWay}" />
                             <CheckBox Content="その他" IsChecked="{x:Bind ViewModel.PermitsOther, Mode=TwoWay}" />
+                            <CheckBox Content="居酒屋" IsChecked="{x:Bind ViewModel.PermitsIzakaya, Mode=TwoWay}" />
+                            <CheckBox Content="和食・寿司" IsChecked="{x:Bind ViewModel.PermitsJapaneseRestaurant, Mode=TwoWay}" />
+                            <CheckBox Content="焼き鳥" IsChecked="{x:Bind ViewModel.PermitsYakitori, Mode=TwoWay}" />
+                            <CheckBox Content="焼肉" IsChecked="{x:Bind ViewModel.PermitsYakiniku, Mode=TwoWay}" />
+                            <CheckBox Content="中華" IsChecked="{x:Bind ViewModel.PermitsChineseRestaurant, Mode=TwoWay}" />
+                            <CheckBox Content="ラーメン" IsChecked="{x:Bind ViewModel.PermitsRamen, Mode=TwoWay}" />
+                            <CheckBox Content="カフェ・喫茶" IsChecked="{x:Bind ViewModel.PermitsCafe, Mode=TwoWay}" />
+                            <CheckBox Content="バー" IsChecked="{x:Bind ViewModel.PermitsBar, Mode=TwoWay}" />
+                            <CheckBox Content="テイクアウト" IsChecked="{x:Bind ViewModel.PermitsTakeout, Mode=TwoWay}" />
+                            <CheckBox Content="美容・サロン" IsChecked="{x:Bind ViewModel.PermitsBeautySalon, Mode=TwoWay}" />
+                            <CheckBox Content="医療・クリニック" IsChecked="{x:Bind ViewModel.PermitsClinic, Mode=TwoWay}" />
+                            <CheckBox Content="スクール" IsChecked="{x:Bind ViewModel.PermitsSchool, Mode=TwoWay}" />
                         </controls:WrapPanel>
                         <TextBox Header="業種の詳細・制限" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Text="{x:Bind ViewModel.PermittedBusinessDetails, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBox Header="設備・利用条件の備考" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Text="{x:Bind ViewModel.FacilitiesRemarks, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
