@@ -10,7 +10,6 @@ namespace ZumenSearch.Presentation.Features.Rent.Commercials.Views;
 public sealed partial class BasicPage : Page
 {
     public ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.PropertyViewModel? ViewModel { get; private set; }
-    public DateTimeOffset MinimumBuiltYear { get; } = new(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private bool _initialized;
 
@@ -19,6 +18,7 @@ public sealed partial class BasicPage : Page
         //Debug.WriteLine("ZumenSearch.Presentation.Features.Rent.Commercials.Views.Editor.BasicPage init!");
 
         InitializeComponent();
+        BuiltYearAndMonthPicker.MinYear = new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         Loaded += Page_Loaded;
     }
@@ -50,6 +50,14 @@ public sealed partial class BasicPage : Page
     private void Page_Loaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         Init();
+    }
+
+    private void ClearBuiltYearAndMonth_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+        {
+            ViewModel.BuiltYearAndMonth = null;
+        }
     }
 
 #pragma warning disable CA1822 // Mark members as static

@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml.Controls;
 using ZumenSearch;
 using ZumenSearch.Application.Results;
 using ZumenSearch.Application.SearchResults;
+using ZumenSearch.Application.Services.Rent.Commercials;
+using ZumenSearch.Application.Services.Rent.Residentials;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Infrastructure.DataAccess;
 using ZumenSearch.Presentation.Services.Contracts;
@@ -155,6 +157,71 @@ public sealed class BuildingAgeSearchTests
                 var directory = Path.Combine(App.PropertyBlobDataFolder, prefix + name);
                 if (Directory.Exists(directory)) Directory.Delete(directory);
             }
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task PropertyEditor_Cleared1900DateRemainsUnsetAfterSave(bool residential)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ZumenSearch.Tests-{Guid.NewGuid():N}.db");
+        var id = $"age-clear-{Guid.NewGuid():N}";
+        var directory = Path.Combine(App.PropertyBlobDataFolder, id);
+        try
+        {
+            using var db = new DataAccessService();
+            var initialized = db.InitializeDatabase(path);
+            Assert.IsFalse(initialized.IsError, initialized.Error.FullDump);
+            var date = new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            if (residential)
+            {
+                var property = new Residential.Property(id, EntityStatus.New);
+                property.SetName("Building");
+                property.SetBuiltYearAndMonth(date);
+                var saved = db.UpsertRentResidential(property);
+                Assert.IsFalse(saved.IsError, saved.Error.FullDump);
+                var loaded = db.SelectRentResidentialById(id);
+                Assert.IsFalse(loaded.IsError, loaded.Error.FullDump);
+                Assert.IsNotNull(loaded.Property);
+                using var editor = new ResidentialEditor(loaded.Property, false, new NavigationStub(), null!, null!, null!, new RentResidentialPropertyService(db), null!, null!, null!);
+                Assert.AreEqual(1900, editor.BuiltYearAndMonth!.Value.Year);
+                editor.BuiltYearAndMonth = null;
+                Assert.AreEqual(string.Empty, editor.BuiltYearAndMonthPreview);
+                await editor.Save();
+                Assert.IsFalse(editor.IsDirty);
+                var reopened = db.SelectRentResidentialById(id);
+                Assert.IsFalse(reopened.IsError, reopened.Error.FullDump);
+                Assert.IsNotNull(reopened.Property);
+                Assert.IsNull(reopened.Property.BuiltYearAndMonth);
+            }
+            else
+            {
+                var property = new Commercial.Property(id, EntityStatus.New);
+                property.SetName("Building");
+                property.SetBuiltYearAndMonth(date);
+                var saved = db.UpsertRentCommercial(property);
+                Assert.IsFalse(saved.IsError, saved.Error.FullDump);
+                var loaded = db.SelectRentCommercialById(id);
+                Assert.IsFalse(loaded.IsError, loaded.Error.FullDump);
+                Assert.IsNotNull(loaded.Property);
+                using var editor = new CommercialEditor(loaded.Property, false, new NavigationStub(), null!, null!, null!, new RentCommercialPropertyService(db), null!, null!, null!);
+                Assert.AreEqual(1900, editor.BuiltYearAndMonth!.Value.Year);
+                editor.BuiltYearAndMonth = null;
+                Assert.AreEqual(string.Empty, editor.BuiltYearAndMonthPreview);
+                await editor.Save();
+                Assert.IsFalse(editor.IsDirty);
+                var reopened = db.SelectRentCommercialById(id);
+                Assert.IsFalse(reopened.IsError, reopened.Error.FullDump);
+                Assert.IsNotNull(reopened.Property);
+                Assert.IsNull(reopened.Property.BuiltYearAndMonth);
+            }
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            File.Delete(path);
+            if (Directory.Exists(directory)) Directory.Delete(directory);
         }
     }
 

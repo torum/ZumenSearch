@@ -81,7 +81,10 @@
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Row="0" Grid.Column="0">
                             <!-- 築年月（西暦 ）-->
-                            <DatePicker Header="築年月（西暦）" DayVisible="False" Language="ja-JP" MinYear="{x:Bind MinimumBuiltYear}" SelectedDate="{x:Bind ViewModel.BuiltYearAndMonth, Mode=TwoWay}" HorizontalAlignment="Left" />
+                            <StackPanel Spacing="8">
+                                <DatePicker x:Name="BuiltYearAndMonthPicker" Header="築年月（西暦）" DayVisible="False" Language="ja-JP" SelectedDate="{x:Bind ViewModel.BuiltYearAndMonth, Mode=TwoWay}" HorizontalAlignment="Left" />
+                                <Button Content="築年月をクリア" Click="ClearBuiltYearAndMonth_Click" HorizontalAlignment="Left" />
+                            </StackPanel>
                         </Grid>
                         <Grid Grid.Row="0" Grid.Column="1" Margin="12,0,0,0">
                             <!-- 和暦（IsReadOnly） -->
