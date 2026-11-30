@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -7,6 +8,17 @@ namespace ZumenSearch.Presentation.Utilities;
 public static class Common
 {
     public static string NormalizeFullWidthCharacters(string text) => text.Normalize(NormalizationForm.FormKC);
+
+    public static string NormalizeNumericText(string text)
+    {
+        var normalized = NormalizeFullWidthCharacters(text.Trim());
+        return normalized.Length == 0 ? string.Empty : decimal.Parse(normalized, NumberStyles.Number, CultureInfo.CurrentCulture).ToString(CultureInfo.InvariantCulture);
+    }
+
+    public static string FormatNumericText(string text)
+    {
+        return text.Length == 0 ? string.Empty : decimal.Parse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture).ToString(CultureInfo.CurrentCulture);
+    }
 
     public static string ReplaceZenkakuNumbers(string text)
     {
