@@ -238,6 +238,98 @@ public sealed class RentCommercialWorkflowTests
     }
 
     [TestMethod]
+    public void Search_UnspecifiedTypesAndCommissionAmountsControlFilters()
+    {
+        using var db = new TestDatabase();
+        var property = NewProperty("property", "Building");
+        Assert.IsFalse(db.Properties.Upsert(property).IsError);
+        var percent = NewListing(property, "percent", "101");
+        percent.SetHandlingTypeLabel(ListingHandlingType.OwnCompanyBrokerage);
+        percent.SetTransactionTypeLabel(ListingTransactionType.Agency);
+        percent.SetLessorCommission("10");
+        percent.SetLesseeCommission("10");
+        percent.SetListingBrokerCommission("10");
+        percent.SetTenantBrokerCommission("10");
+        Assert.IsFalse(db.Listings.Upsert(property.Id, percent).IsError);
+        var yen = NewListing(property, "yen", "102");
+        yen.SetLessorCommission("10");
+        yen.SetLesseeCommission("10");
+        yen.SetListingBrokerCommission("10");
+        yen.SetTenantBrokerCommission("10");
+        yen.SetLessorCommissionUnitTypeLabel(ListingCommissionUnitType.Yen);
+        yen.SetLesseeCommissionUnitTypeLabel(ListingCommissionUnitType.Yen);
+        yen.SetListingBrokerCommissionUnitTypeLabel(ListingCommissionUnitType.Yen);
+        yen.SetTenantBrokerCommissionUnitTypeLabel(ListingCommissionUnitType.Yen);
+        Assert.IsFalse(db.Listings.Upsert(property.Id, yen).IsError);
+
+        var criteria = new ListingSearchCriteria
+        {
+            HandlingType = new(ListingHandlingType.OwnCompanyBrokerage),
+            TransactionType = new(ListingTransactionType.Agency)
+        };
+        var selected = db.Listings.Search(criteria.ToApplicationQuery());
+        Assert.IsFalse(selected.IsError, selected.Error.FullDump);
+        Assert.AreEqual(1, selected.ListingSearchResult.Count);
+        Assert.AreEqual(percent.Id, selected.ListingSearchResult[0].Id);
+        criteria.HandlingType = new(ListingHandlingType.Unspecified);
+        var transactionOnly = db.Listings.Search(criteria.ToApplicationQuery());
+        Assert.IsFalse(transactionOnly.IsError, transactionOnly.Error.FullDump);
+        Assert.AreEqual(1, transactionOnly.ListingSearchResult.Count);
+        Assert.AreEqual(percent.Id, transactionOnly.ListingSearchResult[0].Id);
+        criteria.HandlingType = new(ListingHandlingType.OwnCompanyBrokerage);
+        criteria.TransactionType = new(ListingTransactionType.Unspecified);
+        var handlingOnly = db.Listings.Search(criteria.ToApplicationQuery());
+        Assert.IsFalse(handlingOnly.IsError, handlingOnly.Error.FullDump);
+        Assert.AreEqual(1, handlingOnly.ListingSearchResult.Count);
+        Assert.AreEqual(percent.Id, handlingOnly.ListingSearchResult[0].Id);
+        criteria.HandlingType = new(ListingHandlingType.Unspecified);
+        var unfiltered = db.Listings.Search(criteria.ToApplicationQuery());
+        Assert.IsFalse(unfiltered.IsError, unfiltered.Error.FullDump);
+        Assert.AreEqual(2, unfiltered.ListingSearchResult.Count);
+
+        Action<ListingSearchCriteria, double>[] setAmount =
+        [
+            (c, value) => c.MaximumLessorCommission = value,
+            (c, value) => c.MaximumLesseeCommission = value,
+            (c, value) => c.MaximumListingBrokerCommission = value,
+            (c, value) => c.MaximumTenantBrokerCommission = value
+        ];
+        criteria.LessorCommissionUnit = new(ListingCommissionUnitType.Percent);
+        criteria.LesseeCommissionUnit = new(ListingCommissionUnitType.Percent);
+        criteria.ListingBrokerCommissionUnit = new(ListingCommissionUnitType.Percent);
+        criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Percent);
+        foreach (var set in setAmount)
+        {
+            set(criteria, 10);
+            var matchingPercent = db.Listings.Search(criteria.ToApplicationQuery());
+            Assert.IsFalse(matchingPercent.IsError, matchingPercent.Error.FullDump);
+            Assert.AreEqual(1, matchingPercent.ListingSearchResult.Count);
+            Assert.AreEqual(percent.Id, matchingPercent.ListingSearchResult[0].Id);
+            set(criteria, double.NaN);
+        }
+        criteria.LessorCommissionUnit = new(ListingCommissionUnitType.Yen);
+        criteria.LesseeCommissionUnit = new(ListingCommissionUnitType.Yen);
+        criteria.ListingBrokerCommissionUnit = new(ListingCommissionUnitType.Yen);
+        criteria.TenantBrokerCommissionUnit = new(ListingCommissionUnitType.Yen);
+        foreach (var set in setAmount)
+        {
+            set(criteria, 10);
+            var matching = db.Listings.Search(criteria.ToApplicationQuery());
+            Assert.IsFalse(matching.IsError, matching.Error.FullDump);
+            Assert.AreEqual(1, matching.ListingSearchResult.Count);
+            Assert.AreEqual(yen.Id, matching.ListingSearchResult[0].Id);
+            set(criteria, 9);
+            var tooLow = db.Listings.Search(criteria.ToApplicationQuery());
+            Assert.IsFalse(tooLow.IsError, tooLow.Error.FullDump);
+            Assert.AreEqual(0, tooLow.ListingSearchResult.Count);
+            set(criteria, double.NaN);
+            var cleared = db.Listings.Search(criteria.ToApplicationQuery());
+            Assert.IsFalse(cleared.IsError, cleared.Error.FullDump);
+            Assert.AreEqual(2, cleared.ListingSearchResult.Count);
+        }
+    }
+
+    [TestMethod]
     public void Search_KeywordMatchesSixFieldsAndOwnership()
     {
         using var db = new TestDatabase();

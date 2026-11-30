@@ -722,14 +722,14 @@ public sealed partial class DataAccessService
 
             void AddCommissionFilter(double maximum, ZumenSearch.Domain.Entities.Rent.Residentials.ListingCommissionUnitType? unit, string amountColumn, string unitColumn, string parameterName)
             {
-                if (unit is { } commissionUnit)
-                {
-                    conditions.Add(unitColumn + " = @" + parameterName + "Unit");
-                    cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
-                }
-
                 if (double.IsFinite(maximum))
                 {
+                    if (unit is { } commissionUnit)
+                    {
+                        conditions.Add(unitColumn + " = @" + parameterName + "Unit");
+                        cmd.Parameters.AddWithValue("@" + parameterName + "Unit", commissionUnit.ToString());
+                    }
+
                     conditions.Add("CAST(REPLACE(" + amountColumn + ", ',', '') AS REAL) <= @" + parameterName);
                     cmd.Parameters.AddWithValue("@" + parameterName, maximum);
                 }

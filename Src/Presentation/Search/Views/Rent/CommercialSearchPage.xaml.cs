@@ -34,6 +34,12 @@ public sealed partial class CommercialSearchPage : Page
         ViewModel = App.GetService<MainViewModel>();
         _navigationService = App.GetService<INavigationService>();
 
+        var defaultCommissionUnit = CommissionUnits.Single(unit => unit.Key == ListingCommissionUnitType.Percent);
+        SearchCriteria.LessorCommissionUnit = defaultCommissionUnit;
+        SearchCriteria.LesseeCommissionUnit = defaultCommissionUnit;
+        SearchCriteria.ListingBrokerCommissionUnit = defaultCommissionUnit;
+        SearchCriteria.TenantBrokerCommissionUnit = defaultCommissionUnit;
+
         InitializeComponent();
 
         this.Loaded += Page_Loaded;

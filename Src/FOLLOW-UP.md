@@ -44,7 +44,7 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 **Files:** Rent Residential and Commercial search criteria and pages.
 
-- [ ] Both search pages have no explicit way to clear selected handling type, transaction type, or commission unit. Selecting 未指定 for handling or transaction filters for listings stored with that value instead of removing the filter. Verify controls interactively and review reset behavior and labels.
+- [x] Both search pages have no explicit way to clear selected handling type, transaction type, or commission unit. Selecting 未指定 for handling or transaction filters for listings stored with that value instead of removing the filter. Verify controls interactively and review reset behavior and labels.
 - [x] Residential and Commercial keyword searches cover property name, listing name, full address, real-estate ID, station name, and applicable lessor name; placeholders state the scope.
 
 ## 3. Edge cases and exception handling
@@ -53,7 +53,7 @@ Unsaved ownership changes immediately reach open listing editors, which can save
 
 **Files:** Rent Residential and Commercial property and listing view models, `Views\Listing\BasicPage.xaml`, and Residential `Views\FacilitiesPage.xaml`.
 
-- [ ] Property and listing editors catch and report population failures but can leave partially populated editors available for later changes and saves. Review initialization failure handling and protection against saving incomplete values in both implementations. In particular, report invalid saved typed-label keys and prevent saving a partially initialized editor that could overwrite the saved value.
+- [x] Property and listing editors catch and report population failures but can leave partially populated editors available for later changes and saves. Review initialization failure handling and protection against saving incomplete values in both implementations. In particular, report invalid saved typed-label keys and prevent saving a partially initialized editor that could overwrite the saved value.
 - [x] Both property editors warn when location master data is unavailable or saved components or IDs do not match. Saving uses the displayed master selections and removes unmatched components; lookup errors do not interrupt population of other fields. Automated regressions cover matching, failures, parent changes, and database round trips; verify warnings and selection cascades interactively in both workflows.
 - [x] Typed-label selections in Residential and Commercial property and listing editors compare keys and use their option-list instances; invalid assignments are reported. Automated regressions cover selection behavior; verify binding updates and navigation interactively.
 
