@@ -12,6 +12,7 @@ using ZumenSearch.Infrastructure.Configuration.Contracts;
 using ZumenSearch.Infrastructure.DataAccess.Contracts;
 using ZumenSearch.Presentation.Services.Contracts;
 using ZumenSearch.Presentation.Shell.ViewModels;
+using ZumenSearch.Presentation.Search.ViewModels;
 
 namespace ZumenSearch.Presentation.Search.Views.Rent;
 
@@ -74,9 +75,9 @@ public sealed partial class ParkingSearchResultPage : Page
             return;
         }
 
-        if (container.DataContext is not ZumenSearch.Application.SearchResults.PersonSearchResultItem searchresult)
+        if (container.DataContext is not ListingSearchResultItemViewModel searchresult)
         {
-            Debug.WriteLine($"Not LessorSearchResultItem. {container.DataContext?.GetType().FullName} @SearchResult_DoubleTapped");
+            Debug.WriteLine($"Not ListingSearchResultItemViewModel. {container.DataContext?.GetType().FullName} @SearchResult_DoubleTapped");
             return;
         }
 
@@ -85,9 +86,9 @@ public sealed partial class ParkingSearchResultPage : Page
             return;
         }
 
-        if (ViewModel.EditRentLessorCommand.CanExecute(searchresult))
+        if (ViewModel.EditRentParkingListingCommand.CanExecute(searchresult))
         {
-            ViewModel.EditRentLessorCommand.Execute(searchresult);
+            ViewModel.EditRentParkingListingCommand.Execute(searchresult);
         }
     }
 
@@ -136,9 +137,9 @@ public sealed partial class ParkingSearchResultPage : Page
             return;
         }
 
-        if (container.DataContext is not ZumenSearch.Application.SearchResults.ListingSearchResultItem)
+        if (container.DataContext is not ListingSearchResultItemViewModel)
         {
-            Debug.WriteLine($"Not ListingSearchResultItem. {container.DataContext?.GetType().FullName} @ItemContainer_RightTapped");
+            Debug.WriteLine($"Not ListingSearchResultItemViewModel. {container.DataContext?.GetType().FullName} @ItemContainer_RightTapped");
             return;
         }
 
@@ -160,9 +161,9 @@ public sealed partial class ParkingSearchResultPage : Page
             return;
         }
 
-        if (element.DataContext is not ZumenSearch.Application.SearchResults.PersonSearchResultItem searchresult)
+        if (element.DataContext is not ListingSearchResultItemViewModel searchresult)
         {
-            Debug.WriteLine($"Not LessorSearchResultItem. {element.DataContext?.GetType().FullName} @ItemContainerKeyboardAccelerator_Invoked");
+            Debug.WriteLine($"Not ListingSearchResultItemViewModel. {element.DataContext?.GetType().FullName} @ItemContainerKeyboardAccelerator_Invoked");
             return;
         }
 
@@ -171,9 +172,9 @@ public sealed partial class ParkingSearchResultPage : Page
             return;
         }
 
-        if (ViewModel.EditRentLessorCommand.CanExecute(searchresult))
+        if (ViewModel.EditRentParkingListingCommand.CanExecute(searchresult))
         {
-            ViewModel.EditRentLessorCommand.Execute(searchresult);
+            ViewModel.EditRentParkingListingCommand.Execute(searchresult);
         }
     }
 

@@ -45,6 +45,36 @@
             </ItemContainer>
         </DataTemplate>
 
+        <DataTemplate x:Key="RecentRentParkingTemplate" x:DataType="searchresultviewmodel:PropertySearchResultItemViewModel">
+            <ItemContainer DataContext="{x:Bind}" IsDoubleTapEnabled="True" AllowFocusOnInteraction="False" DoubleTapped="ItemContainer_DoubleTapped"  PointerPressed="ItemContainer_PointerPressed" PointerReleased="ItemContainer_PointerReleased" RightTapped="ItemContainer_RightTapped">
+                <ItemContainer.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Enter" Modifiers="None" Invoked="ItemsViewKeyboardAccelerator_Invoked" />
+                </ItemContainer.KeyboardAccelerators>
+                <Border Width="{StaticResource SearchThumbnailWidth}" CornerRadius="4" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Grid Height="{StaticResource SearchThumbnailHeight}">
+                        <TextBlock Text="画像・図面登録なし" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Rectangle RadiusX="3" RadiusY="3">
+                            <Rectangle.Fill>
+                                <ImageBrush ImageSource="{x:Bind ThumbImagePath, Converter={StaticResource ImagePathToImageSourceConverter}, TargetNullValue={x:Null}, Mode=OneWay}" Stretch="UniformToFill" />
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="8,4" CornerRadius="4" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="賃貸駐車場" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                        </Border>
+                        <Border VerticalAlignment="Bottom" Padding="10,8" CornerRadius="0,0,3,3" Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="更新:" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind UpdatedAt, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </ItemContainer>
+        </DataTemplate>
+
         <!-- DataTemplate for Rent Commercial -->
         <DataTemplate x:Key="RentCommercialTemplate" x:DataType="searchresultviewmodel:PropertySearchResultItemViewModel">
             <ItemContainer DataContext="{x:Bind}" IsDoubleTapEnabled="True" AllowFocusOnInteraction="False" DoubleTapped="ItemContainer_DoubleTapped"  PointerPressed="ItemContainer_PointerPressed" PointerReleased="ItemContainer_PointerReleased" RightTapped="ItemContainer_RightTapped">
@@ -110,6 +140,7 @@
         <!-- Instantiate the Selector and reference our DataTemplates -->
         <local:RecentPropertyTypeTemplateSelector x:Key="RecentPropertyTypeTemplateSelector"
             RecentRentResidentialTemplate="{StaticResource RentResidentialTemplate}"
+            RecentRentParkingTemplate="{StaticResource RecentRentParkingTemplate}"
             RecentRentCommercialTemplate="{StaticResource RentCommercialTemplate}"
             RecentSaleResidentialTemplate="{StaticResource SaleResidentialTemplate}"/>
 
@@ -154,7 +185,7 @@
                                 <MenuFlyout Placement="Bottom">
                                     <MenuFlyoutItem Text="賃貸：住居用" Command="{x:Bind ViewModel.AddNewRentResidentialCommand}"/>
                                     <MenuFlyoutItem Text="賃貸：事業用" Command="{x:Bind ViewModel.AddNewRentCommercialCommand}"/>
-                                    <MenuFlyoutItem Text="賃貸：駐車場"/>
+                                    <MenuFlyoutItem Text="賃貸：駐車場" Command="{x:Bind ViewModel.AddNewRentParkingCommand}"/>
                                     <MenuFlyoutItem Text="貸主" Command="{x:Bind ViewModel.AddNewRentLessorCommand}"/>
                                     <MenuFlyoutSeparator/>
                                     <MenuFlyoutItem Text="宅建業者" Command="{x:Bind ViewModel.AddNewBrokerCommand}"/>

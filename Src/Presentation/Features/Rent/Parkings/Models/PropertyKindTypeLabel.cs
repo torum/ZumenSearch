@@ -1,0 +1,31 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using ZumenSearch.Domain.Entities.Rent.Parkings;
+
+namespace ZumenSearch.Presentation.Features.Rent.Parkings.Models;
+
+
+// Kind：物件種目（アパート・マンション・一戸建て・他）
+public sealed class PropertyKindTypeLabel(PropertyKindType key)
+{
+    private Dictionary<PropertyKindType, string> PropertyKindTypeDictionary { get;} = new()
+        {
+            {PropertyKindType.Unspecified, "未指定"},
+            {PropertyKindType.Apartment, "アパート"},
+            {PropertyKindType.Mansion, "マンション"},
+            {PropertyKindType.House, "一戸建て"},
+            {PropertyKindType.TerraceHouse, "テラスハウス"},
+            {PropertyKindType.TownHouse, "タウンハウス"},
+            {PropertyKindType.ShareHouse, "シェアハウス"},
+            {PropertyKindType.Dormitory, "寮・下宿"}
+        };
+
+    public string Label => PropertyKindTypeDictionary[Key];
+
+    public PropertyKindType Key => key;
+
+    public static IReadOnlyList<PropertyKindTypeLabel> GetAll() => Enum.GetValues<PropertyKindType>()
+        .Select(value => new PropertyKindTypeLabel(value))
+        .ToArray();
+};

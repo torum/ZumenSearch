@@ -19,7 +19,8 @@ public sealed class PropertyListingDuplicationTests
     [TestMethod]
     public async Task ResidentialPropertyEditor_DisposeUnsubscribesMediaPropertyHandlers()
     {
-        var property = new Residential.Property("dispose-media", EntityStatus.New);
+        using var blobDirectory = new TestBlobDirectory();
+        var property = new Residential.Property(blobDirectory.Id, EntityStatus.New);
         property.SetName("Building");
         using var editor = new ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels.PropertyViewModel(property, false, new NavigationStub(), null!, null!, null!, new RentResidentialPropertyService(new ResidentialPropertyRepository()), new RentResidentialListingService(new ResidentialListingRepository()), null!, null!);
         var picture = new ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels.PropertyPictureViewModel(new Residential.PropertyPicture("picture", "picture.jpg", EntityStatus.New), editor);
@@ -258,8 +259,9 @@ public sealed class PropertyListingDuplicationTests
     [TestMethod]
     public void ResidentialDuplicateEditor_CopiesMediaAndDiscardsOnlyCopies()
     {
-        var propertyId = $"duplicate-media-{Guid.NewGuid():N}";
-        var propertyDirectory = Path.Combine(App.PropertyBlobDataFolder, propertyId);
+        using var blobDirectory = new TestBlobDirectory();
+        var propertyId = blobDirectory.Id;
+        var propertyDirectory = blobDirectory.Path;
         var sourceDirectory = Path.Combine(propertyDirectory, "source");
         var duplicateDirectory = Path.Combine(propertyDirectory, "duplicate");
         Directory.CreateDirectory(sourceDirectory);
@@ -294,8 +296,9 @@ public sealed class PropertyListingDuplicationTests
     [TestMethod]
     public void CommercialDuplicateEditor_CopiesMediaAndDiscardsOnlyCopies()
     {
-        var propertyId = $"duplicate-media-{Guid.NewGuid():N}";
-        var propertyDirectory = Path.Combine(App.PropertyBlobDataFolder, propertyId);
+        using var blobDirectory = new TestBlobDirectory();
+        var propertyId = blobDirectory.Id;
+        var propertyDirectory = blobDirectory.Path;
         var sourceDirectory = Path.Combine(propertyDirectory, "source");
         var duplicateDirectory = Path.Combine(propertyDirectory, "duplicate");
         Directory.CreateDirectory(sourceDirectory);

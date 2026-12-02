@@ -14,6 +14,7 @@ using ZumenSearch.Application.Services;
 using ZumenSearch.Application.Services.Persons;
 using ZumenSearch.Application.Services.Rent.Residentials;
 using ZumenSearch.Application.Services.Rent.Commercials;
+using ZumenSearch.Application.Services.Rent.Parkings;
 using ZumenSearch.Domain.Enums;
 using ZumenSearch.Infrastructure.Configuration.Contracts;
 using ZumenSearch.Infrastructure.DataAccess.Contracts;
@@ -62,6 +63,9 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
 
     private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Property, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.ShellPage> _shellRentCommercialPropertyFactory;
     private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> _shellRentCommercialListingFactory;
+
+    private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Property, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.ShellPage> _shellRentParkingPropertyFactory;
+    private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.ShellPage> _shellRentParkingListingFactory;
     
     private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Rent.Lessors.Views.ShellPage> _shellRentLessorFactory;
     private readonly IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Brokers.Views.ShellPage> _shellBrokerFactory;
@@ -73,6 +77,8 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
     private readonly RentResidentialListingService _rentResidentialListingService;
     private readonly RentCommercialPropertyService _rentCommercialPropertyService;
     private readonly RentCommercialListingService _rentCommercialListingService;
+    private readonly RentParkingPropertyService _rentParkingPropertyService;
+    private readonly RentParkingListingService _rentParkingListingService;
     private readonly PersonService _personService;
     private readonly INavigationService _navigationService;
     private readonly IDispatcherService _dispatcherService;
@@ -81,12 +87,14 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
 
     #endregion
 
-    public MainViewModel(IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Residentials.Property, bool, ZumenSearch.Presentation.Features.Rent.Residentials.Views.ShellPage> shellRentResidentialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Residentials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Residentials.Views.Listing.ShellPage> shellRentResidentialListingFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Property, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.ShellPage> shellRentCommercialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> shellRentCommercialListingFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Rent.Lessors.Views.ShellPage> shellRentLessorFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Sale.Residentials.Property, ZumenSearch.Presentation.Features.Sale.Residentials.Views.ShellPage> shellSaleResidentialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Brokers.Views.ShellPage> shellBrokerFactory, INavigationService navigationService, IDataAccessService dataAccessService, PropertySearchService propertySearchService, RentResidentialPropertyService rentResidentialPropertyService, RentResidentialListingService rentResidentialListingService, RentCommercialPropertyService rentCommercialPropertyService, RentCommercialListingService rentCommercialListingService, PersonService personService, IDispatcherService dispatcherService, IConfigurationService configurationService, IDialogGenericService dialogService)
+    public MainViewModel(IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Residentials.Property, bool, ZumenSearch.Presentation.Features.Rent.Residentials.Views.ShellPage> shellRentResidentialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Residentials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Residentials.Views.Listing.ShellPage> shellRentResidentialListingFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Property, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.ShellPage> shellRentCommercialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage> shellRentCommercialListingFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Property, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.ShellPage> shellRentParkingPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.ShellPage> shellRentParkingListingFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Rent.Lessors.Views.ShellPage> shellRentLessorFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Sale.Residentials.Property, ZumenSearch.Presentation.Features.Sale.Residentials.Views.ShellPage> shellSaleResidentialPropertyFactory, IAbstractFactory<ZumenSearch.Domain.Entities.Base.PersonBase, ZumenSearch.Presentation.Features.Brokers.Views.ShellPage> shellBrokerFactory, INavigationService navigationService, IDataAccessService dataAccessService, PropertySearchService propertySearchService, RentResidentialPropertyService rentResidentialPropertyService, RentResidentialListingService rentResidentialListingService, RentCommercialPropertyService rentCommercialPropertyService, RentCommercialListingService rentCommercialListingService, RentParkingPropertyService rentParkingPropertyService, RentParkingListingService rentParkingListingService, PersonService personService, IDispatcherService dispatcherService, IConfigurationService configurationService, IDialogGenericService dialogService)
     {
         _shellRentResidentialPropertyFactory = shellRentResidentialPropertyFactory;
         _shellRentResidentialListingFactory = shellRentResidentialListingFactory;
         _shellRentCommercialPropertyFactory = shellRentCommercialPropertyFactory;
         _shellRentCommercialListingFactory = shellRentCommercialListingFactory;
+        _shellRentParkingPropertyFactory = shellRentParkingPropertyFactory;
+        _shellRentParkingListingFactory = shellRentParkingListingFactory;
         _shellRentLessorFactory = shellRentLessorFactory;
         _shellSaleResidentialPropertyFactory = shellSaleResidentialPropertyFactory;
         _shellBrokerFactory = shellBrokerFactory;
@@ -97,6 +105,8 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         _rentResidentialListingService = rentResidentialListingService;
         _rentCommercialPropertyService = rentCommercialPropertyService;
         _rentCommercialListingService = rentCommercialListingService;
+        _rentParkingPropertyService = rentParkingPropertyService;
+        _rentParkingListingService = rentParkingListingService;
         _personService = personService;
         _configurationService = configurationService;
         _dispatcherService = dispatcherService;
@@ -161,6 +171,18 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
     public int RentCommercialListingEditorWinHeight { get; set; } = 768;
     public int RentCommercialListingEditorWinLeft { get; set; } = 130;
     public int RentCommercialListingEditorWinTop { get; set; } = 130;
+
+    public List<ZumenSearch.Presentation.Features.Rent.Parkings.Views.EditorWindow> RentParkingEditorList { get; } = [];
+    public int RentParkingEditorWinWidth { get; set; } = 1366;
+    public int RentParkingEditorWinHeight { get; set; } = 768;
+    public int RentParkingEditorWinLeft { get; set; } = 130;
+    public int RentParkingEditorWinTop { get; set; } = 130;
+
+    public List<ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.EditorWindow> RentParkingListingEditorList { get; } = [];
+    public int RentParkingListingEditorWinWidth { get; set; } = 1366;
+    public int RentParkingListingEditorWinHeight { get; set; } = 768;
+    public int RentParkingListingEditorWinLeft { get; set; } = 130;
+    public int RentParkingListingEditorWinTop { get; set; } = 130;
 
     public List<ZumenSearch.Presentation.Features.Rent.Lessors.Views.EditorWindow> LessorEditorList { get;} = [];
     public int LessorEditorWinWidth { get; set; } = 1366;
@@ -307,6 +329,17 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         }
     } = [];
 
+    public ObservableCollection<ListingSearchResultItemViewModel> RentParkingListingSearchResult
+    {
+        get; set
+        {
+            if (SetProperty(ref field, value))
+            {
+                //
+            }
+        }
+    } = [];
+
     public ObservableCollection<PersonSearchResultItemViewModel> RentLessorSearchResult
     {
         get; set
@@ -410,7 +443,7 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
 
         if (building.Status == EntityStatus.Saved)
         {
-            foreach (var item in RentResidentialListingSearchResult.Concat(RentCommercialListingSearchResult))
+            foreach (var item in RentResidentialListingSearchResult.Concat(RentCommercialListingSearchResult).Concat(RentParkingListingSearchResult))
             {
                 if (item.PropertyContextType != building.PropertyContextType || !item.PropertyId.Equals(building.Id, StringComparison.Ordinal)) continue;
 
@@ -432,6 +465,9 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
                 break;
             case PropertyContextType.RentCommercial:
                 results = RentCommercialListingSearchResult;
+                break;
+            case PropertyContextType.RentParking:
+                results = RentParkingListingSearchResult;
                 break;
             default:
                 return;
@@ -506,6 +542,12 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
             case ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.EditorWindow clwin:
                 RentCommercialListingEditorList.Remove(clwin);
                 break;
+            case ZumenSearch.Presentation.Features.Rent.Parkings.Views.EditorWindow pwin:
+                RentParkingEditorList.Remove(pwin);
+                break;
+            case ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.EditorWindow plwin:
+                RentParkingListingEditorList.Remove(plwin);
+                break;
             case ZumenSearch.Presentation.Features.Rent.Lessors.Views.EditorWindow lewin:
                 LessorEditorList.Remove(lewin);
                 break;
@@ -544,6 +586,14 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         foreach (var result in RentCommercialListingSearchResult.Where(result => result.Id.Equals(listingId, StringComparison.Ordinal) && result.PropertyId.Equals(propertyId, StringComparison.Ordinal)).ToList())
         {
             RentCommercialListingSearchResult.Remove(result);
+        }
+    }
+
+    public void RemoveParkingListingSearchResults(string propertyId, string listingId)
+    {
+        foreach (var result in RentParkingListingSearchResult.Where(result => result.Id.Equals(listingId, StringComparison.Ordinal) && result.PropertyId.Equals(propertyId, StringComparison.Ordinal)).ToList())
+        {
+            RentParkingListingSearchResult.Remove(result);
         }
     }
 
@@ -779,7 +829,7 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         }
         else if (selected.PropertyContextType == PropertyContextType.RentParking)
         {
-            Debug.WriteLine("EditPropertiesCommand not yet implemented.");
+            if (EditRentParkingFromIdCommand.CanExecute(propertyId)) await EditRentParkingFromIdCommand.ExecuteAsync(propertyId);
         }
         else if (selected.PropertyContextType == PropertyContextType.SaleResidential)
         {
@@ -834,7 +884,7 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         }
         else if (selected.PropertyContextType == PropertyContextType.RentParking)
         {
-            Debug.WriteLine("DuplicatePropertyCommand not yet implemented.");
+            await DuplicateRentParkingFromId(propertyId);
         }
         else if (selected.PropertyContextType == PropertyContextType.SaleResidential)
         {
@@ -890,7 +940,7 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
         }
         else if (selected.PropertyContextType == PropertyContextType.RentParking)
         {
-            Debug.WriteLine("DeletePropertyCommand not yet implemented.");
+            await DeleteRentParking(selected);
         }
         else if (selected.PropertyContextType == PropertyContextType.SaleResidential)
         {
@@ -2417,50 +2467,717 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
 
     #region == 賃貸駐車場 ==
 
+    // 建物新規追加
     [RelayCommand]
-#pragma warning disable CA1822 // Mark members as static
     private void AddNewRentParking()
-#pragma warning restore CA1822 // Mark members as static
     {
-        //
-    }
+        var newId = Guid.CreateVersion7().ToString("N");
+        var shell = _shellRentParkingPropertyFactory.Create(new ZumenSearch.Domain.Entities.Rent.Parkings.Property(newId, EntityStatus.New), false);
 
-    [RelayCommand]
-    private async Task SearchRentParking(string? queryText)
-    {
-        /*
-        if (string.IsNullOrWhiteSpace(queryText))
+        RentParkingEditorList.Add(shell.Window);
+
+        if (shell.Window.AppWindow.Presenter is OverlappedPresenter presenter)
         {
-            queryText = "*";
+            presenter.IsResizable = true;
+            presenter.IsModal = false;
+            presenter.IsAlwaysOnTop = false;
+            presenter.PreferredMinimumWidth = 1274;
+            presenter.PreferredMinimumHeight = 794;
         }
 
-        RentLessorSearchResult.Clear();
+        //var dpi = Windows.Win32.PInvoke.GetDpiForWindow(new Windows.Win32.Foundation.HWND(WinRT.Interop.WindowNative.GetWindowHandle(this)));
+        //var scalingFactor = (float)dpi / 96;
+        //AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(400.0f * scalingFactor), (int)(300.0f * scalingFactor)));
 
-        var res = await Task.Run(() => _dataAccessService.SelectRentLessorsByKeyword(queryText), _cts.Token);
+        shell.Window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(RentParkingEditorWinLeft, RentParkingEditorWinTop, RentParkingEditorWinWidth, RentParkingEditorWinHeight));
 
+        //editorWindow.AppWindow.Show();
+        shell.Window.Activate();
+        shell.Window.AppWindow.MoveInZOrderAtTop();
+    }
+
+    // 建物編集（検索結果から）
+    [RelayCommand(CanExecute = nameof(EditRentParkingCanExecute))]
+    private async Task EditRentParking(PropertySearchResultItemViewModel? selected)
+    {
+        var propertyId = selected?.Id;
+
+        if (string.IsNullOrEmpty(propertyId))
+        {
+            Debug.WriteLine("EditRentParkingCommand executed but no item is selected.");
+            return;
+        }
+
+        if (EditRentParkingFromIdCommand.CanExecute(propertyId)) await EditRentParkingFromIdCommand.ExecuteAsync(propertyId);
+    }
+    private static bool EditRentParkingCanExecute(PropertySearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        //if (string.IsNullOrEmpty(rentId))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // 建物編集（IDから）
+    [RelayCommand(CanExecute = nameof(EditRentParkingFromIdCanExecute))]
+    private async Task EditRentParkingFromId(string propertyId)
+    {
+        if (string.IsNullOrEmpty(propertyId))
+        {
+            Debug.WriteLine("EditRentParkingBldgFromId executed but no item is selected.");
+            return;
+        }
+
+        await EditRentParkingFromIdCore(propertyId);
+    }
+
+    private async Task EditRentParkingFromIdCore(string propertyId)
+    {
+        var isFound = false;
+
+        // Check if the selected item is already being edited in another window.
+        RentParkingEditorList.ForEach(editorWindow =>
+        {
+            //Debug.WriteLine($"Checking editor window with Id: {editorWindow.Id} for selected item with Id: {rentId}");
+            if (editorWindow.Id == propertyId)
+            {
+                // If the editor window for this item is already open, activate it.
+                //Debug.WriteLine($"Editor window for {rentId} is already open. Activating it.");
+                isFound = true;
+
+                editorWindow.Activate();
+
+                // Do I need this anymore?
+                //var mainWindow = App.GetService<MainWindow>();
+                //mainWindow?.AppWindow.MoveInZOrderBelow(editorWindow.AppWindow.Id);
+                editorWindow.AppWindow.MoveInZOrderAtTop();
+
+                return;
+            }
+        });
+
+        if (isFound)
+        {
+            // If the editor window for this item is already open, no need to create a new one.
+            return;
+        }
+
+        // Access Database to get the full entry data.
+        var res = await Task.Run(() => _rentParkingPropertyService.GetById(propertyId), _cts.Token);
         if (res.IsError)
         {
-            Debug.WriteLine(res.Error.ErrText + Environment.NewLine + res.Error.ErrDescription + Environment.NewLine + res.Error.ErrPlace + Environment.NewLine + res.Error.ErrPlaceParent);
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
 
-            //ErrorMain = res.Error;
-            //IsMainErrorInfoBarVisible = true;
+            ShowErrorInfoBar(res.Error);
 
-            // TODO: Show error message to user
+            return;
+        }
+
+        if (res.Property is null)
+        {
+            // TODO: Show error message to user.
+            Debug.WriteLine($"Property for {propertyId} is null. Cannot open editor.");
+            return;
+        }
+
+        var editorShell = _shellRentParkingPropertyFactory.Create(res.Property, false);//_editorFactory.Create();
+        //editorShell.ViewModel.SetListingSummaries(res.ListingSummaries);
+
+        var editorWindow = editorShell.Window;
+        if (editorWindow == null)
+        {
+            // EditorWin should be initialized in the EditorShell constructor.
+            Debug.WriteLine("EditorWin must be initialized in the EditorShell constructor");
+            return;
+        }
+
+        RentParkingEditorList.Add(editorWindow);
+
+        editorWindow.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(RentParkingEditorWinLeft, RentParkingEditorWinTop, RentParkingEditorWinWidth, RentParkingEditorWinHeight));
+        if (editorWindow.AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.IsResizable = true;
+            presenter.IsModal = false;
+            presenter.IsAlwaysOnTop = false;
+            presenter.PreferredMinimumWidth = 1274;
+            presenter.PreferredMinimumHeight = 794;
+        }
+
+        editorWindow.AppWindow.Show();
+        editorWindow.Activate();
+
+        editorWindow.AppWindow.MoveInZOrderAtTop();
+    }
+    private static bool EditRentParkingFromIdCanExecute(string propertyId)
+    {
+        if (string.IsNullOrEmpty(propertyId))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // 建物複製（IDから）
+    [RelayCommand(CanExecute = nameof(DuplicateRentParkingFromIdCanExecute))]
+    private async Task DuplicateRentParkingFromId(string propertyId)
+    {
+        if (string.IsNullOrEmpty(propertyId))
+        {
+            Debug.WriteLine("DuplicateRentParking executed but no item is selected.");
+            return;
+        }
+
+        await DuplicateRentParkingCore(propertyId);
+    }
+
+    private async Task DuplicateRentParkingCore(string propertyId)
+    {
+        // Access Database to get the full entry data.
+        var res = await Task.Run(() => _rentParkingPropertyService.GetById(propertyId, true), _cts.Token);
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
+
+            return;
+        }
+
+        if (res.Property is null)
+        {
+            // TODO: Show error message to user.
+            Debug.WriteLine($"Property for {propertyId} is null. Cannot open editor.");
+            return;
+        }
+
+        // All the ids in the duplicated property and its attachments are already new,
+        // we just need to set the BasePath for the original pictures and PDFs to the source directory.
+
+        // Set the BasePath for ORIGINAL pictures and PDFs to the source directory here.
+        // This is necessary because the duplicated property has a new ID, and we want to keep the original files in their original location
+        // so that we can copy them to the new location and also keep track of them as unsaved in the PropertyViewModel when opens the duplicated property in the editor.
+        var sourceDirectory = Path.Combine(App.PropertyBlobDataFolder, propertyId); // use the original propertyId to get the source directory for the original files.
+        foreach (var picture in res.Property.Pictures)
+        {
+            picture.BasePath = sourceDirectory;
+        }
+        foreach (var pdf in res.Property.Pdfs)
+        {
+            pdf.BasePath = sourceDirectory;
+        }
+
+        var editorShell = _shellRentParkingPropertyFactory.Create(res.Property, true);
+        //editorShell.ViewModel.SetListingSummaries(res.ListingSummaries);
+
+        var editorWindow = editorShell.Window;
+        if (editorWindow == null)
+        {
+            // EditorWin should be initialized in the EditorShell constructor.
+            Debug.WriteLine("EditorWin must be initialized in the EditorShell constructor");
+            return;
+        }
+
+        RentParkingEditorList.Add(editorWindow);
+
+        editorWindow.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(RentParkingEditorWinLeft, RentParkingEditorWinTop, RentParkingEditorWinWidth, RentParkingEditorWinHeight));
+        if (editorWindow.AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.IsResizable = true;
+            presenter.IsModal = false;
+            presenter.IsAlwaysOnTop = false;
+            presenter.PreferredMinimumWidth = 1274;
+            presenter.PreferredMinimumHeight = 794;
+        }
+
+        editorWindow.AppWindow.Show();
+        editorWindow.Activate();
+
+        editorWindow.AppWindow.MoveInZOrderAtTop();
+    }
+    private static bool DuplicateRentParkingFromIdCanExecute(string propertyId)
+    {
+        if (string.IsNullOrEmpty(propertyId))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // 物件削除
+    [RelayCommand(CanExecute = nameof(DeleteRentParkingCanExecute))]
+    private async Task DeleteRentParking(PropertySearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            Debug.WriteLine("DeleteRentParking executed but no item is selected(null).");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(selected.Id))
+        {
+            Debug.WriteLine("DeleteRentParking executed but id is emptyu.");
+            return;
+        }
+
+        await DeleteRentParkingCore(selected);
+    }
+
+    private async Task DeleteRentParkingCore(PropertySearchResultItemViewModel selected)
+    {
+        var selectedId = selected.Id;
+        var listingEditor = RentParkingListingEditorList.FirstOrDefault(editor => editor.PropertyId == selectedId);
+        if (listingEditor is not null)
+        {
+            ShowSimpleErrorInfoBar("編集画面が開いています", "物件の編集画面を閉じてから削除してください。");
+            listingEditor.Activate();
+            return;
+        }
+
+        var propertyEditor = RentParkingEditorList.FirstOrDefault(editor => editor.Id == selectedId);
+        if (propertyEditor is not null)
+        {
+            ShowSimpleErrorInfoBar("編集画面が開いています", "物件の編集画面を閉じてから削除してください。");
+            propertyEditor.Activate();
+            return;
+        }
+
+        if (await _dialogService.ShowDeleteConfirmationDialog("この物件を削除しますか？") != Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary) return;
+
+        var res = await Task.Run(() => _rentParkingPropertyService.Delete(selectedId), _cts.Token);
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
         }
         else
         {
-            RentLessorSearchResult = new(res.PersonSearchResult);
+            var searchItem = PropertySearchResult.FirstOrDefault(item => item.Id == selectedId);
+            if (searchItem is not null)
+            {
+                PropertySearchResult.Remove(searchItem);
+            }
 
-            _navigationService.NavigateTo(NavigationKeys.RentLessorSearchResult, SlideNavigationTransitionEffect.FromLeft);
+            var recentItem = RecentProperties.FirstOrDefault(item => item.Id == selectedId);
+            if (recentItem is not null)
+            {
+                RecentProperties.Remove(recentItem);
+            }
+
+            foreach (var result in RentParkingListingSearchResult.Where(result => result.PropertyId.Equals(selectedId, StringComparison.Ordinal)).ToList())
+            {
+                RentParkingListingSearchResult.Remove(result);
+            }
+
+            Debug.WriteLine($"DeleteRentParkingCommand executed for {selectedId}");
+
+            // clean up pics and pdfs.
+            var propertyDataDirectoryPath = System.IO.Path.Combine(App.PropertyBlobDataFolder, selectedId);
+            if (Directory.Exists(propertyDataDirectoryPath))
+            {
+                try
+                {
+                    Directory.Delete(propertyDataDirectoryPath, true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Debug.WriteLine($"Failed to delete property attachments '{propertyDataDirectoryPath}': {ex}");
+                    ShowSimpleErrorInfoBar("添付ファイルの削除に失敗しました", $"物件は削除されましたが、添付ファイルを削除できませんでした: {propertyDataDirectoryPath}。{ex.Message}");
+                }
+            }
         }
-        */
+    }
+    private static bool DeleteRentParkingCanExecute(PropertySearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            return false;
+        }
 
-        _navigationService.NavigateTo(RentParkingSearchResultPagePath, SlideNavigationTransitionEffect.FromLeft);
+        return true;
+    }
+
+    // 部屋検索
+    [RelayCommand]
+    private async Task SearchRentParking(ZumenSearch.Presentation.Features.Rent.Parkings.Models.ListingSearchCriteria? criteria)
+    {
+        RentParkingListingSearchCriteria searchCriteria;
+        try
+        {
+            searchCriteria = (criteria ?? new ZumenSearch.Presentation.Features.Rent.Parkings.Models.ListingSearchCriteria()).Clone().ToApplicationQuery();
+        }
+        catch (ArgumentException ex)
+        {
+            ShowSimpleErrorInfoBar("検索条件エラー", ex.Message);
+            return;
+        }
+
+        RentParkingListingSearchResult.Clear();
+        var res = await Task.Run(() => _rentParkingListingService.Search(searchCriteria), _cts.Token);
+
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
+        }
+        else
+        {
+            RentParkingListingSearchResult = new(res.ListingSearchResult.Select(item => new ListingSearchResultItemViewModel(item)));
+
+            _navigationService.NavigateTo(RentParkingSearchResultPagePath, SlideNavigationTransitionEffect.FromLeft);//Navigate(typeof(ZumenSearch.Presentation.Search.Views.SearchResultPage), null, new SlideNavigationTransitionInfo() { Effect = SlideNavigationTransitionEffect.FromRight });
+        }
+    }
+
+    // 部屋編集
+    [RelayCommand(CanExecute = nameof(EditRentParkingListingCanExecute))]
+    private async Task EditRentParkingListing(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            Debug.WriteLine("EditRentParkingRoomCommand executed but no item is selected.");
+            return;
+        }
+
+        var listingId = selected.Id;
+        var buildingId = selected.PropertyId;
+
+        if (string.IsNullOrEmpty(listingId) || string.IsNullOrEmpty(buildingId))
+        {
+            Debug.WriteLine("EditRentParkingListingCommand executed without a listing or property id.");
+            return;
+        }
+
+        await EditRentParkingListingCore(selected);
+    }
+
+    private async Task EditRentParkingListingCore(ListingSearchResultItemViewModel selected)
+    {
+        var listingId = selected.Id;
+        var buildingId = selected.PropertyId;
+
+        var editWin = RentParkingListingEditorList.FirstOrDefault(editor => editor.Id == listingId);
+        if (editWin is not null)
+        {
+            try
+            {
+                editWin.Activate();
+                editWin.AppWindow.MoveInZOrderAtTop();
+            }
+            catch (System.Runtime.InteropServices.COMException ex)
+            {
+                Debug.WriteLine($"Failed to activate listing editor: {ex}");
+                ShowSimpleErrorInfoBar("エラー", "募集物件の編集画面を開けませんでした。既存の編集画面を確認してから再試行してください。");
+            }
+            return;
+        }
+
+        //Debug.WriteLine($"EditRentParkingRoomCommand executed for {selected.Id}");
+
+        // Access Database to get the full entry data.
+        var res = await Task.Run(() => _rentParkingListingService.GetById(buildingId, listingId), _cts.Token);
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
+
+            return;
+        }
+
+        if (res.Listing is null)
+        {
+            Debug.WriteLine($"Listing for {listingId} is null. Cannot open editor.");
+            RemoveParkingListingSearchResults(buildingId, listingId);
+            ShowSimpleErrorInfoBar("募集物件が見つかりません", "募集物件が存在しないため、検索結果から削除しました。再検索して最新の情報を確認してください。");
+            return;
+        }
+
+        var editorShell = _shellRentParkingListingFactory.Create(res.Listing, false, false);
+        var propertyEditor = RentParkingEditorList.FirstOrDefault(editor => editor.Id == buildingId);
+        if (propertyEditor?.ViewModel is { } propertyViewModel) editorShell.ViewModel.SetOwnershipVisibility(propertyViewModel.IsUnitLevelOwnership);
+        var editorWindow = editorShell.Window;
+        if (editorWindow == null)
+        {
+            // EditorWin should be initialized in the EditorShell constructor.
+            Debug.WriteLine("EditorWin must be initialized in the EditorShell constructor");
+            return;
+        }
+
+        RentParkingListingEditorList.Add(editorWindow);
+
+        editorWindow.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(RentParkingListingEditorWinLeft, RentParkingListingEditorWinTop, RentParkingListingEditorWinWidth, RentParkingListingEditorWinHeight));
+        if (editorWindow.AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.IsResizable = true;
+            presenter.IsModal = false;
+            presenter.IsAlwaysOnTop = false;
+            presenter.PreferredMinimumWidth = 1274;
+            presenter.PreferredMinimumHeight = 794;
+        }
+
+        editorWindow.AppWindow.Show();
+        editorWindow.Activate();
+        editorWindow.AppWindow.MoveInZOrderAtTop();
+    }
+
+    private static bool EditRentParkingListingCanExecute(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // 部屋複製
+    [RelayCommand(CanExecute = nameof(DuplicateRentParkingListingCanExecute))]
+    private async Task DuplicateRentParkingListing(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            Debug.WriteLine("DuplicateRentParkingRoom executed but no item is selected.");
+            return;
+        }
+
+        var roomId = selected.Id;
+        var buildingId = selected.PropertyId;
+
+        if (string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(buildingId))
+        {
+            Debug.WriteLine("DuplicateRentParkingRoom executed without a listing or property id.");
+            return;
+        }
+
+        await DuplicateRentParkingListingCore(selected);
+    }
+
+    private async Task DuplicateRentParkingListingCore(ListingSearchResultItemViewModel selected)
+    {
+        var listingId = selected.Id;
+        var buildingId = selected.PropertyId;
+
+        //Debug.WriteLine($"DuplicateRentParkingListingCore executed for {selected.Id}");
+
+        // Access Database to get the full entry data.
+        var res = await Task.Run(() => _rentParkingListingService.GetById(buildingId, listingId, true), _cts.Token);
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
+
+            return;
+        }
+
+        if (res.Listing is null)
+        {
+            Debug.WriteLine($"Listing for {listingId} is null. Cannot open editor.");
+            RemoveParkingListingSearchResults(buildingId, listingId);
+            ShowSimpleErrorInfoBar("募集物件が見つかりません", "募集物件が存在しないため、検索結果から削除しました。再検索して最新の情報を確認してください。");
+            return;
+        }
+
+        // All the ids in the duplicated listing and its attachments are already new,
+        // we just need to set the BasePath for the original pictures and PDFs to the source directory.
+
+        // Set the BasePath for ORIGINAL pictures and PDFs to the source directory here.
+        // This is necessary because the duplicated listing has a new ID, and we want to keep the original files in their original location
+        // so that we can copy them to the new location and also keep track of them as unsaved in the ListingViewModel when opens the duplicated listing in the editor.
+        var sourceDirectory = Path.Combine(App.PropertyBlobDataFolder, buildingId, listingId); // use the original propertyId and listingId to get the source directory for the original files.
+        foreach (var picture in res.Listing.Pictures)
+        {
+            picture.BasePath = sourceDirectory;
+        }
+        foreach (var pdf in res.Listing.Pdfs)
+        {
+            pdf.BasePath = sourceDirectory;
+        }
+
+        // use second parameter true to indicate this is a duplicated listing, so that the editor can handle it accordingly.
+        var editorShell = _shellRentParkingListingFactory.Create(res.Listing, true, false);
+        var propertyEditor = RentParkingEditorList.FirstOrDefault(editor => editor.Id == buildingId);
+        if (propertyEditor?.ViewModel is { } propertyViewModel) editorShell.ViewModel.SetOwnershipVisibility(propertyViewModel.IsUnitLevelOwnership);
+        var editorWindow = editorShell.Window;
+        if (editorWindow is null)
+        {
+            // EditorWin should be initialized in the EditorShell constructor.
+            Debug.WriteLine("EditorWin must be initialized in the EditorShell constructor");
+            return;
+        }
+
+        RentParkingListingEditorList.Add(editorWindow);
+
+        editorWindow.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(RentParkingListingEditorWinLeft, RentParkingListingEditorWinTop, RentParkingListingEditorWinWidth, RentParkingListingEditorWinHeight));
+        if (editorWindow.AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.IsResizable = true;
+            presenter.IsModal = false;
+            presenter.IsAlwaysOnTop = false;
+            presenter.PreferredMinimumWidth = 1274;
+            presenter.PreferredMinimumHeight = 794;
+        }
+
+        editorWindow.AppWindow.Show();
+        editorWindow.Activate();
+        editorWindow.AppWindow.MoveInZOrderAtTop();
+    }
+    private static bool DuplicateRentParkingListingCanExecute(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    // 部屋削除
+    [RelayCommand(CanExecute = nameof(DeleteRentParkingListingCanExecute))]
+    private async Task DeleteRentParkingListing(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            Debug.WriteLine("DeleteRentParkingListing executed but no item is selected.");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(selected.Id))
+        {
+            Debug.WriteLine("DeleteRentParkingListing executed but id is empty.");
+            return;
+        }
+
+        var selectedPropertyId = selected.PropertyId;
+        if (string.IsNullOrWhiteSpace(selectedPropertyId))
+        {
+            ShowSimpleErrorInfoBar("エラー", "募集物件の建物IDがないため、削除できません。");
+            return;
+        }
+
+        await DeleteRentParkingListingCore(selected);
+    }
+
+    private async Task DeleteRentParkingListingCore(ListingSearchResultItemViewModel selected)
+    {
+        var selectedId = selected.Id;
+        var selectedPropertyId = selected.PropertyId;
+        var listingEditor = RentParkingListingEditorList.FirstOrDefault(editor => editor.Id == selectedId);
+        if (listingEditor is not null)
+        {
+            ShowSimpleErrorInfoBar("編集画面が開いています", "募集物件の編集画面を閉じてから削除してください。");
+            listingEditor.Activate();
+            return;
+        }
+
+        if (await _dialogService.ShowDeleteConfirmationDialog("この募集物件を削除しますか？") != Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary) return;
+
+        var res = await Task.Run(() => _rentParkingListingService.Delete(selectedId), _cts.Token);
+        if (res.IsError)
+        {
+            Debug.WriteLine(
+                res.Error.Title + Environment.NewLine +
+                res.Error.Message + Environment.NewLine +
+                res.Error.Description + Environment.NewLine +
+                res.Error.Operation + Environment.NewLine +
+                res.Error.MethodName + Environment.NewLine +
+                res.Error.FullDump);
+
+            ShowErrorInfoBar(res.Error);
+        }
+        else
+        {
+            RemoveParkingListingSearchResults(selectedPropertyId, selectedId);
+
+            Debug.WriteLine($"DeleteRentParkingRoomCommand executed for {selectedId}");
+
+            // Check if the selected item is already being edited in another window.
+            RentParkingEditorList.ForEach(editorWindow =>
+            {
+                Debug.WriteLine($"Checking editor window with Id: {editorWindow.Id} for selected item with Id: {selectedPropertyId}");
+                if (editorWindow.Id == selectedPropertyId)
+                {
+                    // If the editor window for this item is already open, remove the listing.
+                    //Debug.WriteLine($"Editor window for {selected.PropertyId} is already open. Removing listing.");
+
+                    // remove listing from the editor window's ViewModel if it exists.
+                    WeakReferenceMessenger.Default.Send(new ZumenSearch.Presentation.Messaging.ListingDeletedMessage(selectedId));
+
+                    return;
+                }
+            });
+
+            // clean up pics and pdfs.
+            var listingDataDirectoryPath = System.IO.Path.Combine(App.PropertyBlobDataFolder, selectedPropertyId, selectedId);
+            if (Directory.Exists(listingDataDirectoryPath))
+            {
+                try
+                {
+                    Directory.Delete(listingDataDirectoryPath, true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Debug.WriteLine($"Failed to delete listing attachments '{listingDataDirectoryPath}': {ex}");
+                    ShowSimpleErrorInfoBar("添付ファイルの削除に失敗しました", $"募集物件は削除されましたが、添付ファイルを削除できませんでした: {listingDataDirectoryPath}。{ex.Message}");
+                }
+            }
+        }
+    }
+    private static bool DeleteRentParkingListingCanExecute(ListingSearchResultItemViewModel? selected)
+    {
+        if (selected is null)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     #endregion
 
-    #region == 貸主 == 
+    #region == 貸主 ==
 
     [RelayCommand]
     private async Task SearchRentLessor(string? queryText)

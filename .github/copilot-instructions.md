@@ -11,6 +11,7 @@ Strictly follow these boundaries:
 - For the current database redesign, implement only the fresh database schema; do not add migration logic. The user will delete the existing database file and local cache.
 - Avoid presenting code changes as unified diff/patch blocks; use clear replacement code snippets with line numbers and file names and paths or concise prose instead.
 - Maintain the application as a single project for the foreseeable future, enforcing cleaner internal boundaries rather than splitting into multiple projects.
+- Tests must use unique, test-owned paths and clean up their files and directories even when tests fail. Use temporary paths where possible; tests that require the application blob folder must use unique property IDs, verify their directories do not already exist, and clean up only those owned directories. Keep parallel tests isolated and never delete pre-existing user data.
 
 ## Code Style
 

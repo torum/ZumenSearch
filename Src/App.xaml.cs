@@ -10,6 +10,7 @@ using ZumenSearch.Application.Services;
 using ZumenSearch.Application.Services.Persons;
 using ZumenSearch.Application.Services.Rent.Residentials;
 using ZumenSearch.Application.Services.Rent.Commercials;
+using ZumenSearch.Application.Services.Rent.Parkings;
 using ZumenSearch.Infrastructure.Configuration;
 using ZumenSearch.Infrastructure.Configuration.Contracts;
 using ZumenSearch.Infrastructure.DataAccess;
@@ -129,6 +130,10 @@ public partial class App : Microsoft.UI.Xaml.Application
                 services.AddSingleton<IRentResidentialListingRepository>(provider => provider.GetRequiredService<DataAccessService>());
                 services.AddSingleton<IRentCommercialPropertyRepository>(provider => provider.GetRequiredService<DataAccessService>());
                 services.AddSingleton<IRentCommercialListingRepository>(provider => provider.GetRequiredService<DataAccessService>());
+                services.AddSingleton<IRentParkingPropertyRepository>(provider => provider.GetRequiredService<DataAccessService>());
+                services.AddSingleton<IRentParkingListingRepository>(provider => provider.GetRequiredService<DataAccessService>());
+                services.AddTransient<RentParkingPropertyService>();
+                services.AddTransient<RentParkingListingService>();
                 services.AddTransient<PropertySearchService>();
                 services.AddTransient<RentResidentialPropertyService>();
                 services.AddTransient<RentResidentialListingService>();
@@ -167,6 +172,16 @@ public partial class App : Microsoft.UI.Xaml.Application
                 services.AddTransient<ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage>();
                 services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, INavigationGenericService, IDialogGenericService, ZumenSearch.Presentation.Features.Rent.Commercials.ViewModels.ListingViewModel>();
                 services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Commercials.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Commercials.Views.Listing.ShellPage>();
+
+                services.AddTransient<ZumenSearch.Presentation.Features.Rent.Parkings.ViewModels.PropertyViewModel>();
+                services.AddTransient<ZumenSearch.Presentation.Features.Rent.Parkings.Views.ShellPage>();
+                services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Property, bool, INavigationGenericService, IDialogGenericService, ZumenSearch.Presentation.Features.Rent.Parkings.ViewModels.PropertyViewModel>();
+                services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Property, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.ShellPage>();
+
+                services.AddTransient<ZumenSearch.Presentation.Features.Rent.Parkings.ViewModels.ListingViewModel>();
+                services.AddTransient<ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.ShellPage>();
+                services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Listing, bool, bool, INavigationGenericService, IDialogGenericService, ZumenSearch.Presentation.Features.Rent.Parkings.ViewModels.ListingViewModel>();
+                services.AddGenericFactory<ZumenSearch.Domain.Entities.Rent.Parkings.Listing, bool, bool, ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.ShellPage>();
 
                 services.AddTransient<ZumenSearch.Presentation.Features.Rent.Lessors.ViewModels.LessorViewModel>();
                 services.AddTransient<ZumenSearch.Presentation.Features.Rent.Lessors.Views.ShellPage>();

@@ -182,6 +182,38 @@ public sealed class ListingSearchResultSynchronizationTests
         CollectionAssert.AreEqual(new[] { otherContext }, Results(main, !commercial));
     }
 
+    [TestMethod]
+    public void ParkingUpdates_OnlyUpdateMatchingSavedPropertyAndListing()
+    {
+        using var main = CreateMain(new RepositoryStub());
+        var first = NewResult("first", "property", PropertyContextType.RentParking);
+        var second = NewResult("second", "property", PropertyContextType.RentParking);
+        var other = NewResult("first", "other", PropertyContextType.RentParking);
+        var residential = NewResult("first", "property", PropertyContextType.RentResidential);
+        main.RentParkingListingSearchResult.Add(first);
+        main.RentParkingListingSearchResult.Add(second);
+        main.RentParkingListingSearchResult.Add(other);
+        main.RentResidentialListingSearchResult.Add(residential);
+
+        var property = new ZumenSearch.Domain.Entities.Rent.Parkings.Property("property", EntityStatus.Saved);
+        property.SetName("Parking renamed");
+        main.Receive(new PropertyUpdatedMessage(property));
+
+        Assert.AreEqual("Parking renamed", first.PropertyName);
+        Assert.AreEqual("Parking renamed", second.PropertyName);
+        Assert.AreEqual("Old building", other.PropertyName);
+        Assert.AreEqual("Old building", residential.PropertyName);
+
+        var listing = new ZumenSearch.Domain.Entities.Rent.Parkings.Listing("first", EntityStatus.Saved, "property", EntityStatus.Saved, false, "Parking renamed", string.Empty);
+        listing.SetName("Space A");
+        main.Receive(new ListingUpdatedMessage(listing));
+
+        Assert.AreEqual("Space A", first.Name);
+        Assert.AreEqual("second", second.Name);
+        Assert.AreEqual("first", other.Name);
+        Assert.AreEqual("first", residential.Name);
+    }
+
     private static PropertyContextType Context(bool commercial) => commercial ? PropertyContextType.RentCommercial : PropertyContextType.RentResidential;
 
     private static ObservableCollection<ListingSearchResultItemViewModel> Results(MainViewModel main, bool commercial) => commercial ? main.RentCommercialListingSearchResult : main.RentResidentialListingSearchResult;
@@ -194,7 +226,7 @@ public sealed class ListingSearchResultSynchronizationTests
         return new ListingSearchResultItemViewModel(model);
     }
 
-    private static MainViewModel CreateMain(RepositoryStub repository, DialogStub? dialog = null) => new(shellRentResidentialPropertyFactory: null!, shellRentResidentialListingFactory: null!, shellRentCommercialPropertyFactory: null!, shellRentCommercialListingFactory: null!, shellRentLessorFactory: null!, shellSaleResidentialPropertyFactory: null!, shellBrokerFactory: null!, navigationService: null!, dataAccessService: null!, propertySearchService: null!, rentResidentialPropertyService: new RentResidentialPropertyService(repository), rentResidentialListingService: new RentResidentialListingService(repository), rentCommercialPropertyService: new RentCommercialPropertyService(repository), rentCommercialListingService: new RentCommercialListingService(repository), personService: null!, dispatcherService: null!, configurationService: null!, dialogService: dialog ?? new DialogStub());
+    private static MainViewModel CreateMain(RepositoryStub repository, DialogStub? dialog = null) => new(shellRentResidentialPropertyFactory: null!, shellRentResidentialListingFactory: null!, shellRentCommercialPropertyFactory: null!, shellRentCommercialListingFactory: null!, shellRentParkingPropertyFactory: null!, shellRentParkingListingFactory: null!, shellRentLessorFactory: null!, shellSaleResidentialPropertyFactory: null!, shellBrokerFactory: null!, navigationService: null!, dataAccessService: null!, propertySearchService: null!, rentResidentialPropertyService: new RentResidentialPropertyService(repository), rentResidentialListingService: new RentResidentialListingService(repository), rentCommercialPropertyService: new RentCommercialPropertyService(repository), rentCommercialListingService: new RentCommercialListingService(repository), rentParkingPropertyService: null!, rentParkingListingService: null!, personService: null!, dispatcherService: null!, configurationService: null!, dialogService: dialog ?? new DialogStub());
 
     private sealed class RepositoryStub : IRentResidentialPropertyRepository, IRentCommercialPropertyRepository, IRentResidentialListingRepository, IRentCommercialListingRepository
     {

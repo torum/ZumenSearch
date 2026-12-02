@@ -658,6 +658,230 @@ public sealed class ConfigurationService : IConfigurationService
 
             #endregion
 
+            #region == RentParkingEditorWindow setting ==
+
+            // Sub Window element
+            subWindow = _xdoc.Root.Element("RentParkingEditorWindow");
+            if (subWindow is not null)
+            {
+                int wY = 24;
+                int wX = 24;
+
+                // Window sizes
+                var hoge = subWindow.Attribute("top");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wY))
+                    {
+                        config.RentParkingEditorWindow.Top = wY;
+                    }
+                }
+
+                hoge = subWindow.Attribute("left");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wX))
+                    {
+                        config.RentParkingEditorWindow.Left = wX;
+                    }
+                }
+
+                hoge = subWindow.Attribute("height");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingEditorWindow.Height = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                hoge = subWindow.Attribute("width");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingEditorWindow.Width = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                // Restore window sizes
+                hoge = subWindow.Attribute("restoreTop");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wY))
+                    {
+                        config.RentParkingEditorWindow.RestoreTop = wY;
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreLeft");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wX))
+                    {
+                        config.RentParkingEditorWindow.RestoreLeft = wX;
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreHeight");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingEditorWindow.RestoreHeight = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreWidth");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingEditorWindow.RestoreWidth = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                // Window state
+                hoge = subWindow.Attribute("state");
+                if (hoge is not null)
+                {
+                    if (hoge.Value == "Maximized")
+                    {
+                        // TODO: Since there is no restorebounds in AvaloniaUI or WinUI3.....
+                        config.RentParkingEditorWindow.WindowState = WindowStateOption.Maximized;
+                    }
+                    else if (hoge.Value == "Normal")
+                    {
+                        config.RentParkingEditorWindow.WindowState = WindowStateOption.Restored;
+                    }
+                    else if (hoge.Value == "Minimized")
+                    {
+                        // Ignore minimized state, and restore to normal state.
+                        config.RentParkingEditorWindow.WindowState = WindowStateOption.Restored;
+                    }
+                }
+
+                #region == Layout ==
+
+
+                #endregion
+
+            }
+
+            #endregion
+
+            #region == RentParkingListingEditorWindow setting ==
+
+            // Sub Window element
+            subWindow = _xdoc.Root.Element("RentParkingListingEditorWindow");
+            if (subWindow is not null)
+            {
+                int wY = 24;
+                int wX = 24;
+
+                // Window sizes
+                var hoge = subWindow.Attribute("top");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wY))
+                    {
+                        config.RentParkingListingEditorWindow.Top = wY;
+                    }
+                }
+
+                hoge = subWindow.Attribute("left");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wX))
+                    {
+                        config.RentParkingListingEditorWindow.Left = wX;
+                    }
+                }
+
+                hoge = subWindow.Attribute("height");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingListingEditorWindow.Height = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                hoge = subWindow.Attribute("width");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingListingEditorWindow.Width = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                // Restore window sizes
+                hoge = subWindow.Attribute("restoreTop");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wY))
+                    {
+                        config.RentParkingListingEditorWindow.RestoreTop = wY;
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreLeft");
+                if (hoge is not null)
+                {
+                    if (Int32.TryParse(hoge.Value, out wX))
+                    {
+                        config.RentParkingListingEditorWindow.RestoreLeft = wX;
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreHeight");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingListingEditorWindow.RestoreHeight = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                hoge = subWindow.Attribute("restoreWidth");
+                if (hoge is not null)
+                {
+                    if (!string.IsNullOrEmpty(hoge.Value))
+                    {
+                        config.RentParkingListingEditorWindow.RestoreWidth = Int32.Parse(hoge.Value, CultureInfo.InvariantCulture);
+                    }
+                }
+
+                // Window state
+                hoge = subWindow.Attribute("state");
+                if (hoge is not null)
+                {
+                    if (hoge.Value == "Maximized")
+                    {
+                        // TODO: Since there is no restorebounds in AvaloniaUI or WinUI3.....
+                        config.RentParkingListingEditorWindow.WindowState = WindowStateOption.Maximized;
+                    }
+                    else if (hoge.Value == "Normal")
+                    {
+                        config.RentParkingListingEditorWindow.WindowState = WindowStateOption.Restored;
+                    }
+                    else if (hoge.Value == "Minimized")
+                    {
+                        // Ignore minimized state, and restore to normal state.
+                        config.RentParkingListingEditorWindow.WindowState = WindowStateOption.Restored;
+                    }
+                }
+
+                #region == Layout ==
+
+
+                #endregion
+
+            }
+
+            #endregion
+
             #region == LessorEditorWindow setting ==
 
             // Sub Window element
@@ -1336,6 +1560,130 @@ public sealed class ConfigurationService : IConfigurationService
         w = config.RentCommercialListingEditorWindow;
         // Window element
         subWindow = doc.CreateElement(string.Empty, "RentCommercialListingEditorWindow", string.Empty);
+
+        // Window attributes
+
+        attrs = doc.CreateAttribute("height");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Height.ToString(CultureInfo.InvariantCulture) : w.RestoreHeight.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("width");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Width.ToString(CultureInfo.InvariantCulture) : w.RestoreWidth.ToString(CultureInfo.InvariantCulture);
+
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("top");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Top.ToString(CultureInfo.InvariantCulture) : w.RestoreTop.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("left");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Left.ToString(CultureInfo.InvariantCulture) : w.RestoreLeft.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        // Restore window sizes
+        attrs = doc.CreateAttribute("restoreHeight");
+        attrs.Value = w.RestoreHeight.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreWidth");
+        attrs.Value = w.RestoreWidth.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreTop");
+        attrs.Value = w.RestoreTop.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreLeft");
+        attrs.Value = w.RestoreLeft.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("state");
+        attrs.Value = w.WindowState switch
+        {
+            WindowStateOption.Maximized => "Maximized",
+            WindowStateOption.Restored => "Normal",
+            WindowStateOption.Minimized => "Minimized",
+            _ => attrs.Value
+        };
+        subWindow.SetAttributeNode(attrs);
+
+        #region == Layout ==
+
+
+        #endregion
+
+        // set subWindow element to root.
+        root.AppendChild(subWindow);
+
+        #endregion
+
+        #region == RentParkingEditorWindow settings ==
+
+        w = config.RentParkingEditorWindow;
+        // Window element
+        subWindow = doc.CreateElement(string.Empty, "RentParkingEditorWindow", string.Empty);
+
+        // Window attributes
+
+        attrs = doc.CreateAttribute("height");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Height.ToString(CultureInfo.InvariantCulture) : w.RestoreHeight.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("width");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Width.ToString(CultureInfo.InvariantCulture) : w.RestoreWidth.ToString(CultureInfo.InvariantCulture);
+
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("top");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Top.ToString(CultureInfo.InvariantCulture) : w.RestoreTop.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("left");
+        attrs.Value = w.WindowState == WindowStateOption.Restored ? w.Left.ToString(CultureInfo.InvariantCulture) : w.RestoreLeft.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        // Restore window sizes
+        attrs = doc.CreateAttribute("restoreHeight");
+        attrs.Value = w.RestoreHeight.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreWidth");
+        attrs.Value = w.RestoreWidth.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreTop");
+        attrs.Value = w.RestoreTop.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("restoreLeft");
+        attrs.Value = w.RestoreLeft.ToString(CultureInfo.InvariantCulture);
+        subWindow.SetAttributeNode(attrs);
+
+        attrs = doc.CreateAttribute("state");
+        attrs.Value = w.WindowState switch
+        {
+            WindowStateOption.Maximized => "Maximized",
+            WindowStateOption.Restored => "Normal",
+            WindowStateOption.Minimized => "Minimized",
+            _ => attrs.Value
+        };
+        subWindow.SetAttributeNode(attrs);
+
+        #region == Layout ==
+
+
+        #endregion
+
+        // set subWindow element to root.
+        root.AppendChild(subWindow);
+
+        #endregion
+
+        #region == RentParkingListingEditorWindow settings ==
+
+        w = config.RentParkingListingEditorWindow;
+        // Window element
+        subWindow = doc.CreateElement(string.Empty, "RentParkingListingEditorWindow", string.Empty);
 
         // Window attributes
 

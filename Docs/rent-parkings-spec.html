@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rent Parkings — specification placeholder</title>
+  <title>Rent Parkings — initial common fields</title>
   <style>
     :root { color-scheme: light dark; --background: #ffffff; --text: #20252b; --link: #0053a6; --notice-background: #fff6e5; --notice-border: #a86500; }
     body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 90rem; margin: 0 auto; padding: 1.5rem; color: var(--text); background: var(--background); }
@@ -16,8 +16,15 @@
 </head>
 <body>
   <nav aria-label="Index"><a href="index.html">Back to index</a></nav>
-  <h1>Rent Parkings: specification placeholder</h1>
-  <p class="notice"><strong>Planned — not yet implemented.</strong> Parking rental fields, behavior and database schema have not been specified. This page is a placeholder for future design work.</p>
+  <h1>Rent Parkings: initial common fields</h1>
+  <p class="notice"><strong>Fresh schema only.</strong> Delete the existing database and local cache before using this version. No migration is provided. Parking-specific fields will be designed later.</p>
+  <p>Parking uses the Rent Residentials workflows as its template. The initial editors expose only common fields and linked records:</p>
+  <ul>
+    <li><strong>Property:</strong> 物件名, 不動産番号, 特定コード, 備考, 所在地 and up to four 交通 entries. Shared identification, location and transport values are stored in <code>properties</code>; remarks are stored in <code>rent_parkings</code>.</li>
+    <li><strong>Listing:</strong> 募集名, 賃料, 敷金 and 礼金, stored in <code>rent_parking_listings</code>. Deposit and key money use the existing Residential amount and unit handling. Unspecified rent is stored as zero, as in Residential.</li>
+    <li><strong>Linked records:</strong> lessors, brokers, pictures and PDFs follow Residential's property- and listing-level workflows. Attachment files are stored separately from their database metadata. Ownership-dependent restrictions are recorded in <code>rent-parking-bugs.txt</code>.</li>
+  </ul>
+  <p>Management fees, residential-only property and listing fields and Parking-specific fields are not part of the initial editor. Search supports keyword, property name, address, station, line, lessor, real-estate ID, rent range, no deposit, no key money and maximum walking time.</p>
   <h2>Related specifications</h2>
   <ul>
     <li><a href="common-property-spec.html">Common property</a> — shared property fields for consideration.</li>

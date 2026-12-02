@@ -16,6 +16,7 @@ namespace ZumenSearch.Presentation.Search.Views;
 public partial class RecentPropertyTypeTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? RecentRentResidentialTemplate { get; set; }
+    public DataTemplate? RecentRentParkingTemplate { get; set; }
     public DataTemplate? RecentRentCommercialTemplate { get; set; }
     public DataTemplate? RecentSaleResidentialTemplate { get; set; }
 
@@ -26,6 +27,10 @@ public partial class RecentPropertyTypeTemplateSelector : DataTemplateSelector
             if (searchResultItem.PropertyContextType == PropertyContextType.RentResidential)
             {
                 return RecentRentResidentialTemplate;
+            }
+            else if (searchResultItem.PropertyContextType == PropertyContextType.RentParking)
+            {
+                return RecentRentParkingTemplate;
             }
             else if (searchResultItem.PropertyContextType == PropertyContextType.RentCommercial)
             {

@@ -223,6 +223,50 @@ public sealed partial class MainWindow : Window
         }
 
         //
+        _viewModel.RentParkingEditorWinTop = config.RentParkingEditorWindow.Top;
+        _viewModel.RentParkingEditorWinLeft = config.RentParkingEditorWindow.Left;
+        _viewModel.RentParkingEditorWinHeight = config.RentParkingEditorWindow.Height;
+        _viewModel.RentParkingEditorWinWidth = config.RentParkingEditorWindow.Width;
+        if (_viewModel.RentParkingEditorWinWidth < 500)
+        {
+            _viewModel.RentParkingEditorWinWidth = 500;
+        }
+        if (_viewModel.RentParkingEditorWinHeight < 500)
+        {
+            _viewModel.RentParkingEditorWinHeight = 500;
+        }
+        if (_viewModel.RentParkingEditorWinTop < 0)
+        {
+            _viewModel.RentParkingEditorWinTop = 0;
+        }
+        if (_viewModel.RentParkingEditorWinLeft < 0)
+        {
+            _viewModel.RentParkingEditorWinLeft = 0;
+        }
+
+        //
+        _viewModel.RentParkingListingEditorWinTop = config.RentParkingListingEditorWindow.Top;
+        _viewModel.RentParkingListingEditorWinLeft = config.RentParkingListingEditorWindow.Left;
+        _viewModel.RentParkingListingEditorWinHeight = config.RentParkingListingEditorWindow.Height;
+        _viewModel.RentParkingListingEditorWinWidth = config.RentParkingListingEditorWindow.Width;
+        if (_viewModel.RentParkingListingEditorWinWidth < 500)
+        {
+            _viewModel.RentParkingListingEditorWinWidth = 500;
+        }
+        if (_viewModel.RentParkingListingEditorWinHeight < 500)
+        {
+            _viewModel.RentParkingListingEditorWinHeight = 500;
+        }
+        if (_viewModel.RentParkingListingEditorWinTop < 0)
+        {
+            _viewModel.RentParkingListingEditorWinTop = 0;
+        }
+        if (_viewModel.RentParkingListingEditorWinLeft < 0)
+        {
+            _viewModel.RentParkingListingEditorWinLeft = 0;
+        }
+
+        //
         _viewModel.LessorEditorWinTop = config.LessorEditorWindow.Top;
         _viewModel.LessorEditorWinLeft = config.LessorEditorWindow.Left;
         _viewModel.LessorEditorWinHeight = config.LessorEditorWindow.Height;
@@ -542,6 +586,138 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        if (_viewModel.RentParkingListingEditorList.Count > 0)
+        {
+            foreach (var editor in _viewModel.RentParkingListingEditorList)
+            {
+                if (editor.ViewModel is null)
+                {
+                    Debug.WriteLine("AppWindow_Closing: editor.ViewModel is null");
+                    continue;
+                }
+                if (editor.ViewModel.IsDirty)
+                    //|| editor.ViewModel.SaveCommand.IsRunning || editor.ViewModel.IsClosing || editor.ViewModel.IsPropertyBusy || editor.ViewModel.HasPendingEditorOperations)
+                {
+                    args.Cancel = true;
+                    isCancel = true;
+
+                    try
+                    {
+                        IntPtr hWnd = WindowNative.GetWindowHandle(editor);
+                        NativeMethods.ShowWindow(hWnd, NativeMethods.SW_RESTORE); // Ensure it's not minimized
+                        NativeMethods.SetForegroundWindow(hWnd); // Attempt to set it as the foreground window
+
+                        editor.Activate();
+                        editor.AppWindow.MoveInZOrderAtTop();
+
+                        // Show comfirmation dialog to user to save changes or not.
+                        if (editor.Content is ZumenSearch.Presentation.Features.Rent.Parkings.Views.Listing.ShellPage shell)
+                        {
+                            await shell.ShowEditorCloseConfirmationDialog();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"@AppWindow_Closing: {ex}");
+                        args.Cancel = true;
+                        isCancel = true;
+                        continue;
+                    }
+                    finally
+                    {
+
+                    }
+
+                    break;
+                }
+            }
+
+            if (!isCancel)
+            {
+                foreach (var editor in _viewModel.RentParkingListingEditorList.ToList()) // Create snapshot of the list to avoid collection modification issues during iteration
+                {
+                    //IntPtr hWnd = WindowNative.GetWindowHandle(editor);
+                    //NativeMethods.ShowWindow(hWnd, NativeMethods.SW_RESTORE); // Ensure it's not minimized
+
+                    //editor.Activate();
+
+                    editor.Close();
+                }
+            }
+        }
+
+        if (isCancel || _viewModel.RentParkingListingEditorList.Count > 0)
+        {
+            _isClosing = false;
+            return;
+        }
+
+        if (_viewModel.RentParkingEditorList.Count > 0)
+        {
+            foreach (var editor in _viewModel.RentParkingEditorList)
+            {
+                if (editor.ViewModel is null)
+                {
+                    Debug.WriteLine("AppWindow_Closing: editor.ViewModel is null");
+                    continue;
+                }
+                if (editor.ViewModel.IsDirty)
+                    //|| editor.ViewModel.IsSaving || editor.ViewModel.IsClosing || editor.ViewModel.IsPropertyBusy || editor.ViewModel.HasPendingEditorOperations || editor.ViewModel.UnsavedChildEditorList.Count > 0)
+                {
+                    Debug.WriteLine($"AppWindow_Closing: editor {editor.Title} is dirty or has unsaved changes.");
+
+                    args.Cancel = true;
+                    isCancel = true;
+
+                    try
+                    {
+                        IntPtr hWnd = WindowNative.GetWindowHandle(editor);
+                        NativeMethods.ShowWindow(hWnd, NativeMethods.SW_RESTORE); // Ensure it's not minimized
+                        NativeMethods.SetForegroundWindow(hWnd); // Attempt to set it as the foreground window
+
+                        editor.Activate();
+                        editor.AppWindow.MoveInZOrderAtTop();
+
+                        // Show comfirmation dialog to user to save changes or not.
+                        if (editor.Content is ZumenSearch.Presentation.Features.Rent.Parkings.Views.ShellPage shell)
+                        {
+                            await shell.ShowEditorCloseConfirmationDialog();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"@AppWindow_Closing: {ex}");
+                        args.Cancel = true;
+                        isCancel = true;
+                        continue;
+                    }
+
+                    break;
+                }
+            }
+
+            if (!isCancel)
+            {
+                foreach (var editor in _viewModel.RentParkingEditorList.ToList()) // Create snapshot of the list to avoid collection modification issues during iteration
+                {
+                    //IntPtr hWnd = WindowNative.GetWindowHandle(editor);
+                    //NativeMethods.ShowWindow(hWnd, NativeMethods.SW_RESTORE); // Ensure it's not minimized
+
+                    //editor.Activate();
+
+                    Debug.WriteLine($"AppWindow_Closing: Closing editor {editor.Title} with ViewModel {editor.ViewModel?.GetType().Name}");
+
+                    editor.Close();
+                }
+            }
+        }
+
+        if (isCancel || _viewModel.RentParkingEditorList.Count > 0)
+        {
+            _isClosing = false;
+            return;
+        }
+
         if (_viewModel.LessorEditorList.Count > 0)
         {
             foreach (var editor in _viewModel.LessorEditorList)
@@ -831,6 +1007,16 @@ public sealed partial class MainWindow : Window
         config.RentCommercialListingEditorWindow.Left = _viewModel.RentCommercialListingEditorWinLeft;
         config.RentCommercialListingEditorWindow.Height = _viewModel.RentCommercialListingEditorWinHeight;
         config.RentCommercialListingEditorWindow.Width = _viewModel.RentCommercialListingEditorWinWidth;
+
+        config.RentParkingEditorWindow.Top = _viewModel.RentParkingEditorWinTop;
+        config.RentParkingEditorWindow.Left = _viewModel.RentParkingEditorWinLeft;
+        config.RentParkingEditorWindow.Height = _viewModel.RentParkingEditorWinHeight;
+        config.RentParkingEditorWindow.Width = _viewModel.RentParkingEditorWinWidth;
+
+        config.RentParkingListingEditorWindow.Top = _viewModel.RentParkingListingEditorWinTop;
+        config.RentParkingListingEditorWindow.Left = _viewModel.RentParkingListingEditorWinLeft;
+        config.RentParkingListingEditorWindow.Height = _viewModel.RentParkingListingEditorWinHeight;
+        config.RentParkingListingEditorWindow.Width = _viewModel.RentParkingListingEditorWinWidth;
 
         config.LessorEditorWindow.Top = _viewModel.LessorEditorWinTop;
         config.LessorEditorWindow.Left = _viewModel.LessorEditorWinLeft;

@@ -1677,7 +1677,7 @@ public sealed class RentCommercialWorkflowTests
     public async Task PropertyEditor_NullManagementSelectionRetainsVisibilityAndSavesSelection()
     {
         using var db = new TestDatabase();
-        var property = NewProperty("management-null", "Commercial building");
+        var property = NewProperty($"management-null-{Guid.NewGuid():N}", "Commercial building");
         using var editor = new PropertyViewModel(property, false, new NavigationStub(), null!, null!, null!, new RentCommercialPropertyService(db.Properties), null!, null!, null!);
         editor.SelectedKanriShutai = editor.KanriShutais.First(item => item.Key == Property.EnumKanriShutai.Tasya);
         editor.SelectedKanriShutai = null;
@@ -2872,11 +2872,14 @@ public sealed class RentCommercialWorkflowTests
 
     private Property NewProperty(string id, string name)
     {
-        var directory = Path.Combine(ZumenSearch.App.PropertyBlobDataFolder, id);
-        if (!_propertyBlobDirectories.Contains(directory))
+        if (id.Length > 33 && id[^33] == '-' && Guid.TryParseExact(id[^32..], "N", out _))
         {
-            Assert.IsFalse(Directory.Exists(directory), $"Refusing to use a pre-existing blob directory: {directory}");
-            _propertyBlobDirectories.Add(directory);
+            var directory = Path.Combine(ZumenSearch.App.PropertyBlobDataFolder, id);
+            if (!_propertyBlobDirectories.Contains(directory))
+            {
+                Assert.IsFalse(Directory.Exists(directory) || File.Exists(directory), $"Refusing to use a pre-existing blob path: {directory}");
+                _propertyBlobDirectories.Add(directory);
+            }
         }
 
         var property = new Property(id, EntityStatus.New);

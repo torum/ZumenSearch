@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -18,6 +18,7 @@ namespace ZumenSearch.Presentation.Search.Views;
 public partial class PropertyTypeTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? RentResidentialTemplate { get; set; }
+    public DataTemplate? RentParkingTemplate { get; set; }
     public DataTemplate? RentCommercialTemplate { get; set; }
     public DataTemplate? SaleResidentialTemplate { get; set; }
 
@@ -28,6 +29,10 @@ public partial class PropertyTypeTemplateSelector : DataTemplateSelector
             if (searchResultItem.PropertyContextType == PropertyContextType.RentResidential)
             {
                 return RentResidentialTemplate;
+            }
+            else if (searchResultItem.PropertyContextType == PropertyContextType.RentParking)
+            {
+                return RentParkingTemplate;
             }
             else if (searchResultItem.PropertyContextType == PropertyContextType.RentCommercial)
             {

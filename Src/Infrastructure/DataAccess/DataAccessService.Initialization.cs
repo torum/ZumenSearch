@@ -375,6 +375,92 @@ public sealed partial class DataAccessService
 
                 #endregion
 
+                #region == Rent Parking ==
+
+                tableCmd.CommandText = """
+                    CREATE TABLE IF NOT EXISTS rent_parkings (
+                        property_id TEXT NOT NULL PRIMARY KEY,
+                        is_unit_ownership INTEGER NOT NULL DEFAULT 0,
+                        remarks TEXT NOT NULL DEFAULT '',
+                        FOREIGN KEY (property_id) REFERENCES properties(property_id) ON DELETE CASCADE
+                    );
+
+                    CREATE TABLE IF NOT EXISTS rent_parking_pictures (
+                        picture_id TEXT NOT NULL PRIMARY KEY,
+                        property_id TEXT NOT NULL,
+                        filename TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        is_main INTEGER NOT NULL DEFAULT 0,
+                        FOREIGN KEY (property_id) REFERENCES rent_parkings(property_id) ON DELETE CASCADE
+                    );
+
+                    CREATE TABLE IF NOT EXISTS rent_parking_pdfs (
+                        pdf_id TEXT NOT NULL PRIMARY KEY,
+                        property_id TEXT NOT NULL,
+                        filename TEXT NOT NULL DEFAULT '',
+                        thumbnail_filename TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        is_main INTEGER NOT NULL DEFAULT 0,
+                        created_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        updated_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        FOREIGN KEY (property_id) REFERENCES rent_parkings(property_id) ON DELETE CASCADE
+                    );
+
+                    CREATE TABLE IF NOT EXISTS rent_parking_listings (
+                        listing_id TEXT NOT NULL PRIMARY KEY,
+                        property_id TEXT NOT NULL,
+                        is_property_unit_ownership INTEGER NOT NULL DEFAULT 0,
+                        name TEXT NOT NULL DEFAULT '',
+                        fudousan_id_additional_code TEXT NOT NULL DEFAULT '',
+                        remarks TEXT NOT NULL DEFAULT '',
+                        chinryou INTEGER NOT NULL DEFAULT 0,
+                        security_deposit TEXT NOT NULL DEFAULT '',
+                        security_deposit_unit TEXT NOT NULL DEFAULT 'Months',
+                        key_money TEXT NOT NULL DEFAULT '',
+                        key_money_unit TEXT NOT NULL DEFAULT 'Months',
+                        created_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        updated_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        UNIQUE (property_id, listing_id),
+                        FOREIGN KEY (property_id) REFERENCES rent_parkings(property_id) ON DELETE CASCADE
+                    );
+
+                    CREATE TABLE IF NOT EXISTS rent_parking_listing_pictures (
+                        picture_id TEXT NOT NULL PRIMARY KEY,
+                        listing_id TEXT NOT NULL,
+                        property_id TEXT NOT NULL,
+                        filename TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        is_main INTEGER NOT NULL DEFAULT 0,
+                        FOREIGN KEY (property_id, listing_id) REFERENCES rent_parking_listings(property_id, listing_id) ON DELETE CASCADE
+                    );
+
+                    CREATE TABLE IF NOT EXISTS rent_parking_listing_pdfs (
+                        pdf_id TEXT NOT NULL PRIMARY KEY,
+                        listing_id TEXT NOT NULL,
+                        property_id TEXT NOT NULL,
+                        filename TEXT NOT NULL DEFAULT '',
+                        thumbnail_filename TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        is_main INTEGER NOT NULL DEFAULT 0,
+                        created_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        updated_at TEXT NOT NULL DEFAULT (DATETIME('now', 'utc')),
+                        FOREIGN KEY (property_id, listing_id) REFERENCES rent_parking_listings(property_id, listing_id) ON DELETE CASCADE
+                    );
+
+                    CREATE INDEX IF NOT EXISTS ix_rent_parking_listings_property_id ON rent_parking_listings(property_id);
+                    CREATE INDEX IF NOT EXISTS ix_rent_parking_pictures_property_id ON rent_parking_pictures(property_id);
+                    CREATE INDEX IF NOT EXISTS ix_rent_parking_pdfs_property_id ON rent_parking_pdfs(property_id);
+                    CREATE INDEX IF NOT EXISTS ix_rent_parking_listing_pictures_listing_id ON rent_parking_listing_pictures(property_id, listing_id);
+                    CREATE INDEX IF NOT EXISTS ix_rent_parking_listing_pdfs_listing_id ON rent_parking_listing_pdfs(property_id, listing_id);
+                    """;
+                tableCmd.ExecuteNonQuery();
+
+                #endregion
+
                 #region == Rent Commercial ==
 
                 tableCmd.CommandText = """
@@ -705,6 +791,20 @@ public sealed partial class DataAccessService
 
                     CREATE INDEX IF NOT EXISTS ix_rent_lessors_commercial_listings_property_id
                         ON rent_lessors_commercial_listings(property_id);
+
+                    CREATE TABLE IF NOT EXISTS rent_lessors_parking_listings (
+                        lessor_id TEXT NOT NULL,
+                        property_id TEXT NOT NULL,
+                        property_context_type TEXT NOT NULL DEFAULT '',
+                        listing_id TEXT NOT NULL,
+                        PRIMARY KEY (lessor_id, property_id, listing_id),
+                        FOREIGN KEY (lessor_id) REFERENCES rent_lessors(lessor_id) ON DELETE CASCADE,
+                        FOREIGN KEY (property_id, listing_id)
+                            REFERENCES rent_parking_listings(property_id, listing_id) ON DELETE CASCADE
+                    );
+
+                    CREATE INDEX IF NOT EXISTS ix_rent_lessors_parking_listings_property_id
+                        ON rent_lessors_parking_listings(property_id);
                     """;
                 tableCmd.ExecuteNonQuery();
 
@@ -904,6 +1004,20 @@ public sealed partial class DataAccessService
 
                     CREATE INDEX IF NOT EXISTS ix_brokers_commercial_listings_property_id
                         ON brokers_commercial_listings(property_id);
+
+                    CREATE TABLE IF NOT EXISTS brokers_parking_listings (
+                        broker_id TEXT NOT NULL,
+                        property_id TEXT NOT NULL,
+                        property_context_type TEXT NOT NULL DEFAULT '',
+                        listing_id TEXT NOT NULL,
+                        PRIMARY KEY (broker_id, property_id, listing_id),
+                        FOREIGN KEY (broker_id) REFERENCES brokers(broker_id) ON DELETE CASCADE,
+                        FOREIGN KEY (property_id, listing_id)
+                            REFERENCES rent_parking_listings(property_id, listing_id) ON DELETE CASCADE
+                    );
+
+                    CREATE INDEX IF NOT EXISTS ix_brokers_parking_listings_property_id
+                        ON brokers_parking_listings(property_id);
                     """;
 
                 tableCmd.ExecuteNonQuery();

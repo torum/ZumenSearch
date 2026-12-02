@@ -120,8 +120,11 @@ public sealed class ListingMediaDeletionTests
         }
         finally
         {
-            foreach (var filename in Filenames) File.Delete(Path.Combine(directory, filename));
-            if (Directory.Exists(directory)) Directory.Delete(directory);
+            if (Directory.Exists(directory))
+            {
+                foreach (var filename in Filenames) File.Delete(Path.Combine(directory, filename));
+                Directory.Delete(directory);
+            }
             var propertyDirectory = Path.GetDirectoryName(directory)!;
             if (Directory.Exists(propertyDirectory)) Directory.Delete(propertyDirectory);
         }
@@ -189,8 +192,11 @@ public sealed class ListingMediaDeletionTests
         }
         finally
         {
-            foreach (var filename in Filenames) File.Delete(Path.Combine(directory, filename));
-            if (Directory.Exists(directory)) Directory.Delete(directory);
+            if (Directory.Exists(directory))
+            {
+                foreach (var filename in Filenames) File.Delete(Path.Combine(directory, filename));
+                Directory.Delete(directory);
+            }
             var propertyDirectory = Path.GetDirectoryName(directory)!;
             if (Directory.Exists(propertyDirectory)) Directory.Delete(propertyDirectory);
         }
@@ -199,7 +205,8 @@ public sealed class ListingMediaDeletionTests
     [TestMethod]
     public void ListingFolderOpen_MissingDirectoryShowsFeedback()
     {
-        var propertyId = $"missing-folder-{Guid.NewGuid():N}";
+        using var blobDirectory = new TestBlobDirectory();
+        var propertyId = blobDirectory.Id;
         var residentialListing = new Residential.Listing("residential", EntityStatus.New, propertyId, EntityStatus.New, false, "Building", string.Empty);
         using var residentialEditor = new ZumenSearch.Presentation.Features.Rent.Residentials.ViewModels.ListingViewModel(residentialListing, false, new NavigationStub(), new DialogStub(), null!, new RentResidentialListingService(new ResidentialRepository()), null!, true);
         var residentialDirectory = Path.Combine(App.PropertyBlobDataFolder, propertyId, residentialListing.Id);

@@ -36,6 +36,8 @@ public class AppSettings
     public WindowSettings RentResidentialListingEditorWindow { get; set; } = new WindowSettings();
     public WindowSettings RentCommercialEditorWindow { get; set; } = new WindowSettings();
     public WindowSettings RentCommercialListingEditorWindow { get; set; } = new WindowSettings();
+    public WindowSettings RentParkingEditorWindow { get; set; } = new WindowSettings();
+    public WindowSettings RentParkingListingEditorWindow { get; set; } = new WindowSettings();
     public WindowSettings LessorEditorWindow { get; set; } = new WindowSettings();
     public WindowSettings BrokerEditorWindow { get; set; } = new WindowSettings();
 
