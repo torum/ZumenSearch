@@ -14,6 +14,8 @@ public sealed partial class DataAccessService
 
     ZumenSearch.Application.Results.PersonsSearchResultWrapper IPersonRepository.SelectRentLessorsByKeyword(string keyword) => SelectRentLessorsByKeyword(keyword);
 
+    ZumenSearch.Application.Results.PersonsSearchResultWrapper IPersonRepository.SelectRentLessors(ZumenSearch.Application.SearchResults.RentLessorSearchCriteria criteria) => SelectRentLessors(criteria);
+
     ZumenSearch.Application.Results.PersonResultWrapper IPersonRepository.SelectRentLessorById(string lessorId) => SelectRentLessorById(lessorId);
 
     ResultWrapper IPersonRepository.DeleteRentLessor(string lessorId) => DeleteRentLessor(lessorId);
@@ -130,16 +132,17 @@ public sealed partial class DataAccessService
         return res;
     }
 
-    public PersonsSearchResultWrapper SelectRentLessorsByKeyword(string keyword)
+    public PersonsSearchResultWrapper SelectRentLessorsByKeyword(string keyword) => SelectRentLessorsCore(new ZumenSearch.Application.SearchResults.RentLessorSearchCriteria { Keyword = keyword }, true);
+
+    public PersonsSearchResultWrapper SelectRentLessors(ZumenSearch.Application.SearchResults.RentLessorSearchCriteria criteria)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+        return SelectRentLessorsCore(criteria, false);
+    }
+
+    private PersonsSearchResultWrapper SelectRentLessorsCore(ZumenSearch.Application.SearchResults.RentLessorSearchCriteria criteria, bool nameOnly)
     {
         var res = new PersonsSearchResultWrapper();
-
-        if (string.IsNullOrEmpty(keyword))
-        {
-            keyword = "*";
-        }
-
-        //Debug.WriteLine($"keyword is {keyword} @SelectRentResidentialsByNameKeyword() in DataAccessService");
 
         _readerWriterLock.EnterReadLock();
         try
@@ -148,13 +151,59 @@ public sealed partial class DataAccessService
             connection.Open();
 
             using var cmd = connection.CreateCommand();
-            if (keyword == "*")
+            var conditions = new List<string>();
+
+            if (nameOnly)
             {
-                cmd.CommandText = "SELECT lessor_id, name, person_kind, remarks FROM rent_lessors";
+                if (!string.IsNullOrEmpty(criteria.Keyword) && criteria.Keyword != "*")
+                {
+                    conditions.Add("REPLACE(REPLACE(name, ' ', ''), '　', '') LIKE @keyword");
+                    cmd.Parameters.AddWithValue("@keyword", "%" + criteria.Keyword + "%");
+                }
             }
             else
             {
-                cmd.CommandText = string.Format(CultureInfo.InvariantCulture, "SELECT lessor_id, name, person_kind, remarks FROM rent_lessors WHERE REPLACE(REPLACE(name, ' ', ''), '　', '') LIKE '%{0}%'", keyword);
+                if (!string.IsNullOrWhiteSpace(criteria.Keyword) && criteria.Keyword.Trim() != "*")
+                {
+                    AddTextFilter(criteria.Keyword, "(name LIKE @keyword ESCAPE '\\' OR phone_number LIKE @keyword ESCAPE '\\' OR mobile_phone_number LIKE @keyword ESCAPE '\\' OR contact_name LIKE @keyword ESCAPE '\\' OR location_postal_code LIKE @keyword ESCAPE '\\' OR location_full LIKE @keyword ESCAPE '\\' OR remarks LIKE @keyword ESCAPE '\\')", "keyword");
+                }
+
+                if (criteria.PersonKind is { } personKind)
+                {
+                    conditions.Add("person_kind = @personKind");
+                    cmd.Parameters.AddWithValue("@personKind", personKind.ToString());
+                }
+
+                if (criteria.PersonKind == PersonKindType.Natural)
+                {
+                    AddTextFilter(criteria.NameLast, "name_last LIKE @nameLast ESCAPE '\\'", "nameLast");
+                    AddTextFilter(criteria.NameFirst, "name_first LIKE @nameFirst ESCAPE '\\'", "nameFirst");
+                    AddTextFilter(criteria.MobilePhoneNumber, "mobile_phone_number LIKE @mobilePhoneNumber ESCAPE '\\'", "mobilePhoneNumber");
+                }
+                else if (criteria.PersonKind == PersonKindType.Legal)
+                {
+                    AddTextFilter(criteria.NameCompany, "name_company LIKE @nameCompany ESCAPE '\\'", "nameCompany");
+                    AddTextFilter(criteria.NameCompanyType, "name_company_type LIKE @nameCompanyType ESCAPE '\\'", "nameCompanyType");
+                    AddTextFilter(criteria.ContactName, "contact_name LIKE @contactName ESCAPE '\\'", "contactName");
+                }
+
+                AddTextFilter(criteria.PhoneNumber, "phone_number LIKE @phoneNumber ESCAPE '\\'", "phoneNumber");
+                AddTextFilter(criteria.PostalCode, "location_postal_code LIKE @postalCode ESCAPE '\\'", "postalCode");
+                AddTextFilter(criteria.Address, "location_full LIKE @address ESCAPE '\\'", "address");
+                AddTextFilter(criteria.Remarks, "remarks LIKE @remarks ESCAPE '\\'", "remarks");
+            }
+
+            cmd.CommandText = "SELECT lessor_id, name, person_kind, remarks FROM rent_lessors";
+            if (conditions.Count > 0)
+            {
+                cmd.CommandText += " WHERE " + string.Join(" AND ", conditions);
+            }
+
+            void AddTextFilter(string value, string condition, string parameterName)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                conditions.Add(condition);
+                cmd.Parameters.AddWithValue("@" + parameterName, "%" + EscapeLikeValue(value) + "%");
             }
 
             using var reader = cmd.ExecuteReader();

@@ -34,6 +34,7 @@ public interface IDataAccessService
     // Lessor
     ZumenSearch.Application.Results.ResultWrapper UpsertRentLessor(ZumenSearch.Domain.Entities.Base.PersonBase lessor);
     ZumenSearch.Application.Results.PersonsSearchResultWrapper SelectRentLessorsByKeyword(string keyword);
+    ZumenSearch.Application.Results.PersonsSearchResultWrapper SelectRentLessors(RentLessorSearchCriteria criteria);
     ZumenSearch.Application.Results.PersonResultWrapper SelectRentLessorById(string lessorId);
     ZumenSearch.Application.Results.ResultWrapper DeleteRentLessor(string lessorId);
 

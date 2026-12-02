@@ -3180,18 +3180,13 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
     #region == 貸主 ==
 
     [RelayCommand]
-    private async Task SearchRentLessor(string? queryText)
+    private async Task SearchRentLessor(RentLessorSearchCriteria? criteria)
     {
-        //Debug.WriteLine($"SearchRentLessor queryText: {queryText}");
-
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            queryText = "*";
-        }
+        var searchCriteria = (criteria ?? new RentLessorSearchCriteria()).Clone();
 
         RentLessorSearchResult.Clear();
 
-        var res = await Task.Run(() => _personService.SearchRentLessors(queryText), _cts.Token);
+        var res = await Task.Run(() => _personService.SearchRentLessors(searchCriteria), _cts.Token);
 
         if (res.IsError)
         {

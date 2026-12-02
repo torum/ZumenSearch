@@ -5,6 +5,7 @@ namespace ZumenSearch.Application.Contracts;
 public interface IPersonRepository
 {
     PersonsSearchResultWrapper SelectRentLessorsByKeyword(string keyword);
+    PersonsSearchResultWrapper SelectRentLessors(ZumenSearch.Application.SearchResults.RentLessorSearchCriteria criteria);
     PersonResultWrapper SelectRentLessorById(string lessorId);
     ResultWrapper DeleteRentLessor(string lessorId);
     PersonsSearchResultWrapper SelectBrokersByKeyword(string keyword);

@@ -283,6 +283,7 @@ public sealed class ListingContactDeletionTests
         public PersonResultWrapper SelectRentLessorById(string lessorId) => new() { Person = lessor };
         public PersonResultWrapper SelectBrokerById(string brokerId) => new() { Person = broker };
         public PersonsSearchResultWrapper SelectRentLessorsByKeyword(string keyword) => new() { PersonSearchResult = [new PersonSearchResultItem(lessor.Id, lessor.PersonKind)] };
+        public PersonsSearchResultWrapper SelectRentLessors(RentLessorSearchCriteria criteria) => throw new NotSupportedException();
         public PersonsSearchResultWrapper SelectBrokersByKeyword(string keyword) => new() { PersonSearchResult = [new PersonSearchResultItem(broker.Id, broker.PersonKind)] };
         public ResultWrapper DeleteRentLessor(string lessorId) => throw new NotSupportedException();
         public ResultWrapper UpsertBroker(PersonBase person) => throw new NotSupportedException();
