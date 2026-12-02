@@ -3663,18 +3663,13 @@ public partial class MainViewModel : ObservableRecipient, IRecipient<PropertyUpd
     }
 
     [RelayCommand]
-    private async Task SearchBroker(string? queryText)
+    private async Task SearchBroker(BrokerSearchCriteria? criteria)
     {
-        //Debug.WriteLine($"SearchBroker queryText: {queryText}");
-
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            queryText = "*";
-        }
+        var searchCriteria = (criteria ?? new BrokerSearchCriteria()).Clone();
 
         BrokerSearchResult.Clear();
 
-        var res = await Task.Run(() => _personService.SearchBrokers(queryText), _cts.Token);
+        var res = await Task.Run(() => _personService.SearchBrokers(searchCriteria), _cts.Token);
 
         if (res.IsError)
         {

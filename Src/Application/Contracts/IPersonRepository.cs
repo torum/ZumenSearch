@@ -9,6 +9,7 @@ public interface IPersonRepository
     PersonResultWrapper SelectRentLessorById(string lessorId);
     ResultWrapper DeleteRentLessor(string lessorId);
     PersonsSearchResultWrapper SelectBrokersByKeyword(string keyword);
+    PersonsSearchResultWrapper SelectBrokers(ZumenSearch.Application.SearchResults.BrokerSearchCriteria criteria);
     PersonResultWrapper SelectBrokerById(string brokerId);
     ResultWrapper UpsertBroker(ZumenSearch.Domain.Entities.Base.PersonBase broker);
     ResultWrapper DeleteBroker(string brokerId);

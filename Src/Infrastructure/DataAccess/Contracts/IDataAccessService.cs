@@ -58,6 +58,7 @@ public interface IDataAccessService
     // Brokers
     ZumenSearch.Application.Results.ResultWrapper UpsertBroker(ZumenSearch.Domain.Entities.Base.PersonBase broker);
     ZumenSearch.Application.Results.PersonsSearchResultWrapper SelectBrokersByKeyword(string keyword);
+    ZumenSearch.Application.Results.PersonsSearchResultWrapper SelectBrokers(BrokerSearchCriteria criteria);
     ZumenSearch.Application.Results.PersonResultWrapper SelectBrokerById(string brokerId);
     ZumenSearch.Application.Results.ResultWrapper DeleteBroker(string brokerId);
 

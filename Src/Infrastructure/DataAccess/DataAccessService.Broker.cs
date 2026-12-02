@@ -13,6 +13,8 @@ public sealed partial class DataAccessService
 
     ZumenSearch.Application.Results.PersonsSearchResultWrapper IPersonRepository.SelectBrokersByKeyword(string keyword) => SelectBrokersByKeyword(keyword);
 
+    ZumenSearch.Application.Results.PersonsSearchResultWrapper IPersonRepository.SelectBrokers(ZumenSearch.Application.SearchResults.BrokerSearchCriteria criteria) => SelectBrokers(criteria);
+
     ZumenSearch.Application.Results.PersonResultWrapper IPersonRepository.SelectBrokerById(string brokerId) => SelectBrokerById(brokerId);
 
     ResultWrapper IPersonRepository.UpsertBroker(ZumenSearch.Domain.Entities.Base.PersonBase broker) => UpsertBroker(broker);
@@ -253,6 +255,101 @@ public sealed partial class DataAccessService
         catch (Exception ex)
         {
             SetDatabaseError(res, ex, "connection.Open(), reader.Read()", "Failed to read brokers.", nameof(SelectBrokersByKeyword));
+        }
+        finally
+        {
+            _readerWriterLock.ExitReadLock();
+        }
+
+        return res;
+    }
+
+    public PersonsSearchResultWrapper SelectBrokers(ZumenSearch.Application.SearchResults.BrokerSearchCriteria criteria)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var res = new PersonsSearchResultWrapper();
+        _readerWriterLock.EnterReadLock();
+
+        try
+        {
+            using var connection = new SqliteConnection(_connectionStringBuilder.ConnectionString);
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            var conditions = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(criteria.Keyword) && criteria.Keyword.Trim() != "*")
+            {
+                AddTextFilter(criteria.Keyword, "(name LIKE @keyword ESCAPE '\\' OR phone_number LIKE @keyword ESCAPE '\\' OR mobile_phone_number LIKE @keyword ESCAPE '\\' OR contact_name LIKE @keyword ESCAPE '\\' OR location_postal_code LIKE @keyword ESCAPE '\\' OR location_full LIKE @keyword ESCAPE '\\' OR remarks LIKE @keyword ESCAPE '\\')", "keyword");
+            }
+
+            if (criteria.PersonKind is { } selectedPersonKind)
+            {
+                conditions.Add("person_kind = @personKind");
+                command.Parameters.AddWithValue("@personKind", selectedPersonKind.ToString());
+            }
+
+            if (criteria.PersonKind == PersonKindType.Natural)
+            {
+                AddTextFilter(criteria.NameLast, "name_last LIKE @nameLast ESCAPE '\\'", "nameLast");
+                AddTextFilter(criteria.NameFirst, "name_first LIKE @nameFirst ESCAPE '\\'", "nameFirst");
+                AddTextFilter(criteria.MobilePhoneNumber, "mobile_phone_number LIKE @mobilePhoneNumber ESCAPE '\\'", "mobilePhoneNumber");
+            }
+            else if (criteria.PersonKind == PersonKindType.Legal)
+            {
+                AddTextFilter(criteria.NameCompany, "name_company LIKE @nameCompany ESCAPE '\\'", "nameCompany");
+                AddTextFilter(criteria.NameCompanyType, "name_company_type LIKE @nameCompanyType ESCAPE '\\'", "nameCompanyType");
+                AddTextFilter(criteria.ContactName, "contact_name LIKE @contactName ESCAPE '\\'", "contactName");
+            }
+
+            AddTextFilter(criteria.PhoneNumber, "phone_number LIKE @phoneNumber ESCAPE '\\'", "phoneNumber");
+            AddTextFilter(criteria.PostalCode, "location_postal_code LIKE @postalCode ESCAPE '\\'", "postalCode");
+            AddTextFilter(criteria.Address, "location_full LIKE @address ESCAPE '\\'", "address");
+            AddTextFilter(criteria.Remarks, "remarks LIKE @remarks ESCAPE '\\'", "remarks");
+
+            command.CommandText = "SELECT broker_id, name, person_kind, remarks FROM brokers";
+            if (conditions.Count > 0)
+            {
+                command.CommandText += " WHERE " + string.Join(" AND ", conditions);
+            }
+            command.CommandText += " ORDER BY name;";
+
+            void AddTextFilter(string value, string condition, string parameterName)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                conditions.Add(condition);
+                command.Parameters.AddWithValue("@" + parameterName, "%" + EscapeLikeValue(value) + "%");
+            }
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var brokerId = Convert.ToString(reader["broker_id"], CultureInfo.InvariantCulture);
+                if (string.IsNullOrWhiteSpace(brokerId))
+                {
+                    continue;
+                }
+
+                var personKindText = Convert.ToString(reader["person_kind"], CultureInfo.InvariantCulture) ?? string.Empty;
+                if (!Enum.TryParse<PersonKindType>(personKindText, out var personKind) || personKind == PersonKindType.Undetermined)
+                {
+                    continue;
+                }
+
+                var item = new ZumenSearch.Application.SearchResults.PersonSearchResultItem(brokerId, personKind)
+                {
+                    Remarks = Convert.ToString(reader["remarks"], CultureInfo.InvariantCulture) ?? string.Empty
+                };
+
+                item.SetName(Convert.ToString(reader["name"], CultureInfo.InvariantCulture) ?? string.Empty);
+                item.SetIsModified(false);
+                res.PersonSearchResult.Add(item);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetDatabaseError(res, ex, "connection.Open(), reader.Read()", "Failed to search brokers.", nameof(SelectBrokers));
         }
         finally
         {
